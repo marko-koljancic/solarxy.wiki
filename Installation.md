@@ -1,7 +1,5 @@
 ← [Home](Home)
 
-# Installation
-
 - [Pre-Built Binaries](#pre-built-binaries)
 - [Building from Source](#building-from-source)
 - [Verifying the Installation](#verifying-the-installation)
