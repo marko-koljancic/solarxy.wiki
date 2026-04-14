@@ -6,24 +6,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is the GitHub wiki repository for **Solarxy** (https://github.com/marko-koljancic/solarxy), a Rust/wgpu 3D model viewer and validator. It contains only Markdown documentation and supporting media — no application code, no build system, no tests.
 
-As a GitHub wiki, each `.md` file at the repo root becomes a wiki page named after the file (e.g. `Home.md` → the wiki landing page). There is no sidebar/nav generation step; page-to-page linking is done with plain Markdown links.
+GitHub wikis are **flat**: every `.md` at the repo root becomes a page at `/wiki/<File-Name>` (hyphens in filenames render as spaces in the page title). Subfolders are ignored by the wiki UI, so keep all pages at the root. Inter-page links use `[Text](Page-Name)` with the filename (minus `.md`) as the target.
 
-## Content structure
+## Page layout
 
-- `Home.md` — wiki landing page.
-- `SolarxyDocumentation.md` — the single long-form reference document. Its table of contents near the top is the canonical outline for all user-facing docs (Quick Start, Installation, Supported File Formats, CLI Reference, View Mode, Analyze Mode, Preferences, Docs Mode, Tutorials, Troubleshooting, Appendix).
-- `img/` — PNG screenshots referenced from the docs via relative paths (`img/...`).
-- `gif/` — animated demos (e.g. `gif/solarxy.gif`) referenced the same way.
+Curated pages (the intended wiki surface):
 
-When adding new pages, create a new `*.md` file at the repo root and link to it from `Home.md` or `SolarxyDocumentation.md`. Keep image references as repo-relative paths so they resolve both on GitHub's wiki renderer and in local preview.
+- `Home.md` — landing page: hero, badges, features, quick start, nav table, quick links.
+- `User-Guide.md` — the full long-form reference. Starts with `← [Home](Home)` and a pointer line to the topic pages.
+- `Installation.md`, `CLI-Reference.md`, `Keyboard-Shortcuts.md`, `Troubleshooting.md` — focused topic pages extracted verbatim from the User Guide. Content is duplicated by design (topic pages and the User Guide are both first-class entry points).
+- `Release-Notes.md`, `Contributing.md` — stubs pointing at GitHub Releases / Issues / Discussions.
 
-## Editing conventions (observed in SolarxyDocumentation.md)
+Reserved GitHub wiki filenames (do not rename):
+
+- `_Footer.md` — rendered at the bottom of every wiki page.
+- `_Sidebar.md` — hand-curated sidebar (groups: Getting Started / Reference / Help / Project). Replaces GitHub's auto-generated page list entirely, so any new page must also be added here to appear in the sidebar.
+
+Known issues:
+
+- `_Footer.md` has malformed nested link syntax (`[[text](url)](url)`). Pre-existing; fix only if asked.
+- `SolarxyDocumentation.md` is superseded by `User-Guide.md` and is only kept until the user verifies the new page reads correctly. Do not link to it from new pages.
+
+Assets: `img/` (PNG screenshots) and `gif/solarxy.gif`. All page references use repo-relative paths (`img/...`, `gif/...`) so they resolve on both GitHub's wiki renderer and local preview.
+
+## Editing conventions
 
 - ATX headings (`#`, `##`, `###`); `---` horizontal rules between major sections.
-- Anchor links in the TOC use GitHub's auto-generated slugs (lowercase, hyphenated, punctuation stripped). When renaming a heading, update every `[...](#anchor)` that points to it.
-- Fenced code blocks with language tags (` ```bash `, ` ```toml `) — preserve them when editing.
-- Centered images use a raw `<p align="center"><img ...></p>` block; other images use standard Markdown.
+- TOC anchors rely on GitHub's auto-slug rules (lowercase, hyphenated, punctuation stripped). When renaming a heading, update every `[...](#anchor)` that points to it.
+- Each non-Home page opens with `← [Home](Home)` on line 1 and closes with a "See also" footer linking to related pages.
+- Fenced code blocks with language tags (` ```bash `, ` ```toml `, ` ```json `) — preserve them.
+- Prefer Markdown over HTML. The one centered `<p align="center"><img>` block from the original doc was replaced with `![alt](path)` — do not reintroduce HTML image blocks.
+- No `<details>` / `<summary>` or other collapsible HTML — GitHub wiki rendering is inconsistent with them.
 
 ## Workflow
 
-There is nothing to build, lint, or test. Changes are published by committing and pushing to the wiki remote — GitHub renders the Markdown directly. Preview locally with any Markdown viewer before pushing.
+Nothing to build, lint, or test. Changes publish by committing and pushing to the wiki remote — GitHub renders the Markdown directly. Preview locally with any Markdown viewer before pushing.
+
+When adding a new topic page, update the navigation table in `Home.md` so it is discoverable.
