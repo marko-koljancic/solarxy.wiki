@@ -1,7 +1,5 @@
 ← [Home](Home)
 
-# Troubleshooting
-
 - [Common Issues](#common-issues)
 - [Performance Tips](#performance-tips)
 - [Config Reset](#config-reset)
