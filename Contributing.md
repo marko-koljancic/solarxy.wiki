@@ -1,7 +1,5 @@
 ← [Home](Home)
 
-# Contributing
-
 Contributions to Solarxy are welcome — bug reports, feature ideas, documentation fixes, and code are all appreciated.
 
 ## How to help
