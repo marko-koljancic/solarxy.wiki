@@ -1,20 +1,13 @@
 ← [Home](Home)
 
 # Release Notes
-
-Per-release changelogs, binaries, and source archives are published on the [GitHub Releases page](https://github.com/marko-koljancic/solarxy/releases).
-
-To get notified of new releases, click **Watch → Custom → Releases** on the [repository](https://github.com/marko-koljancic/solarxy).
-
----
-
-**See also:** [Installation](Installation) · [Contributing](Contributing)
-
 # Release Notes
 
 ← [Home](Home)
 
 All releases are available on the [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) page with pre-built binaries for Windows (x86_64), macOS (ARM and x86_64), and Linux (x86_64).
+
+To get notified of new releases, click **Watch → Custom → Releases** on the [repository](https://github.com/marko-koljancic/solarxy).
 
 ---
 
