@@ -1,7 +1,5 @@
 ← [Home](Home)
 
-# CLI Reference
-
 - [Synopsis](#synopsis)
 - [Options](#options)
 - [Usage Examples](#usage-examples)
