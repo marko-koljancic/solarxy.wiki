@@ -1,7 +1,5 @@
 ← [Home](Home)
 
-# Keyboard Shortcuts
-
 - [Cheat Sheet](#cheat-sheet)
 - [Display](#display)
 - [Inspection Modes](#inspection-modes)
