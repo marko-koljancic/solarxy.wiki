@@ -1,5 +1,3 @@
-# Release Notes
-
 ← [Home](Home)
 
 All releases are available on the [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) page with pre-built binaries for Windows (x86_64), macOS (ARM and x86_64), and Linux (x86_64).
