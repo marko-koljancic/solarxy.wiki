@@ -1,7 +1,6 @@
 ← [Home](Home)
 
 # Release Notes
-# Release Notes
 
 ← [Home](Home)
 
