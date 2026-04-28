@@ -1,177 +1,192 @@
 ← [Home](Home)
 
 - [Cheat Sheet](#cheat-sheet)
-- [Display](#display)
-- [Inspection Modes](#inspection-modes)
-- [Split Viewport](#split-viewport)
-- [UV Map Mode](#uv-map-mode)
-- [Camera](#camera)
-- [Mouse](#mouse)
-- [Analyze Mode TUI](#analyze-mode-tui)
-- [Preferences TUI](#preferences-tui)
-- [Other](#other)
+- [File](#file)
+- [Window & Layout](#window--layout)
+- [Navigation](#navigation)
+- [Shading & Inspection](#shading--inspection)
+- [Show / Overlays](#show--overlays)
+- [Lighting & Post-Processing](#lighting--post-processing)
+- [UV Map mode](#uv-map-mode)
+- [Analyze TUI](#analyze-tui)
+
+---
+
+This page mirrors the in-app Keyboard Shortcuts overlay (`?`). The overlay is the source of truth — if anything here drifts from what `?` shows, the overlay wins. User-remappable shortcuts land in 0.6.0.
+
+`Ctrl/⌘` means **Ctrl on Windows / Linux**, **⌘ on macOS**.
+
+> **Esc no longer quits.** Open modals (Preferences, Update, About, Keyboard Shortcuts, dialogs) dismiss with `Esc`. To exit the app, close the window or use **File → Quit** from the menu bar.
 
 ---
 
 ## Cheat Sheet
 
-A single reference table of every keyboard shortcut in view mode.
+A single reference table covering every binding in the GUI viewer.
 
 | Key | Action |
 | --- | --- |
-| **W** | Cycle view mode (Shaded / Shaded+Wire / Wireframe) |
-| **S** | Shaded mode |
-| **X** | Toggle Ghosted |
-| **N** | Cycle normals (Off / Face / Vertex / Face+Vertex) |
-| **U** | Cycle UV overlay (Off / Gradient / Checker); cycle UV background in UV Map |
-| **B** | Cycle background (White / Gradient / Dark Gray / Black) |
-| **G** | Toggle grid |
-| **A** | Toggle axis gizmo |
-| **V** | Toggle turntable |
-| **I** | Toggle IBL |
-| **P** | Perspective projection |
-| **O** | Orthographic projection; toggle UV overlap (UV Map) |
-| **H** | Frame model (home) |
-| **T** / **F** / **L** / **R** | Top / Front / Left / Right view |
-| **C** | Capture screenshot |
-| **1** | Shaded inspection mode |
-| **2** | Material ID inspection mode |
-| **3** | Toggle UV Map / 3D view |
-| **4** | Texel Density inspection mode |
-| **5** | Depth inspection mode |
-| **F1** | Single viewport |
-| **F2** | Vertical split (left: UV Map, right: 3D) |
-| **F3** | Horizontal split (top: UV Map, bottom: 3D) |
-| **Tab** | Toggle sidebar panel |
-| **Shift+W** | Cycle wireframe weight (Light / Medium / Bold) |
-| **Shift+B** | Cycle bounds (Off / Model / Per Mesh) |
-| **M** | Toggle clay material override (Textured / Clay Light) |
-| **Shift+M** | Cycle material override (Textured / Clay Light / Clay Dark / Chrome / Silhouette) |
-| **Shift+D** | Toggle bloom |
-| **Shift+O** | Toggle SSAO |
-| **Shift+A** | Toggle local axes (model/mesh centers) |
-| **Shift+T** | Cycle tone mapping (None / Linear / Reinhard / ACES Filmic) |
-| **Shift+I** | Cycle IBL mode (Diffuse / Full) |
-| **Shift+L** | Toggle lights lock |
-| **Shift+S** | Save preferences |
-| **Shift+V** | Toggle validation overlay |
-| **Ctrl+L** | Toggle camera linking (split mode only) |
-| **E** / **Shift+E** | Increase / decrease exposure |
-| **?** | Toggle keybinding hints |
-| **Esc** | Exit |
+| `Ctrl/⌘+O` | Open model |
+| `Ctrl/⌘+Shift+O` | Import HDRI |
+| `Ctrl/⌘+,` | Open Preferences modal |
+| `Ctrl/⌘+L` | Link cameras (split view) |
+| `C` | Save screenshot (PNG) |
+| `Shift+S` | Save preferences to disk |
+| `F1` / `F2` / `F3` | Single / Split vertical / Split horizontal |
+| `F10` | Toggle menu bar |
+| `F11` | Toggle fullscreen |
+| `Tab` | Toggle sidebar |
+| `` ` `` | Toggle console |
+| `?` | Open Keyboard Shortcuts overlay |
+| `Esc` | Dismiss open modal |
+| `H` | Frame model |
+| `V` | Toggle turntable |
+| `P` / `O` | Perspective / Orthographic projection |
+| `T` / `F` / `L` / `R` | Top / Front / Left / Right preset view |
+| `Arrow keys` | Camera movement |
+| `W` | Cycle view mode (Shaded / Shaded+Wire / Wireframe) |
+| `S` | Shaded |
+| `X` | Ghosted |
+| `1` / `2` / `3` / `4` / `5` | Inspection mode (Shaded / Material ID / UV Map / Texel Density / Depth) |
+| `M` / `Shift+M` | Cycle material override (Textured / Clay Light / Clay Dark / Chrome / Silhouette) |
+| `G` | Grid |
+| `A` | Axis gizmo |
+| `Shift+A` | Local axes |
+| `N` | Cycle normals (Off / Face / Vertex / Face+Vertex) |
+| `U` | Cycle UV overlay (Off / Gradient / Checker) |
+| `B` | Cycle background (White / Gradient / Dark / Black) |
+| `Shift+B` | Cycle bounds (Off / Whole Model / Per Mesh) |
+| `Shift+W` | Cycle wireframe weight (Light / Medium / Bold) |
+| `Shift+V` | Toggle validation overlay |
+| `I` | Cycle IBL |
+| `Shift+I` | Cycle IBL mode (Off / Diffuse / Full) |
+| `Shift+L` | Lock lights |
+| `Shift+D` | Toggle bloom |
+| `Shift+O` | Toggle SSAO |
+| `Shift+T` | Cycle tone mapping (None / Linear / Reinhard / ACES Filmic) |
+| `E` / `Shift+E` | Exposure ± / reset |
+
+Mouse:
+
+| Input | Action |
+| --- | --- |
+| Left drag | Orbit |
+| Middle drag / `Shift`+left drag | Pan |
+| Scroll wheel | Zoom |
 
 ---
 
-## Display
+## File
 
 | Key | Action |
 | --- | --- |
-| **W** | Cycle view mode (Shaded / Shaded+Wire / Wireframe) |
-| **S** | Switch to Shaded mode |
-| **X** | Toggle Ghosted mode |
-| **Shift+W** | Cycle wireframe line weight (Light / Medium / Bold) |
-| **N** | Cycle normals display (Off / Face / Vertex / Face+Vertex) |
-| **U** | Cycle UV overlay (Off / Gradient / Checker) |
-| **B** | Cycle background (White / Gradient / Dark Gray / Black) |
-| **Shift+B** | Cycle bounding box display (Off / Model / Per Mesh) |
-| **M** | Toggle clay material override (Textured / Clay Light) |
-| **Shift+M** | Cycle material override (Textured / Clay Light / Clay Dark / Chrome / Silhouette) |
-| **Shift+D** | Toggle bloom |
-| **Shift+O** | Toggle SSAO |
-| **Shift+A** | Toggle local axes (model/mesh centers) |
-| **Shift+T** | Cycle tone mapping (None / Linear / Reinhard / ACES Filmic) |
-| **E** / **Shift+E** | Increase / decrease exposure |
-| **G** | Toggle grid |
-| **A** | Toggle axis gizmo |
-| **V** | Toggle turntable auto-rotation |
-| **Shift+V** | Toggle validation overlay |
-| **I** | Toggle IBL |
-| **Shift+I** | Cycle IBL mode (Diffuse / Full) |
+| `Ctrl/⌘+O` | Open model (native dialog) |
+| `Ctrl/⌘+Shift+O` | Import HDRI / EXR environment map |
+| `C` | Save screenshot (PNG, capture queue) |
+| `Shift+S` | Save current preferences to disk |
+| `Ctrl/⌘+,` | Open Preferences modal |
 
-## Inspection Modes
+## Window & Layout
 
 | Key | Action |
 | --- | --- |
-| **1** | Shaded inspection (default PBR) |
-| **2** | Material ID inspection |
-| **3** | Toggle UV Map / 3D view |
-| **4** | Texel Density inspection |
-| **5** | Depth inspection |
+| `F1` | Single viewport |
+| `F2` | Split vertical (left: UV Map, right: 3D) |
+| `F3` | Split horizontal (top: UV Map, bottom: 3D) |
+| `F10` | Toggle menu bar |
+| `F11` | Toggle borderless fullscreen |
+| `Tab` | Toggle sidebar |
+| `` ` `` | Toggle console |
+| `?` | Open Keyboard Shortcuts overlay |
+| `Esc` | Dismiss open modal |
 
-## Split Viewport
+Window menu (also reachable from the menu bar's `Window` entry) is the **single source of truth for panel visibility**: Menu Bar / Sidebar / Console / Model Stats / FPS HUD all toggle here.
 
-| Key | Action |
-| --- | --- |
-| **F1** | Single viewport |
-| **F2** | Vertical split (left: UV Map, right: 3D) |
-| **F3** | Horizontal split (top: UV Map, bottom: 3D) |
-| **Ctrl+L** | Toggle camera linking between panes |
-
-## UV Map Mode
-
-| Key | Action |
-| --- | --- |
-| **U** | Cycle UV background (Dark / Checker / Texture) |
-| **O** | Toggle UV overlap display |
-
-## Camera
-
-| Key | Action |
-| --- | --- |
-| **H** | Home -- frame model in view |
-| **T** | Top view |
-| **F** | Front view |
-| **L** | Left view |
-| **R** | Right view |
-| **P** | Perspective projection |
-| **O** | Orthographic projection |
-| Arrow keys | Camera movement |
-
-## Mouse
+## Navigation
 
 | Input | Action |
 | --- | --- |
 | Left drag | Orbit camera |
-| Middle drag | Pan camera |
-| Scroll wheel | Zoom in / out |
+| Middle drag / `Shift`+left drag | Pan camera |
+| Scroll wheel | Zoom |
+| `H` | Frame model (reset view to AABB) |
+| `V` | Toggle turntable rotation |
+| `Ctrl/⌘+L` | Link cameras (split view only) |
+| `P` / `O` | Perspective / Orthographic projection |
+| `T` / `F` / `L` / `R` | Top / Front / Left / Right preset view |
+| Arrow keys | Camera movement |
 
-## Analyze Mode TUI
+In split view the active pane follows the cursor; per-pane camera, inspection mode, and display settings are independent unless cameras are linked.
 
-| Key | Action |
-| --- | --- |
-| **Tab** / **Shift+Tab** | Next / previous tab |
-| **1** **2** **3** **4** | Jump to tab (Overview, Meshes, Materials, Validation) |
-| **j** / **k** | Scroll down / up |
-| **Up** / **Down** arrows | Scroll up / down |
-| **g** / **G** | Jump to top / bottom |
-| **PgUp** / **PgDn** | Scroll up / down 20 lines |
-| **e** | Export text report (prompts for filename) |
-| **J** | Export JSON report (prompts for filename) |
-| **q** / **Esc** | Quit |
-
-## Preferences TUI
+## Shading & Inspection
 
 | Key | Action |
 | --- | --- |
-| **j** / **Down** | Move selection down |
-| **k** / **Up** | Move selection up |
-| **Enter** / **Space** / **l** / **Right** | Cycle setting value forward |
-| **h** / **Left** | Cycle setting value backward |
-| **s** | Save preferences to disk |
-| **r** | Reset all settings to defaults (unsaved until you press **s**) |
-| **q** / **Esc** | Quit |
+| `W` | Cycle view mode (Shaded → Shaded+Wire → Wireframe) |
+| `S` | Force Shaded |
+| `X` | Toggle Ghosted view |
+| `1` | Inspection: Shaded (default PBR) |
+| `2` | Inspection: Material ID (flat per-slot color) |
+| `3` | Inspection: UV Map (2D UV space, overlap detection) |
+| `4` | Inspection: Texel Density (heat map) |
+| `5` | Inspection: Depth (linearized) |
+| `M` / `Shift+M` | Cycle material override (Textured → Clay Light → Clay Dark → Chrome → Silhouette) |
 
-## Other
+Material overrides are stylized, not physical: Silhouette short-circuits to flat black; Chrome routes through the IBL specular lookup only; Clay variants use the IBL irradiance L0 ambient and route direct lights through Lambert (no Cook-Torrance specular lobe).
+
+## Show / Overlays
 
 | Key | Action |
 | --- | --- |
-| **Tab** | Toggle sidebar panel |
-| **C** | Capture screenshot (PNG) |
-| **Shift+S** | Save current settings as preferences |
-| **Shift+L** | Toggle lights lock |
-| **?** | Toggle keyboard hints overlay |
-| **Esc** | Exit viewer |
+| `G` | Grid |
+| `A` | Axis gizmo |
+| `Shift+A` | Local axes (per-mesh) |
+| `N` | Cycle normals (Off / Face / Vertex / Face+Vertex) |
+| `U` | Cycle UV overlay (Off / Gradient / Checker) |
+| `B` | Cycle background (White / Gradient / Dark / Black) |
+| `Shift+B` | Cycle bounds (Off / Whole Model / Per Mesh) |
+| `Shift+W` | Cycle wireframe weight (Light / Medium / Bold) |
+| `Shift+V` | Validation overlay (color-coded issues on mesh) |
+
+## Lighting & Post-Processing
+
+| Key | Action |
+| --- | --- |
+| `I` | Cycle IBL on/off |
+| `Shift+I` | Cycle IBL mode (Off / Diffuse / Full) |
+| `Shift+L` | Lock lights (freeze rig relative to model) |
+| `Shift+D` | Toggle bloom |
+| `Shift+O` | Toggle SSAO |
+| `Shift+T` | Cycle tone mapping (None / Linear / Reinhard / ACES Filmic) |
+| `E` / `Shift+E` | Exposure ± / reset to default |
+
+## UV Map mode
+
+When the active pane is in UV Map mode (`3` toggles), a few keys are repurposed:
+
+| Key | Action |
+| --- | --- |
+| `U` | Cycle UV background (Dark / Checker / Texture) |
+| `O` | Toggle UV overlap detection |
+| `3` | Return to 3D view |
+
+`P`, `H`, mouse drag/zoom still work — the UV-space camera supports the same gestures.
+
+## Analyze TUI
+
+`solarxy-cli --mode analyze -m <model>` opens a four-tab terminal report.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Next / previous tab |
+| `1` / `2` / `3` / `4` | Jump to tab (Overview / Meshes / Materials / Validation) |
+| `j` / `k`, ↓ / ↑ | Scroll one line |
+| `g` / `G` | Top / bottom |
+| `PgDn` / `PgUp` | Scroll 20 lines |
+| `e` | Export text report (prompts for filename) |
+| `J` | Export JSON report (prompts for filename) |
+| `q` / `Esc` | Quit |
 
 ---
 
-**See also:** [CLI Reference](CLI-Reference) · [User Guide](User-Guide)
+**See also:** [User Guide](User-Guide) · [CLI Reference](CLI-Reference)

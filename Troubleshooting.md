@@ -1,69 +1,109 @@
 ← [Home](Home)
 
-- [Common Issues](#common-issues)
-- [Performance Tips](#performance-tips)
-- [Config Reset](#config-reset)
+- [Common errors](#common-errors)
+- [Performance tips](#performance-tips)
+- [Diagnostic tools](#diagnostic-tools)
+- [Config reset](#config-reset)
+- [Reporting bugs](#reporting-bugs)
 
 ---
 
-## Common Issues
+## Common errors
 
-**"Model file does not exist: \<path\>"**
-Check that the file path is correct. Use an absolute path if relative paths are not resolving as expected.
+### CLI input validation
 
-**"Path is not a file: \<path\>"**
-You passed a directory instead of a file. Specify the path to the model file itself.
+| Message | What it means | Fix |
+| --- | --- | --- |
+| `Model file does not exist: <path>` | Path doesn't resolve | Use an absolute path; check spelling |
+| `Path is not a file: <path>` | You passed a directory | Specify the model file itself |
+| `Invalid file extension '.<ext>', expected '.obj', '.stl', '.ply', '.gltf', or '.glb'` | Format not supported | Convert or rename to a supported format |
+| `File has no extension, …` | No extension to detect format | Add the appropriate extension |
+| `Error: --format json requires --mode analyze` | `-f json` only works in analyze mode | Use `-M analyze` together with `-f json` |
+| `Model path is required for analyze mode (use -m <path>)` | Analyze needs a model | Pass `-m <path>` |
 
-**"Invalid file extension '.\<ext\>'"**
-Solarxy supports `.obj`, `.stl`, `.ply`, `.gltf`, and `.glb`. Rename or convert your file to a supported format.
+### Runtime errors
 
-**"File has no extension"**
-Solarxy requires a file extension to determine the format. Add the appropriate extension to the filename.
+**Black or incorrect rendering** — your GPU drivers are likely out of date. Solarxy needs Vulkan, Metal, or DirectX 12. Run `solarxy --verbose` and check the console (`` ` ``) for backend selection messages.
 
-**"Error: --format json requires --mode analyze"**
-The `-f json` flag only works with analyze mode. Use `-M analyze` together with `-f json`.
+**Materials or textures missing**
+- **OBJ**: ensure the `.mtl` file lives next to the `.obj` and the texture paths inside the MTL resolve. Right-click → Copy in the in-app console will give you the exact path Solarxy tried.
+- **glTF**: external texture files must be present relative to the `.gltf`. Prefer `.glb` (everything embedded) for portability.
 
-**"Model path is required for analyze mode"**
-Analyze mode requires a model file. Use `-m <path>` to specify one.
+**`Warning: invalid msaa_sample_count <N> in config`** — only `1`, `2`, and `4` are valid. Solarxy falls back to `4` and continues. Fix the value via **Edit → Preferences… → Startup**.
 
-**Black or incorrect rendering**
-Check that your GPU drivers are up to date. Solarxy requires Vulkan (Linux/Windows), Metal (macOS), or DirectX 12 (Windows) support.
+**`Warning: failed to parse config.toml`** — invalid TOML syntax. Solarxy uses defaults when the file can't be parsed. Either fix the file (open it from **Edit → Preferences… → Startup → Open config file**) or [reset](#config-reset) it.
 
-**Model loads but materials or textures are missing**
-- For OBJ: ensure the `.mtl` file is in the same directory as the `.obj` file, and that texture paths inside the MTL are correct and the image files exist.
-- For glTF: ensure external texture files are present relative to the `.gltf` file, or use `.glb` which embeds everything.
+**HDRI errors** — the dropped `.hdr` / `.exr` couldn't be parsed. Verify the file is a valid HDR image (Solarxy uses the `image` crate; some unusual sub-formats aren't supported).
 
-**"Warning: invalid msaa_sample_count \<N\> in config"**
-Your config file has an unsupported MSAA value. Only 1, 2, and 4 are valid. Solarxy falls back to 4 and continues normally.
+**`Unsupported format: .<ext>`** — drag-and-drop accepts model files (`.obj`, `.stl`, `.ply`, `.gltf`, `.glb`) and HDRI files (`.hdr`, `.exr`) only.
 
-**"Warning: failed to parse config.toml"**
-The config file has invalid TOML syntax. Delete or fix it; Solarxy uses defaults when the file cannot be parsed.
+**Esc closes a modal but doesn't quit the app** — that's intentional since v0.5.0. Esc dismisses open modals (Preferences, Update, About, Keyboard Shortcuts, file dialogs). To quit, close the window or use **File → Quit**.
 
-**"HDRI error: \<message\>"**
-The dropped `.hdr` or `.exr` file could not be parsed. Verify the file is a valid HDR image.
+---
 
-**"Unsupported format: .\<ext\>"**
-You dropped a file type that Solarxy does not support. Only model files (`.obj`, `.stl`, `.ply`, `.gltf`, `.glb`) and HDRI files (`.hdr`, `.exr`) can be dropped onto the viewer.
+## Performance tips
 
-## Performance Tips
+If frame rate is poor or input feels laggy:
 
-If you experience slow frame rates or lag:
+| Cost (rough) | Action | Where |
+| --- | --- | --- |
+| **High** | Drop MSAA from 4× → 2× → 1× | **Edit → Preferences… → Startup**, MSAA selector. Takes effect on next launch. |
+| **High** | Cycle IBL down to **Diffuse** or **Off** | `Shift+I`, or sidebar **Lighting** group |
+| Medium | Disable bloom | `Shift+D`, or sidebar **Post-Processing** |
+| Medium | Disable SSAO | `Shift+O`, or sidebar **Post-Processing** |
+| Low | Drop wireframe weight to Light | `Shift+W` |
 
-- **Reduce MSAA** -- change `msaa_sample_count` from 4 to 2 or 1 in preferences. This is the most impactful change.
-- **Disable SSAO** -- press **Shift+O** in the viewer. SSAO requires an additional rendering pass.
-- **Disable Bloom** -- press **Shift+D**. Bloom requires three additional full-screen passes.
-- **Disable IBL** -- press **I** to turn off image-based lighting.
-- Large models (millions of polygons) take longer to load. The viewer displays a loading message during this time. Once loaded, rendering performance depends on your GPU.
+Large models (millions of triangles) take longer to load; the viewer shows a loading toast during this time. After load, frame rate is GPU-bound — open the FPS HUD (**Window → FPS HUD**) to see frametime live.
 
-## Config Reset
+---
 
-To reset all preferences to defaults, delete the config file:
+## Diagnostic tools
 
-- **macOS:** `rm ~/Library/Application\ Support/solarxy/config.toml`
-- **Linux:** `rm ~/.config/solarxy/config.toml`
-- **Windows:** Delete `C:\Users\<User>\AppData\Roaming\solarxy\config.toml`
+**In-app console (`` ` ``)** — toggles a tracing-backed log viewer. Filter by ERROR / WARN / INFO / DEBUG; substring search the message column; right-click any line to copy. Default capture is `solarxy=trace`.
 
-Solarxy recreates the file with defaults the next time you save preferences.
+**Verbose CLI logging:**
+
+```bash
+solarxy --verbose -m model.obj
+solarxy --log-level solarxy=debug,wgpu_hal=warn -m model.obj
+RUST_LOG=solarxy=debug solarxy -m model.obj
+```
+
+**Install source + version**:
+
+```bash
+solarxy-cli --about
+```
+
+This prints version, repository, license, and the detected install source — useful when reporting a bug, since update behaviour depends on it.
+
+---
+
+## Config reset
+
+Preferences live in a TOML file at a platform-specific path. To reset everything to defaults, delete the file. Solarxy recreates it on next save.
+
+| OS | Path |
+| --- | --- |
+| macOS | `~/Library/Application Support/solarxy/config.toml` |
+| Linux | `~/.config/solarxy/config.toml` |
+| Windows | `%APPDATA%\solarxy\config.toml` (typically `C:\Users\<User>\AppData\Roaming\solarxy\config.toml`) |
+
+You can also open the config file from inside the app: **Edit → Preferences… → Startup → Open config file**.
+
+To reset only one tab's worth of settings, open **Edit → Preferences…** and click **Reset to defaults** — it only mutates the active tab (Startup / Interface / Updater).
+
+---
+
+## Reporting bugs
+
+Open an [issue](https://github.com/marko-koljancic/solarxy/issues) with:
+
+- OS + version
+- GPU + driver version
+- Solarxy version (`solarxy-cli --about`)
+- Steps to reproduce
+- Output from `solarxy --verbose` if relevant (or right-click → Copy from the in-app console)
 
 ---
 

@@ -1,8 +1,90 @@
 ← [Home](Home)
 
-All releases are available on the [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) page with pre-built binaries for Windows (x86_64), macOS (ARM and x86_64), and Linux (x86_64).
+All releases are available on the [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) page. Pre-built artifacts cover Windows (x86_64), macOS (Apple Silicon + Intel), and Linux (x86_64). Native install channels — Flathub, Homebrew Cask, winget, MSI, AppImage, shell / PowerShell installers — are listed in [Installation](Installation).
 
 To get notified of new releases, click **Watch → Custom → Releases** on the [repository](https://github.com/marko-koljancic/solarxy).
+
+This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` — release-note authoring lives here.
+
+---
+
+## v0.5.0 — Two binaries, native installers, GUI Preferences (April 27, 2026)
+
+The largest release since v0.4.0. Solarxy now ships as two separate binaries with native install channels per platform; the preferences TUI was retired in favour of an in-app dialog; and a complete UI surface (menu bar, console, FPS HUD, toasts, update modal, keyboard-shortcuts overlay) landed alongside.
+
+### Breaking changes
+
+- **Two binaries.** The single `solarxy` command split into:
+  - `solarxy` — GUI viewer (`winit` + `egui` + `wgpu`).
+  - `solarxy-cli` — terminal companion: `analyze`, `view` (execs the GUI binary), and `--update`.
+  Each is distributed independently; see [Installation](Installation).
+- **`--mode preferences` and `--mode docs` removed.** Preferences now live in the GUI **Edit → Preferences…** dialog (`Ctrl/⌘+,`); documentation lives in this wiki. `solarxy-cli --mode <preferences|docs>` is no longer accepted.
+- **`Esc` no longer quits the app.** Open modals dismiss with `Esc`; close the window or use **File → Quit** to exit.
+- **Workspace refactor.** `solarxy-renderer` and `solarxy-app` were extracted from the previous monolith; the workspace is now 6 crates. Source-tree only — no end-user impact.
+
+### GUI Preferences dialog
+
+- New tabbed modal at **Edit → Preferences…** (`Ctrl/⌘+,`):
+  - **Startup** — window size, MSAA sample count, config file path display, **Open config file** button.
+  - **Interface** — default visibility of Sidebar / FPS HUD / Console docked; Recent files capacity; auto-open Model Stats on model load.
+  - **Updater** — check-for-updates on launch + release channel (Stable / Prerelease).
+- Staged edits with `OK` / `Cancel` / `Reset to defaults` per tab; `Esc` cancels. Window size and MSAA take effect on next launch.
+
+### New in-app surfaces
+
+- **Menu bar** (`F10` toggle): File / Edit / View / Window / Help. The Window menu is the single source of truth for panel visibility (Menu Bar, Sidebar, Console, Model Stats, FPS HUD). Help links directly to this wiki.
+- **Console panel** (`` ` `` toggle): tracing-backed log viewer with ERROR / WARN / INFO / DEBUG filter, substring search, right-click Copy message / Copy full line. Docked or floating.
+- **FPS HUD** (Window → FPS HUD): frametime + frame counter overlay.
+- **Toast queue** (bottom-center, cap 5, drop oldest): status messages for screenshot saves, HDRI loads, validation results.
+- **Update modal**: in-app update notification with platform-aware action (`brew upgrade`, Flathub link, or self-update via `axoupdater`).
+- **Keyboard Shortcuts overlay** (`?`): read-only reference, organized by File / Window & Layout / Navigation / Shading & Inspection / Show / Lighting & Post-Processing. Source of truth for the shortcuts page on this wiki.
+- **About modal**: version + project info, draggable.
+
+### New keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Ctrl/⌘+,` | Open Preferences modal |
+| `F10` | Toggle menu bar |
+| `F11` | Toggle borderless fullscreen |
+| `` ` `` | Toggle console panel |
+| `?` | Open Keyboard Shortcuts overlay |
+| `Shift+L` | Lock lights |
+| `Shift+V` | Validation overlay |
+| `Shift+T` | Cycle tone mapping |
+| `Shift+D` | Toggle bloom |
+| `Shift+O` | Toggle SSAO |
+| `Shift+B` | Cycle bounds mode |
+| `Shift+W` | Cycle wireframe weight |
+| `Shift+A` | Toggle local axes |
+| `E` / `Shift+E` | Exposure ± / reset |
+
+### Distribution
+
+Native channels per platform. cargo-dist 0.31.0 generates the CI; a custom `native-bundle` composite GitHub Action builds DMGs and AppImages in-graph (post-announce-jobs hook), avoiding the `release: published` event missing for `GITHUB_TOKEN`-created releases.
+
+| Platform | GUI | CLI |
+| --- | --- | --- |
+| macOS (Apple Silicon + Intel) | Homebrew Cask `koljam/solarxy/solarxy`, DMG | Homebrew formula `koljam/solarxy/solarxy-cli`, shell installer, portable `.zip` |
+| Linux (x86_64) | Flathub `dev.koljam.solarxy`, AppImage | Homebrew formula, shell installer, portable `.zip` |
+| Windows | MSI (winget submission deferred to 0.5.1) | PowerShell installer, portable `.zip` |
+
+`solarxy-cli --update` detects the install source (`solarxy_core::install_source::detect`) and either self-updates via `axoupdater` (shell / PowerShell installer) or prints the correct package-manager command (`brew upgrade …`, `flatpak update dev.koljam.solarxy`).
+
+### Sidebar groups
+
+Reorganized into six collapsible groups: **View** (mode / inspection / material / normals / UV / weight / background / bounds; UV Map sub-view when applicable), **Display** (grid / axes / local axes / lock lights / turntable + RPM slider), **Validation** (conditional; per-issue list with category color swatches), **Post-Processing** (bloom / SSAO / tone mapping / exposure slider), **Material** (roughness / metallic scales when no override is active), **Lighting** (IBL mode).
+
+### Architecture
+
+Workspace split into 6 crates: `solarxy` (GUI entrypoint), `solarxy-core`, `solarxy-formats`, `solarxy-renderer`, `solarxy-app`, `solarxy-cli`. The `solarxy-core::serialization` feature replaces the rc.10 `config` feature name (same gate, less ambiguous name).
+
+### Release-candidate path
+
+- **rc.7** — initial binary split + Flathub / Homebrew Cask / MSI / AppImage pipeline.
+- **rc.8** — installer pipeline polish, native-bundle composite action, post-announce-jobs hook.
+- **rc.10** — GUI Preferences dialog landed; Preferences TUI removed; `serialization` feature rename.
+- **rc.11** — UI polish across menus / modals / toasts / console; CLI install-path polish.
 
 ---
 
