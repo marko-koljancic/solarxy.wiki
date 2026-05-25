@@ -127,7 +127,7 @@ replies opens a confirmation modal showing the cascade count first.
 The Review Panel is a dockable tab - `Review (N)`, where *N* is the annotation
 count. It opens automatically when you enter review mode; you can also toggle it
 from **Window → Review Panel**. Like every panel it can be docked, floated, or
-stacked - see [User Guide → Dockable layout](User-Guide#dockable-layout).
+stacked - see [Interface → Dockable layout](Interface#dockable-layout).
 
 <!-- TODO screenshot: img/solarxy-review-panel.png - the Review Panel with category chips, search, and the Open / Needs re-anchor / Complete sections -->
 ![The Review Panel](img/solarxy-review-panel.png)

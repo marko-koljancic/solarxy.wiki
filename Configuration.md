@@ -215,7 +215,7 @@ The Preferences modal's **Startup** tab displays the exact path and has an
 ### How to edit it
 
 Three surfaces write to `config.toml`, each authoritative for a different slice
-(see the [User Guide](User-Guide#preferences) for the full breakdown):
+(see the [Interface](Interface#preferences) page for the full breakdown):
 
 1. **The sidebar + `Edit → Save View Settings as Default`.** Tune display,
    rendering, post-processing and lighting live, then persist the current state
