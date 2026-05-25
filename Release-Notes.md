@@ -398,3 +398,7 @@ The first public release of Solarxy.
 - Camera controls: orbit, pan, zoom
 - Cross-platform: Windows, macOS, Linux
 - MIT licensed, open source
+
+---
+
+**See also:** [Installation](Installation) · [User Guide](User-Guide) · [Contributing](Contributing) · [Architecture](Architecture)

@@ -49,12 +49,7 @@ auto-detected PLY companion texture), see
 
 **Sidecar not found** - by default Solarxy looks for `<model_stem>.solarxy-review.json` next to the model file. If you've set `[review].sidecar_dir` in `solarxy.toml`, check that the override path is correct and that relative paths resolve against the model's parent directory (e.g. `sidecar_dir = ".solarxy"` puts the file at `<model_dir>/.solarxy/<stem>.solarxy-review.json`).
 
-**Annotations show as "anonymous"** - Solarxy deliberately does *not* auto-derive the author from `git config` or your OS username; attribution is opt-in. Set your display name in **Edit → Preferences… → Interface → Reviewer name**, or add it to your `config.toml`:
-
-```toml
-[review]
-author = "Your Name"
-```
+**Annotations show as "anonymous"** - attribution is opt-in. Set your display name in **Edit → Preferences… → Interface → Reviewer name**, or add `[review].author = "Your Name"` to your `config.toml`. See [FAQ → Why are my annotations anonymous?](FAQ#annotations-anonymous) for the design rationale.
 
 ### `solarxy.toml` parse errors
 

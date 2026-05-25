@@ -19,6 +19,7 @@ by guessed frequency, hottest first.
 - [Why doesn't the F4 Quad layout populate split panes with UV Map automatically?](#f4-quad-uv-map)
 - [Why is there no CLI MSI on Windows?](#cli-msi-windows)
 - [Does Solarxy ship a Linux aarch64 AppImage?](#linux-aarch64-appimage)
+- [Why are my annotations anonymous?](#annotations-anonymous)
 
 ---
 
@@ -163,6 +164,17 @@ the upstream `appimagetool` arm64 binary is not yet stable for the
 toolchain. aarch64 support is on the roadmap for v0.7.0+. For Linux arm64
 today, build from source or use the Flathub package (which has its own
 arm64 path). See [Installation](Installation).
+
+---
+
+## Why are my annotations anonymous? <a id="annotations-anonymous"></a>
+
+Author attribution is opt-in. Solarxy deliberately does not auto-derive
+the author from `git config` or your operating-system username - attaching
+an identity to a review is always an explicit choice. Set your display
+name in **Edit → Preferences… → Interface → Reviewer name**, or add
+`[review].author = "Your Name"` to your `config.toml`. See
+[Review System → Author attribution](Review-System#author-attribution).
 
 ---
 
