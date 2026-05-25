@@ -1,7 +1,7 @@
 ← [Home](Home)
 
 - [Two binaries](#two-binaries)
-- [Recommended — per-platform native channel](#recommended--per-platform-native-channel)
+- [Recommended: per-platform native channel](#recommended-per-platform-native-channel)
 - [Direct download](#direct-download)
 - [CLI-only](#cli-only)
 - [First launch on macOS](#first-launch-on-macos)
@@ -9,6 +9,7 @@
 - [Updating](#updating)
 - [Build from source](#build-from-source)
 - [System requirements](#system-requirements)
+- [Project configuration (`solarxy.toml`)](#project-configuration-solarxytoml)
 
 ---
 
@@ -16,22 +17,22 @@
 
 Solarxy ships as **two independent binaries**:
 
-- `solarxy` — GUI viewer (window, PBR rendering, sidebar, inspection).
-- `solarxy-cli` — terminal companion (analyze / TUI report, update orchestration, GUI launcher).
+- `solarxy` - GUI viewer (window, PBR rendering, sidebar, inspection).
+- `solarxy-cli` - terminal companion (analyze / TUI report, update orchestration, GUI launcher).
 
 Most users want both. The native channels below install both side-by-side. CLI-only paths are listed separately.
 
 ---
 
-## Recommended — per-platform native channel
+## Recommended: per-platform native channel
 
 | Platform | Command | What you get |
 | --- | --- | --- |
 | **macOS (any arch)** | `brew install --cask koljam/solarxy/solarxy` | GUI + CLI. Auto-clears Gatekeeper quarantine. |
 | **Linux (any distro)** | `flatpak install flathub dev.koljam.solarxy` | GUI via Flathub. Auto-updates through GNOME Software / KDE Discover. |
-| **Windows** | `winget install Koljam.Solarxy` *(deferred to 0.5.1; use the MSI for now)* | MSI install of GUI + CLI; adds Start Menu entry and PATH. |
+| **Windows** | `winget install Koljam.Solarxy` | MSI install of GUI; adds Start Menu entry and PATH. (Per-build ProductCode is extracted from the signed MSI on each stable tag and submitted to `microsoft/winget-pkgs` by `.github/workflows/winget-release.yml`.) |
 
-Each handles updates natively — no separate self-update step.
+Each handles updates natively - no separate self-update step.
 
 ---
 
@@ -44,9 +45,9 @@ Pre-built artifacts are published on every tagged release at [github.com/marko-k
 | macOS (Apple Silicon) | `Solarxy-X.Y.Z-aarch64.dmg` | Open the DMG, drag to **Applications**. See [First launch on macOS](#first-launch-on-macos). |
 | macOS (Intel) | `Solarxy-X.Y.Z-x86_64.dmg` | Same as above. |
 | Windows x64 | `solarxy-X.Y.Z-x86_64-pc-windows-msvc.msi` | Double-click; click through SmartScreen (see [First launch on Windows](#first-launch-on-windows)). |
-| Linux x86_64 | `Solarxy-X.Y.Z-x86_64.AppImage` | `chmod +x` and run. Bundles its own GL stack — works on Fedora 42 / Ubuntu 24.04 without extra packages. |
+| Linux x86_64 | `Solarxy-X.Y.Z-x86_64.AppImage` | `chmod +x` and run. Bundles its own GL stack - works on Fedora 42 / Ubuntu 24.04 without extra packages. |
 
-Linux aarch64 AppImages are deferred to v0.6.0 (pending a stable upstream `appimagetool` arm64 build).
+Linux aarch64 AppImages remain deferred to v0.7.0+ (pending a stable upstream `appimagetool` arm64 binary). The x86_64 AppImage works on aarch64 hosts under qemu / Box64 but is not officially supported.
 
 ---
 
@@ -68,9 +69,9 @@ powershell -c "irm https://github.com/marko-koljancic/solarxy/releases/latest/do
 
 Make sure `~/.local/bin` is on your `PATH` (most Linux distros set this in `~/.profile`; macOS users may need to add it to their shell rc).
 
-> **Upgrading from rc.10 or earlier?** The old binary at `~/.cargo/bin/solarxy-cli` is **not** removed automatically. Delete it by hand for a clean layout.
+> **Upgrading from v0.5.x or earlier?** Your `config.toml` upgrades cleanly - new sections (`[review]`, `[dock]`, `[view]` in v0.6.0) default via `#[serde(default)]`, so nothing needs to be deleted or migrated. If you originally installed via `cargo install` (pre-0.5.0 release-candidate builds), the old binary at `~/.cargo/bin/solarxy-cli` is **not** removed automatically - delete it by hand for a clean layout.
 
-`solarxy-cli` self-updates with `solarxy-cli --update` when installed via the shell / PowerShell installer. On Homebrew or Flatpak it instead prints the correct `brew upgrade` / `flatpak update` command — running `axoupdater` against a package-managed install would corrupt it.
+`solarxy-cli` self-updates with `solarxy-cli --update` when installed via the shell / PowerShell installer. On Homebrew or Flatpak it instead prints the correct `brew upgrade` / `flatpak update` command - running `axoupdater` against a package-managed install would corrupt it.
 
 ---
 
@@ -78,9 +79,9 @@ Make sure `~/.local/bin` is on your `PATH` (most Linux distros set this in `~/.p
 
 If you used the Homebrew Cask, Gatekeeper quarantine has already been cleared. Skip ahead to using the app.
 
-If you downloaded the `.dmg` directly, Solarxy is shipped **ad-hoc signed** — macOS Gatekeeper blocks the first launch.
+If you downloaded the `.dmg` directly, Solarxy is shipped **ad-hoc signed** - macOS Gatekeeper blocks the first launch.
 
-**Recommended:** double-click **Install CLI.command** inside the mounted DMG. It clears the quarantine attribute on `/Applications/Solarxy.app` and symlinks `solarxy-cli` into `/usr/local/bin/`. After the sudo prompt, open **Solarxy.app** in Applications — no further prompts.
+**Recommended:** double-click **Install CLI.command** inside the mounted DMG. It clears the quarantine attribute on `/Applications/Solarxy.app` and symlinks `solarxy-cli` into `/usr/local/bin/`. After the sudo prompt, open **Solarxy.app** in Applications - no further prompts.
 
 **Manual bypass** (if you skip the CLI installer): macOS 15 no longer shows an inline "Open Anyway" button in the first-launch dialog.
 
@@ -89,13 +90,13 @@ If you downloaded the `.dmg` directly, Solarxy is shipped **ad-hoc signed** — 
 3. Confirm with your password / Touch ID.
 4. Launch Solarxy.app again and click **Open** in the final confirmation dialog.
 
-macOS remembers the choice — subsequent launches do not prompt.
+macOS remembers the choice - subsequent launches do not prompt.
 
 ---
 
 ## First launch on Windows
 
-The MSI is unsigned — Windows SmartScreen shows **"Windows protected your PC"** on first run. Click **More info → Run anyway**. Verify the SHA-256 checksum published alongside the MSI on the release page if in doubt.
+The MSI is unsigned - Windows SmartScreen shows **"Windows protected your PC"** on first run. Click **More info → Run anyway**. Verify the SHA-256 checksum published alongside the MSI on the release page if in doubt.
 
 Code signing (Apple Developer certificate + Azure Trusted Signing) is on the roadmap.
 
@@ -103,9 +104,9 @@ Code signing (Apple Developer certificate + Azure Trusted Signing) is on the roa
 
 ## Updating
 
-The GUI's **Help → Check for Updates…** menu detects how Solarxy was installed and shows the right command — `brew upgrade`, `winget upgrade`, a Flathub link, or a direct release page link.
+The GUI's **Help → Check for Updates…** menu detects how Solarxy was installed and shows the right command - `brew upgrade`, `winget upgrade`, a Flathub link, or a direct release page link.
 
-For the CLI, run `solarxy-cli --update` — it self-updates when installed via the shell installer, and prints the right package-manager command otherwise.
+For the CLI, run `solarxy-cli --update` - it self-updates when installed via the shell installer, and prints the right package-manager command otherwise.
 
 | Install source | What `--update` does |
 | --- | --- |
@@ -138,8 +139,8 @@ A `dist` profile (`cargo build --profile dist`) inherits from `release` with `lt
 
 ## System requirements
 
-- **CPU**: x86_64 with **AVX2 + FMA** (Intel Haswell 2013+, AMD Excavator 2015+ or later) — release builds embed these feature flags. Apple Silicon (`aarch64-apple-darwin`) builds target `apple-m1`.
-- **GPU**: any wgpu-compatible backend — Vulkan, Metal, DirectX 12, or WebGPU. Most GPUs from 2016+ qualify.
+- **CPU**: x86_64 with **AVX2 + FMA** (Intel Haswell 2013+, AMD Excavator 2015+ or later) - release builds embed these feature flags. Apple Silicon (`aarch64-apple-darwin`) builds target `apple-m1`.
+- **GPU**: any wgpu-compatible backend - Vulkan, Metal, DirectX 12, or WebGPU. Most GPUs from 2016+ qualify.
 - **OS**: macOS 14+, Windows 10 21H2+, or a modern Linux distribution with Wayland or X11.
 
 To verify a working install:
@@ -147,9 +148,25 @@ To verify a working install:
 ```bash
 solarxy --version       # GUI
 solarxy-cli --version   # CLI
-solarxy-cli --about     # full info: version, repo, license, install source
+solarxy-cli --about     # version, repository, and license
 ```
 
 ---
 
-**See also:** [CLI Reference](CLI-Reference) · [Troubleshooting](Troubleshooting) · [User Guide](User-Guide)
+## Project configuration (`solarxy.toml`)
+
+Studios that integrate Solarxy into a content pipeline can drop a `solarxy.toml` into the project root to configure per-project validation policy (budgets, rule toggles, filename → category mapping). It's checked into version control so the whole team shares the same gates.
+
+For IDE autocomplete + inline validation, add this line as the first non-blank line:
+
+```toml
+#:schema https://raw.githubusercontent.com/marko-koljancic/solarxy/main/schemas/solarxy-config.v1.json
+```
+
+The JSON Schema is auto-generated from the Rust source (`schemas/solarxy-config.v1.json` in the repo; regeneration steps in `schemas/README.md`).
+
+To point the CLI at a specific config without dropping it next to the model, use `--config <PATH>` or the `$SOLARXY_CONFIG` environment variable. See [Configuration](Configuration) for the full schema, every section, and the discovery order.
+
+---
+
+**See also:** [CLI Reference](CLI-Reference) · [Configuration](Configuration) · [Troubleshooting](Troubleshooting) · [User Guide](User-Guide)

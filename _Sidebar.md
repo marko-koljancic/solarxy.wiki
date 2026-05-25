@@ -4,10 +4,15 @@
 - [Home](Home)
 - [Installation](Installation)
 
-**Reference**
+**Using Solarxy**
 - [User Guide](User-Guide)
-- [CLI Reference](CLI-Reference)
+- [Review System](Review-System)
 - [Keyboard Shortcuts](Keyboard-Shortcuts)
+
+**Reference**
+- [CLI Reference](CLI-Reference)
+- [Configuration](Configuration)
+- [CI/CD Integration](CI-CD-Integration)
 
 **Help**
 - [Troubleshooting](Troubleshooting)

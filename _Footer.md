@@ -1,4 +1,4 @@
-**Solarxy** — A lightweight, cross-platform 3D model viewer and validator built with Rust and wgpu.
+**Solarxy** - A lightweight, cross-platform 3D model viewer and validator built with Rust and wgpu.
 
 [GitHub Repository](https://github.com/marko-koljancic/solarxy) · [Releases & Downloads](https://github.com/marko-koljancic/solarxy/releases)
 
