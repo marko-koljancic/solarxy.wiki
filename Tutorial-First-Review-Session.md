@@ -177,6 +177,26 @@ each face - the common "fix material, re-export" loop - all markers stay
 
 ## Step 6: Re-anchor a stale marker
 
+```mermaid
+flowchart TD
+    classDef ok fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef stale fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef action fill:#33415E,stroke:#FFC44C,color:#FFC44C
+    classDef neutral fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+
+    Load[Open model + sidecar]:::neutral
+    Load --> Cmp{Per-mesh hash<br/>matches recorded?}
+    Cmp -->|yes| Open[Open<br/>marker visible]:::ok
+    Cmp -->|no| Stale[Needs re-anchor<br/>marker dimmed at fallback]:::stale
+    Stale --> ReplaceBtn[User clicks Re-place]:::action
+    ReplaceBtn --> Sub[Re-anchor sub-mode<br/>amber pulse on row]:::action
+    Sub -->|click geometry| Open
+    Sub -->|Esc| Stale
+    Open -->|user marks Complete| Complete[Complete<br/>dimmed but visible]:::ok
+```
+
+*The stale-anchor flow. Solarxy never auto-re-anchors - re-placement is always a deliberate human click.*
+
 For any marker that landed in **Needs re-anchor**:
 
 1. Click **Re-place** on its row in the Review Panel. The row pulses amber -

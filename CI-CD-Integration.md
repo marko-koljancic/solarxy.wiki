@@ -72,6 +72,27 @@ Exit `0` means the run passed the policy; a non-zero exit means it failed.
 
 ## Adapters and formats
 
+```mermaid
+flowchart TD
+    classDef gh fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef gen fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef format fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef start fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    Q[Which CI system?]:::start
+    Q --> GH[GitHub Actions]:::gh
+    Q --> Other[GitLab, Jenkins,<br/>Perforce, other]:::gen
+    GH --> A1[--adapter github-actions]:::gh
+    Other --> A2[--adapter generic]:::gen
+    A1 --> F1[gha-commands<br/>PR annotations]:::format
+    A1 --> F2[sarif<br/>Code Scanning]:::format
+    A2 --> F3[junit-xml<br/>Tests tab]:::format
+    A2 --> F4[json<br/>any consumer]:::format
+    A2 --> F5[text or tap<br/>plain output]:::format
+```
+
+*Adapter and format selection by CI system. `gha-commands` and `sarif` are GitHub-specific; the rest are CI-agnostic via the `generic` adapter.*
+
 An **adapter** wraps the output conventions of a target CI ecosystem. Two ship
 in v0.6.0:
 

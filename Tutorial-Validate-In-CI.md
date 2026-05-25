@@ -82,6 +82,28 @@ validation while editing.
 
 ## Step 2: Run batch validation locally
 
+```mermaid
+flowchart TD
+    classDef start fill:#33415E,stroke:#FFC44C,color:#FFC44C
+    classDef gui fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef analyze fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef batch fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef exit fill:#1F2430,stroke:#FF3333,color:#FF3333
+
+    Start[solarxy-cli with args]:::start
+    Start --> Mode{--mode?}
+    Mode -->|view default| GUI[Launch solarxy GUI<br/>--paths ignored]:::gui
+    Mode -->|analyze| Paths{--paths<br/>present?}
+    Paths -->|no| Single[Single-file analyzer<br/>TUI or JSON]:::analyze
+    Paths -->|yes| Batch[Batch validator<br/>via solarxy-validate]:::batch
+    Batch --> FailOn{--fail-on}
+    FailOn -->|error default| E1[Exit nonzero<br/>on errors]:::exit
+    FailOn -->|warning| E2[Exit nonzero<br/>on errors or warnings]:::exit
+    FailOn -->|never| E0[Always exit 0]:::gui
+```
+
+*`solarxy-cli` dispatch. `--mode analyze` plus `--paths` is what flips dispatch to batch validation; either alone falls back to the GUI or single-file analyzer.*
+
 Before pushing, run the same command CI will run:
 
 ```bash

@@ -51,20 +51,36 @@ The seven crates form an acyclic dependency graph. No crate depends
 upward; `solarxy-core` and `solarxy-formats` are pure data / algo
 utilities.
 
-```
-solarxy (root)
-  └─► solarxy-app
-        ├─► solarxy-renderer
-        │     ├─► solarxy-core
-        │     └─► solarxy-formats ──► solarxy-core
-        └─► solarxy-core
+```mermaid
+flowchart BT
+    classDef base fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+    classDef mid fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef top fill:#1F2430,stroke:#FFC44C,color:#FFC44C
 
-solarxy-cli ──► solarxy-core
-            └─► solarxy-validate ──► solarxy-core
-                                  └─► solarxy-formats
+    core[solarxy-core<br/>CPU types, validation]:::base
+    formats[solarxy-formats<br/>OBJ STL PLY glTF loaders]:::base
+    renderer[solarxy-renderer<br/>wgpu pipelines, shaders]:::mid
+    validate[solarxy-validate<br/>batch + CI adapters]:::mid
+    app[solarxy-app<br/>winit + egui shell]:::mid
+    cli[solarxy-cli<br/>clap + TUI + updater]:::top
+    root[solarxy root<br/>GUI entrypoint]:::top
+
+    formats --> core
+    renderer --> core
+    renderer --> formats
+    validate --> core
+    validate --> formats
+    app --> core
+    app --> formats
+    app --> renderer
+    cli --> core
+    cli --> formats
+    cli --> validate
+    root --> core
+    root --> app
 ```
 
-*Phase 3: Mermaid Diagram 11 replaces this ASCII version.*
+*Foundation crates at the bottom, GPU- and UI-bound layers on top. `solarxy-core` and `solarxy-formats` carry no GPU dependencies so the CLI can link them without pulling wgpu, winit, or egui.*
 
 The acyclic shape is what lets `solarxy-cli` ship without wgpu, winit, or
 egui dependencies. The CLI's `analyzer` feature gate pulls in
@@ -73,6 +89,29 @@ egui dependencies. The CLI's `analyzer` feature gate pulls in
 ---
 
 ## The render pipeline
+
+```mermaid
+flowchart LR
+    classDef stage fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+    classDef msaa fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef post fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef ui fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef gate fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    s1[1. Shadow pass]:::stage --> s2[2. GBuffer<br/>if SSAO on]:::stage
+    s2 --> s3[3. Background]:::msaa
+    s3 --> s4[4. Main pass<br/>PBR + Inspection]:::msaa
+    s4 --> s5[5. Wireframe<br/>overlays]:::msaa
+    s5 --> s6[6. Visualization<br/>overlays]:::msaa
+    s6 --> R{MSAA resolve}:::gate
+    R --> s7[7. SSAO]:::post
+    R --> s8[8. Bloom]:::post
+    s7 --> s9[9. Composite<br/>+ tone map]:::post
+    s8 --> s9
+    s9 --> s10[10. egui overlay<br/>+ review markers]:::ui
+```
+
+*Stages 3-6 run inside the MSAA main pass; resolve happens before SSAO and Bloom read the HDR target. Review markers draw in the egui overlay after composite, so they never z-fight with post-processing.*
 
 Per pane, per frame, ten ordered stages. The top-level orchestration lives
 in
@@ -119,8 +158,6 @@ and
 they skip SSAO and Bloom and do not participate in the review-marker
 overlay.
 
-*Phase 3: Mermaid Diagram 1 renders this as a flowchart with the MSAA
-boundary marked.*
 
 ---
 
@@ -150,6 +187,28 @@ both `from_state` (read) and the matching `write_back_*` (write).
 
 ## Dock layout persistence
 
+```mermaid
+flowchart LR
+    classDef auto fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef manual fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef def fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+    classDef active fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    DEF[default_dock_state]:::def
+    LAST[last_layout_json<br/>auto, on quit]:::auto
+    SAVED[saved_layout_json<br/>manual, Save Layout]:::manual
+    ACTIVE[Active layout<br/>in memory]:::active
+
+    DEF -->|first launch| ACTIVE
+    LAST -->|next launch restore| ACTIVE
+    ACTIVE -->|on quit| LAST
+    ACTIVE -->|Save Layout| SAVED
+    SAVED -->|Restore Saved Layout| ACTIVE
+    ACTIVE -->|Reset Layout to Default| DEF
+```
+
+*Three persisted layout states and the three menu actions that move between them. Reset Layout never overwrites a saved blob.*
+
 The viewport and all six panels (Sidebar, Review Panel, Console, Material
 Inspector, Properties, Outliner) live as tabs in a single
 `egui_dock::DockState<SolarxyTab>` owned by `EguiRenderer` in
@@ -168,7 +227,6 @@ Two persisted JSON blobs in `Preferences::dock`:
 `gui/dock.rs` without touching either persisted blob - a safe escape hatch
 when a layout gets wedged.
 
-*Phase 3: Mermaid Diagram 6 renders the state transitions.*
 
 ---
 

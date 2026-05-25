@@ -139,6 +139,34 @@ the `default`.
 
 ## Step 4: Tune validation toggles
 
+```mermaid
+flowchart TD
+    classDef warn fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef err fill:#1F2430,stroke:#FF3333,color:#FF3333
+    classDef both fill:#1F2430,stroke:#A06DFF,color:#CCCAC2
+    classDef mod fill:#1F2430,stroke:#5C6773,color:#5C6773
+    classDef io fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    L[Load model<br/>validate_raw_model_with_config]:::io
+    L --> A[triangle_budget<br/>Warning or Error]:::both
+    A --> B[normal_mismatch<br/>Error]:::err
+    B --> C[flipped_normals<br/>Warning]:::warn
+    C --> D{file is<br/>obj/gltf/glb?}
+    D -->|yes| E[uv_presence<br/>Warning]:::warn
+    D -->|no| F[index_buffer<br/>Error]:::err
+    E --> F
+    F --> G[material_refs<br/>Error]:::err
+    G --> H[non_manifold_edges<br/>Error or Warning]:::both
+    H --> I{allow_open_mesh?}:::mod
+    I -->|true| J[suppress boundary warning]:::mod
+    I -->|false| K[keep all warnings]:::both
+    J --> M[degenerate_triangles<br/>Warning]:::warn
+    K --> M
+    M --> R[ValidationReport]:::io
+```
+
+*Where each toggle gates a check. Flip `allow_open_mesh` to `true` to suppress only the boundary-edge warning from `non_manifold_edges`.*
+
 `[validation]` toggles the nine checks. All default to on except
 `allow_open_mesh`. The most common policy adjustments:
 

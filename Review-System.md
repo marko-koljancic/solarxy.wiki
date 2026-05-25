@@ -81,6 +81,26 @@ so they stay readable in every render mode.
 
 ## Selecting and editing markers
 
+```mermaid
+flowchart TD
+    classDef start fill:#33415E,stroke:#FFC44C,color:#FFC44C
+    classDef chain fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+    classDef select fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef create fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef miss fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+
+    Click[Left-click in review mode]:::start
+    Click --> Q1{Re-anchor<br/>pending?}
+    Q1 -->|yes| A1[Commit re-anchor<br/>at click point]:::select
+    Q1 -->|no| Q2{Within ~20 px<br/>of an existing marker?}
+    Q2 -->|yes| A2[Select marker<br/>panel scrolls to row]:::select
+    Q2 -->|no| Q3{Geometry hit?}
+    Q3 -->|yes| A3[Open new-annotation popup]:::create
+    Q3 -->|no| A4[Toast: click on<br/>the model surface]:::miss
+```
+
+*The three-rung click ladder. Each rung consumes the click - a re-anchor commit does not also create a new annotation; a marker selection does not also fall through to the new-annotation popup.*
+
 A left-click in review mode walks a priority chain:
 
 1. **Re-anchor pending** - if you're in the re-anchor sub-mode (see
@@ -176,6 +196,26 @@ choice.
 ---
 
 ## Anchor stability across re-exports
+
+```mermaid
+flowchart TD
+    classDef ok fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef stale fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef action fill:#33415E,stroke:#FFC44C,color:#FFC44C
+    classDef neutral fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+
+    Load[Open model + sidecar]:::neutral
+    Load --> Cmp{Per-mesh hash<br/>matches recorded?}
+    Cmp -->|yes| Open[Open<br/>marker visible]:::ok
+    Cmp -->|no| Stale[Needs re-anchor<br/>marker dimmed at fallback]:::stale
+    Stale --> ReplaceBtn[User clicks Re-place]:::action
+    ReplaceBtn --> Sub[Re-anchor sub-mode<br/>amber pulse on row]:::action
+    Sub -->|click geometry| Open
+    Sub -->|Esc| Stale
+    Open -->|user marks Complete| Complete[Complete<br/>dimmed but visible]:::ok
+```
+
+*The stale-anchor lifecycle. Solarxy never auto-re-anchors; re-placement is always a deliberate human click against the current geometry.*
 
 This is the question the Review System rests on: *when the model changes between
 feedback rounds, do the annotations stay on the geometry they were meant to

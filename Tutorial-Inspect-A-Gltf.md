@@ -62,6 +62,27 @@ deeper.
 
 ## Step 2: Cycle the inspection modes
 
+```mermaid
+flowchart TD
+    classDef key fill:#33415E,stroke:#FFC44C,color:#FFC44C
+    classDef q fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+
+    Q[What do you want to inspect?]:::q
+    Q --> A{Material<br/>assignments?}
+    A -->|yes| A1[2: Material ID]:::key
+    A -->|no| B{UV layout or<br/>texel density?}
+    B -->|layout| B1[3: UV Map]:::key
+    B -->|density| B2[4: Texel Density]:::key
+    B -->|neither| C{Hidden layers<br/>or overlap?}
+    C -->|depth issue| C1[5: Depth]:::key
+    C -->|overdraw| C2[6: Overdraw]:::key
+    C -->|neither| D{Lighting<br/>or AO?}
+    D -->|yes| D1[7: AO Preview]:::key
+    D -->|no| D2[1: Shaded<br/>default PBR]:::key
+```
+
+*A quick decision tree: pick a mode by the question you are trying to answer.*
+
 Use the number keys to step through every inspection mode. Each one answers
 a different question:
 

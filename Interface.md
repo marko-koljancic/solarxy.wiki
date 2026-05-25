@@ -88,6 +88,28 @@ surface.
 
 ## Dockable layout
 
+```mermaid
+flowchart LR
+    classDef auto fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef manual fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef def fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+    classDef active fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    DEF[default_dock_state]:::def
+    LAST[last_layout_json<br/>auto, on quit]:::auto
+    SAVED[saved_layout_json<br/>manual, Save Layout]:::manual
+    ACTIVE[Active layout<br/>in memory]:::active
+
+    DEF -->|first launch| ACTIVE
+    LAST -->|next launch restore| ACTIVE
+    ACTIVE -->|on quit| LAST
+    ACTIVE -->|Save Layout| SAVED
+    SAVED -->|Restore Saved Layout| ACTIVE
+    ACTIVE -->|Reset Layout to Default| DEF
+```
+
+*The three persisted layout states (default, last, saved) and the three menu actions that move between them.*
+
 The viewport and every panel live as tabs in a single dockable workspace.
 **Drag a tab by its title** to dock it against a different edge, split a region,
 stack it with another tab, or tear it out into a floating window.

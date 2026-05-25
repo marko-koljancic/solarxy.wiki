@@ -29,6 +29,34 @@ Perforce, see [CI/CD Integration](CI-CD-Integration).
 
 ## The nine checks
 
+```mermaid
+flowchart TD
+    classDef warn fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef err fill:#1F2430,stroke:#FF3333,color:#FF3333
+    classDef both fill:#1F2430,stroke:#A06DFF,color:#CCCAC2
+    classDef mod fill:#1F2430,stroke:#5C6773,color:#5C6773
+    classDef io fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    L[Load model<br/>validate_raw_model_with_config]:::io
+    L --> A[triangle_budget<br/>Warning or Error]:::both
+    A --> B[normal_mismatch<br/>Error]:::err
+    B --> C[flipped_normals<br/>Warning]:::warn
+    C --> D{file is<br/>obj/gltf/glb?}
+    D -->|yes| E[uv_presence<br/>Warning]:::warn
+    D -->|no| F[index_buffer<br/>Error]:::err
+    E --> F
+    F --> G[material_refs<br/>Error]:::err
+    G --> H[non_manifold_edges<br/>Error or Warning]:::both
+    H --> I{allow_open_mesh?}:::mod
+    I -->|true| J[suppress boundary warning]:::mod
+    I -->|false| K[keep all warnings]:::both
+    J --> M[degenerate_triangles<br/>Warning]:::warn
+    K --> M
+    M --> R[ValidationReport]:::io
+```
+
+*Dispatch order, severity, and the `allow_open_mesh` modifier. UV checks only run for formats that carry UVs (OBJ, glTF, GLB).*
+
 The `[validation]` table in `solarxy.toml` toggles nine checks. The
 analyzer, the batch validator (`--paths`), and the GUI's `Shift+V` overlay
 all share this set. All are on by default except `allow_open_mesh`. Each

@@ -46,6 +46,27 @@ the built-in defaults documented below.
 
 ### Discovery order
 
+```mermaid
+flowchart TD
+    classDef hit fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef step fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+    classDef fallback fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef start fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    Start[Resolve solarxy.toml]:::start
+    Start --> S1{--config PATH?}
+    S1 -->|yes| L1[Load that file<br/>error if missing]:::hit
+    S1 -->|no| S2{$SOLARXY_CONFIG?}
+    S2 -->|yes| L2[Load env path<br/>error if missing]:::hit
+    S2 -->|no| S3{solarxy.toml<br/>in start dir?}
+    S3 -->|yes| L3[Load it]:::hit
+    S3 -->|no| S4[Walk parents<br/>up to .git or<br/>20 levels]:::step
+    S4 -->|found| L4[Load nearest]:::hit
+    S4 -->|not found| F[Use built-in defaults]:::fallback
+```
+
+*The four-step priority ladder. For `--paths` runs the start directory is the current working directory, not each asset's directory.*
+
 When you don't pass `--config <PATH>` explicitly, Solarxy searches for a
 `solarxy.toml` in this order:
 

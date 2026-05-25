@@ -122,6 +122,29 @@ rotation slider, and a **Clear HDRI** button.
 
 ## Post-processing
 
+```mermaid
+flowchart LR
+    classDef stage fill:#1F2430,stroke:#5C6773,color:#CCCAC2
+    classDef msaa fill:#1F2430,stroke:#FFC44C,color:#FFC44C
+    classDef post fill:#1F2430,stroke:#78A0EE,color:#78A0EE
+    classDef ui fill:#1F2430,stroke:#7FD962,color:#7FD962
+    classDef gate fill:#33415E,stroke:#FFC44C,color:#FFC44C
+
+    s1[1. Shadow pass]:::stage --> s2[2. GBuffer<br/>if SSAO on]:::stage
+    s2 --> s3[3. Background]:::msaa
+    s3 --> s4[4. Main pass<br/>PBR + Inspection]:::msaa
+    s4 --> s5[5. Wireframe<br/>overlays]:::msaa
+    s5 --> s6[6. Visualization<br/>overlays]:::msaa
+    s6 --> R{MSAA resolve}:::gate
+    R --> s7[7. SSAO]:::post
+    R --> s8[8. Bloom]:::post
+    s7 --> s9[9. Composite<br/>+ tone map]:::post
+    s8 --> s9
+    s9 --> s10[10. egui overlay<br/>+ review markers]:::ui
+```
+
+*The Solarxy render pipeline. Inspection modes plug into stage 4 (Main pass). Post-processing reads the MSAA-resolved HDR target; review markers draw in the egui overlay after composite, so they never z-fight with bloom or SSAO.*
+
 | Key | Effect |
 | --- | --- |
 | `Shift+D` | Bloom - an HDR threshold + blur pass. |
