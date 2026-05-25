@@ -15,13 +15,15 @@ live in different places:
   - [Editor schema support](#editor-schema-support)
   - [Annotated example](#annotated-example)
   - [solarxy.toml field reference](#solarxytoml-field-reference)
-  - [Validation checks](#validation-checks)
   - [Strict parsing](#strict-parsing)
 - [User preferences: `config.toml`](#user-preferences-configtoml)
   - [Where it lives](#where-it-lives)
   - [How to edit it](#how-to-edit-it)
   - [config.toml section reference](#configtoml-section-reference)
   - [Robustness](#robustness)
+
+> The nine validation checks and the in-viewport validation overlay have moved
+> to their own page: see **[Validation Reference](Validation-Reference)**.
 
 ---
 
@@ -149,25 +151,6 @@ sidecar_dir = ".solarxy"
 | **`[[filenames.rules]]`** | array of tables | empty | Ordered regex rules. Each rule has `pattern` (a regex matched against the **filename only**, not the full path) and `category` (`hero`, `prop`, `environment`, or `default`). First match wins. |
 | **`[review]`** | table | - | Project-level [Review System](Review-System) settings. |
 | `review.sidecar_dir` | string | (none) | Override directory for `.solarxy-review.json` sidecars. A relative path resolves against the model's parent directory; an absolute path is used as-is. When unset, sidecars sit next to their model. |
-
-### Validation checks
-
-The `[validation]` table toggles nine checks. The analyzer, the batch validator
-(`--paths`), and the GUI's `Shift+V` overlay all share this set. All are on by
-default except `allow_open_mesh`. Each row notes the issue severity it raises -
-**Error** or **Warning**.
-
-| Toggle | Default | What it flags |
-| --- | --- | --- |
-| `normal_mismatch` | on | **Error** - a mesh declares per-vertex normals but the normal count does not match the vertex count. |
-| `flipped_normals` | on | **Warning** - a triangle's averaged vertex normal points away from its geometric (winding-derived) normal, below the `thresholds.flipped_normal_dot` cutoff. Catches reversed normals left after a mirror modifier. |
-| `non_manifold_edges` | on | **Error / Warning** - edges shared by **3+ triangles** (error), and - unless `allow_open_mesh` is set - **boundary/open edges** with a single adjacent face (warning). |
-| `triangle_budget` | on | **Warning / Error** - the model's total triangle count exceeds the per-category `[budgets]` value: a warning over budget, an error past the tolerance band (`thresholds.triangle_budget_tolerance_percent`). |
-| `allow_open_mesh` | **off** | *Modifier (not a check)* - when `true`, suppresses the boundary/open-edge warning from `non_manifold_edges` so deliberately unsealed assets don't trip CI gates. |
-| `degenerate_triangles` | on | **Warning** - triangles with near-zero area (collinear or coincident vertices). |
-| `material_refs` | on | **Error** - a mesh's material index points to a slot beyond the model's material list. |
-| `uv_presence` | on | **Warning** - a UV-coordinate count that doesn't match the vertex count (any format), or missing UVs entirely. The missing-UV check runs for **OBJ / glTF / GLB only** - STL and PLY are exempt. |
-| `index_buffer` | on | **Error** - an empty index buffer, or an index count not divisible by three (a non-triangulated mesh). |
 
 ### Strict parsing
 

@@ -2,21 +2,33 @@
 
 **Getting Started**
 - [Home](Home)
+- [Quickstart](Quickstart)
 - [Installation](Installation)
+
+**Tutorials**
+- [First review session](Tutorial-First-Review-Session)
+- [Inspect a glTF for delivery](Tutorial-Inspect-A-Gltf)
+- [Validate in CI](Tutorial-Validate-In-CI)
+- [Build a custom validation policy](Tutorial-Custom-Validation-Policy)
 
 **Using Solarxy**
 - [User Guide](User-Guide)
+- [Interface](Interface)
+- [Inspection](Inspection)
 - [Review System](Review-System)
 - [Keyboard Shortcuts](Keyboard-Shortcuts)
 
 **Reference**
 - [CLI Reference](CLI-Reference)
 - [Configuration](Configuration)
+- [Validation Reference](Validation-Reference)
 - [CI/CD Integration](CI-CD-Integration)
 
 **Help**
+- [FAQ](FAQ)
 - [Troubleshooting](Troubleshooting)
 
 **Project**
 - [Release Notes](Release-Notes)
+- [Architecture](Architecture)
 - [Contributing](Contributing)
