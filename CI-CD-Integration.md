@@ -122,6 +122,11 @@ files.
 
 ## The Docker image
 
+Use the prebuilt CLI image when your CI runners don't have `solarxy-cli`
+natively installed, or when you need a fully reproducible, container-isolated
+run that pins the binary version. For bare-metal runners already provisioned
+with Solarxy, skip the image and call the binary directly.
+
 A prebuilt CLI image is published to GitHub Container Registry on every release:
 
 | Tag | Meaning |
@@ -144,9 +149,10 @@ docker push registry.internal/solarxy-cli:0.6
 
 ## GitHub Actions
 
-Use the `github-actions` adapter. Its default `gha-commands` format emits
-workflow commands, so findings appear as **inline annotations on the pull
-request**.
+This workflow runs on every pull request touching the `assets/` directory or
+`solarxy.toml`, validates with the `github-actions` adapter, and surfaces
+findings as **inline annotations on the files-changed view** via the default
+`gha-commands` format.
 
 ```yaml
 name: Validate Assets
@@ -199,8 +205,9 @@ then surfaces the findings and tracks them across commits.
 
 ## GitLab CI
 
-Use the `generic` adapter with `junit-xml`. GitLab's `artifacts:reports:junit`
-renders the findings in the merge-request **Tests** tab.
+This job runs on every merge request that changes asset files, validates with
+the `generic` adapter and `junit-xml` format, and surfaces findings in the
+merge-request **Tests** tab via GitLab's native `artifacts:reports:junit`.
 
 ```yaml
 validate-assets:
@@ -238,8 +245,9 @@ To gate merges but keep branch builds informational, split the job: run
 
 ## Jenkins
 
-Use the `generic` adapter with `junit-xml`; the **JUnit Plugin**'s `junit` step
-renders findings in the build's **Test Results** panel.
+This stage runs as part of an asset-build pipeline, validates with the
+`generic` adapter and `junit-xml` format, and surfaces findings in the build's
+**Test Results** panel via the **JUnit Plugin**'s `junit` step.
 
 ```groovy
 stage('Validate Assets') {

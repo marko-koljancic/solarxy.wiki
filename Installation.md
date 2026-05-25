@@ -22,6 +22,9 @@ Solarxy ships as **two independent binaries**:
 
 Most users want both. The native channels below install both side-by-side. CLI-only paths are listed separately.
 
+> **After installing, head to the [Quickstart](Quickstart)** for the
+> five-minute path from launch to your first review marker.
+
 ---
 
 ## Recommended: per-platform native channel
@@ -106,7 +109,7 @@ Code signing (Apple Developer certificate + Azure Trusted Signing) is on the roa
 
 The GUI's **Help → Check for Updates…** menu detects how Solarxy was installed and shows the right command - `brew upgrade`, `winget upgrade`, a Flathub link, or a direct release page link.
 
-For the CLI, run `solarxy-cli --update` - it self-updates when installed via the shell installer, and prints the right package-manager command otherwise.
+For the CLI, run `solarxy-cli --update` - it self-updates when installed via the shell installer, and prints the right package-manager command otherwise. See [CLI Reference → Self-update](CLI-Reference#self-update) for the full behaviour matrix.
 
 | Install source | What `--update` does |
 | --- | --- |

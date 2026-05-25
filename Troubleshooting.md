@@ -29,6 +29,10 @@
 - **OBJ**: ensure the `.mtl` file lives next to the `.obj` and the texture paths inside the MTL resolve. Right-click → Copy in the in-app console will give you the exact path Solarxy tried.
 - **glTF**: external texture files must be present relative to the `.gltf`. Prefer `.glb` (everything embedded) for portability.
 
+For format details (UV requirements, embedded vs external textures, the
+auto-detected PLY companion texture), see
+[User Guide → Supported file formats](User-Guide#supported-file-formats).
+
 **`Warning: invalid msaa_sample_count <N> in config`** - only `1`, `2`, and `4` are valid. Solarxy falls back to `4` and continues. Fix the value via **Edit → Preferences… → Startup**.
 
 **`Warning: failed to parse config.toml`** - invalid TOML syntax. Solarxy uses defaults when the file can't be parsed. Either fix the file (open it from **Edit → Preferences… → Startup → Open config file**) or [reset](#config-reset) it.
@@ -74,11 +78,20 @@ RUST_LOG=solarxy=debug solarxy
 
 ### Batch validation (CI)
 
-**`--paths` seems to do nothing, or the GUI opens.** Batch validation requires `--mode analyze`. With the default `--mode view`, `solarxy-cli` launches the GUI and ignores `--paths`.
+The most common batch-validation issues are documented inline in the recipe
+references:
 
-**`no model files matched`.** The glob ran but matched nothing. Quote your `--paths` patterns so the shell doesn't pre-expand `**`, and remember globs resolve relative to the current working directory.
+- **`--paths` seems to do nothing / the GUI launches.** You omitted
+  `--mode analyze`. See
+  [CLI Reference → Batch validation](CLI-Reference#batch-validation).
+- **`no model files matched`.** Quote your glob patterns so the shell doesn't
+  pre-expand `**`; globs resolve relative to the current working directory.
+- **`UnsupportedFormat` error.** The adapter / format combination is
+  unsupported. See
+  [CI/CD Integration → Adapters and formats](CI-CD-Integration#adapters-and-formats).
 
-See [CI/CD Integration → Troubleshooting](CI-CD-Integration#troubleshooting) for the full list.
+For the full CI-specific troubleshooting list, see
+[CI/CD Integration → Troubleshooting](CI-CD-Integration#troubleshooting).
 
 ---
 
@@ -86,7 +99,11 @@ See [CI/CD Integration → Troubleshooting](CI-CD-Integration#troubleshooting) f
 
 If frame rate is poor or input feels laggy:
 
-| Cost (rough) | Action | Where |
+> **Approximate, GPU-bound.** The relative cost ranking below holds across
+> typical GPUs, but the absolute savings vary by hardware and asset complexity.
+> Measure on your own setup before committing to a global change.
+
+| Approximate cost | Action | Where |
 | --- | --- | --- |
 | **High** | Drop MSAA from 4× → 2× → 1× | **Edit → Preferences… → Startup**, MSAA selector. Takes effect on next launch. |
 | **High** | Cycle IBL down to **Diffuse** or **Off** | `Shift+I`, or sidebar **Lighting** group |
@@ -100,7 +117,7 @@ Large models (millions of triangles) take longer to load; the viewer shows a loa
 
 ## Diagnostic tools
 
-**In-app console (`` ` ``)** - toggles a tracing-backed log viewer. Filter by ERROR / WARN / INFO / DEBUG; substring search the message column; right-click any line to copy. Default capture is `solarxy=trace`.
+**In-app console (`` ` ``)** - toggles a tracing-backed log viewer. Filter by ERROR / WARN / INFO / DEBUG; substring search the message column; right-click any line to copy. Default capture is `solarxy=trace` and is not user-configurable in-app; set `RUST_LOG=<directive>` before launching to change the captured filter.
 
 **Verbose CLI logging:**
 

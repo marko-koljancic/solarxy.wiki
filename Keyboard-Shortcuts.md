@@ -20,8 +20,11 @@ This page mirrors the in-app Keyboard Shortcuts overlay (`?`) and additionally
 documents a few bindings the overlay doesn't list (the `W` view-mode cycle, the
 `T`/`F`/`L`/`R` preset views, and arrow-key camera movement).
 
-`Ctrl/⌘` means **Ctrl on Windows / Linux**, **⌘ on macOS**. User-remappable
-shortcuts land in a future release.
+`Ctrl/⌘` means **Ctrl on Windows / Linux**, **⌘ on macOS**.
+
+> **Note:** User-remappable shortcuts are planned for a future release; the
+> bindings on this page are fixed in v0.6.0. Press `?` while the GUI is
+> focused to open the same reference inside Solarxy.
 
 > **`Esc` no longer quits.** Open modals (Preferences, Update, About, Keyboard
 > Shortcuts, file dialogs) dismiss with `Esc`. To exit the app, close the

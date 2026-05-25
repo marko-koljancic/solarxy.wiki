@@ -6,8 +6,8 @@ Contributions to Solarxy are welcome - bug reports, feature ideas, documentation
 
 - **Report a bug or request a feature:** open an [issue](https://github.com/marko-koljancic/solarxy/issues). Include your OS, GPU, Solarxy version (`solarxy-cli --about`), and steps to reproduce. Output from `solarxy --verbose` (or right-click → Copy in the in-app console) is gold for debugging.
 - **Ask a question or share a use case:** head to [Discussions](https://github.com/marko-koljancic/solarxy/discussions).
-- **Propose a change:** fork the [repository](https://github.com/marko-koljancic/solarxy), create a topic branch, and open a pull request against `main`. Small focused PRs with a clear description are the easiest to review.
-- **Improve docs:** this wiki is open to PRs too - clone `solarxy.wiki.git`, edit the markdown, push back. Each page already has a "See also" footer; keep cross-references consistent.
+- **Propose a code change:** fork the [code repository](https://github.com/marko-koljancic/solarxy), create a topic branch, and open a pull request against `main`. Small focused PRs with a clear description are the easiest to review. (Wiki edits use a different flow - see the next bullet.)
+- **Improve docs:** this wiki accepts direct contributions on its own repository (`solarxy.wiki.git`). Clone it, edit the markdown on the `develop` branch, commit, and push to `master` once a coherent slice is ready. GitHub wikis don't accept pull requests; flag major edits in an issue first if you want feedback before pushing. Most major pages have a "See also" footer; keep cross-references consistent.
 
 ## Architecture & code conventions
 

@@ -16,8 +16,8 @@ The headline release of 2026 H1. Solarxy gains a full **review and annotation sy
 
 None that block an upgrade - `config.toml` files from v0.5.x load unchanged, with every new section (`[review]`, `[dock]`, `[view]`) defaulting via `#[serde(default)]`. Two changes are worth noting:
 
-- The `Shift+S` shortcut (save preferences) was **retired**. View settings now persist via **Edit → Save View Settings as Default**; `Cmd/Ctrl+S` is now the review-sidecar save.
-- The floating FPS HUD was removed - frame time and fps moved to the new bottom status bar.
+- The `Shift+S` shortcut (save preferences) was **retired**. View settings now persist via **Edit → Save View Settings as Default**; `Cmd/Ctrl+S` is now the review-sidecar save. Plain `S` is now a Shaded-mode reset for the active pane.
+- The floating FPS HUD was removed - frame time and fps moved to the new bottom status bar (toggle it from **Window → Status Bar**).
 
 ### Review system
 
@@ -101,7 +101,12 @@ Strict parsing: every section uses `#[serde(deny_unknown_fields)]`. Unknown-fiel
 
 ### Ayu Mirage theme
 
-Solarxy ships with an Ayu Mirage-inspired flat theme in **two presets** - Ayu Mirage Dark (default) and Ayu Mirage Light - hot-swappable from the Preferences modal's new **Appearance** tab with no restart. Dark preset: BG `#1F2430`, FG `#CCCAC2`, amber accent `#FFC44C`, zero corner radii. The amber accent doubles as the review-mode stripe. **Ayu Mirage** is also a selectable viewport background (`B` cycles White → Gradient → Dark → Ayu Mirage → Black → HDRI Sky, plus any custom backgrounds defined in the Preferences modal's new **View** tab). The bundled Lilex font is used for both proportional and monospace text.
+Solarxy ships with a flat Ayu Mirage-inspired theme:
+
+- **Two presets** - Ayu Mirage Dark (default) and Ayu Mirage Light. Hot-swappable from the Preferences modal's new **Appearance** tab with no restart.
+- **Dark palette** - BG `#1F2430`, FG `#CCCAC2`, amber accent `#FFC44C`, zero corner radii. The amber accent doubles as the review-mode stripe.
+- **Selectable viewport background** - `B` cycles White → Gradient → Dark → Ayu Mirage → Black → HDRI Sky, plus any custom backgrounds defined in the Preferences modal's new **View** tab.
+- **Bundled Lilex font** for both proportional and monospace text.
 
 ### Distribution
 

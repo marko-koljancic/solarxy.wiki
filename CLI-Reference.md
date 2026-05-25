@@ -82,6 +82,18 @@ unified report through the chosen adapter.
 > launches the GUI and ignores `--paths`. Every batch-validation command must
 > include `--mode analyze`.
 
+A canonical invocation, line-by-line:
+
+```bash
+solarxy-cli --mode analyze \           # required - selects the batch validator
+  --paths "assets/**/*.glb" \           # glob; quote so the shell doesn't expand **
+  --config solarxy.toml \               # optional - falls back to discovery if omitted
+  --adapter generic \                   # generic or github-actions
+  --adapter-format json \               # format the adapter renders (see matrix below)
+  --output report.json \                # file path, or - for stdout
+  --fail-on error                       # error (default) / warning / never
+```
+
 | Flag | Description | Default |
 | --- | --- | --- |
 | `--paths <GLOB>…` | One or more glob patterns (e.g. `'assets/**/*.glb'`). Repeatable. **Quote them** so the shell doesn't pre-expand `**`. | - |
@@ -108,12 +120,10 @@ For full pipeline recipes see [CI/CD Integration](CI-CD-Integration).
 
 ### Configuration discovery
 
-When `--config` is not passed, `solarxy.toml` is resolved in this order:
-
-1. `$SOLARXY_CONFIG` environment variable (absolute or relative path; errors if missing)
-2. `solarxy.toml` in the **start directory**
-3. Walk parent directories from the start directory until one contains `.git/`, or the filesystem root is reached - capped at 20 levels
-4. Built-in `ProjectConfig` defaults if nothing is found
+When `--config` is not passed, `solarxy.toml` is resolved via a four-step
+priority ladder: explicit `--config` -> `$SOLARXY_CONFIG` -> nearest
+`solarxy.toml` in the start directory -> parent walk up to a `.git/` directory
+or the filesystem root (capped at 20 levels) -> built-in defaults.
 
 The **start directory** differs by mode:
 
@@ -123,8 +133,11 @@ The **start directory** differs by mode:
   expect.
 
 The resolved config path and a SHA-256 of its bytes are embedded in the batch
-run report, so you can prove which policy validated which assets. Full schema:
-[Configuration](Configuration).
+run report, so you can prove which policy validated which assets.
+
+For the full algorithm, the discovery flowchart, and `format_version`
+handling, see
+[Configuration -> Discovery order](Configuration#discovery-order).
 
 ### Self-update
 
