@@ -6,8 +6,6 @@
 - [Config reset](#config-reset)
 - [Reporting bugs](#reporting-bugs)
 
----
-
 ## Common errors
 
 ### CLI input validation
@@ -88,8 +86,6 @@ references:
 For the full CI-specific troubleshooting list, see
 [CI/CD Integration → Troubleshooting](CI-CD-Integration#troubleshooting).
 
----
-
 ## Performance tips
 
 If frame rate is poor or input feels laggy:
@@ -107,8 +103,6 @@ If frame rate is poor or input feels laggy:
 | Low | Drop wireframe weight to Light | `Shift+W` |
 
 Large models (millions of triangles) take longer to load; the viewer shows a loading toast during this time. After load, frame rate is GPU-bound - the bottom **status bar** shows live frame time and fps (toggle it from **Window → Status Bar**).
-
----
 
 ## Diagnostic tools
 
@@ -130,8 +124,6 @@ solarxy-cli --about
 
 This prints the version, repository, and license - useful when reporting a bug.
 
----
-
 ## Config reset
 
 Preferences live in a TOML file at a platform-specific path. To reset everything to defaults, delete the file. Solarxy recreates it on next save.
@@ -148,8 +140,6 @@ To reset only one tab's worth of settings, open **Edit → Preferences…** and 
 
 Deleting the whole `config.toml` also resets the v0.6.0 `[review]` and `[dock]` sections. If the issue is *just* a wedged dock layout you can leave the rest of the file alone and edit out the two `last_layout_json` / `saved_layout_json` lines.
 
----
-
 ## Reporting bugs
 
 Open an [issue](https://github.com/marko-koljancic/solarxy/issues) with:
@@ -159,7 +149,5 @@ Open an [issue](https://github.com/marko-koljancic/solarxy/issues) with:
 - Solarxy version (`solarxy-cli --about`)
 - Steps to reproduce
 - Output from `solarxy --verbose` if relevant (or right-click → Copy from the in-app console)
-
----
 
 **See also:** [Installation](Installation) · [CLI Reference](CLI-Reference) · [Configuration](Configuration) · [CI/CD Integration](CI-CD-Integration) · [User Guide](User-Guide)

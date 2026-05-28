@@ -21,8 +21,6 @@ reference, maintained alongside the code.
 - [The validation library boundary](#the-validation-library-boundary)
 - [Where to look for X](#where-to-look-for-x)
 
----
-
 ## The seven crates
 
 Solarxy is a workspace of seven crates. The GPU-free crates (`solarxy-core`,
@@ -42,8 +40,6 @@ wgpu, winit, or egui.
 
 The version is single-sourced in `[workspace.package]` and inherited by
 every crate via `version.workspace = true`.
-
----
 
 ## Dependency DAG
 
@@ -85,8 +81,6 @@ flowchart BT
 The acyclic shape is what lets `solarxy-cli` ship without wgpu, winit, or
 egui dependencies. The CLI's `analyzer` feature gate pulls in
 `solarxy-formats` and `solarxy-validate` only when analyze mode is needed.
-
----
 
 ## The render pipeline
 
@@ -158,9 +152,6 @@ and
 they skip SSAO and Bloom and do not participate in the review-marker
 overlay.
 
-
----
-
 ## State flow
 
 The central app struct is `State`, defined in
@@ -182,8 +173,6 @@ Sidebar `<->` state synchronization goes through `GuiSnapshot` in
 [`crates/solarxy-app/src/gui/snapshot.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-app/src/gui/snapshot.rs).
 Adding a sidebar control means adding a field to `GuiSnapshot` and wiring
 both `from_state` (read) and the matching `write_back_*` (write).
-
----
 
 ## Dock layout persistence
 
@@ -227,9 +216,6 @@ Two persisted JSON blobs in `Preferences::dock`:
 `gui/dock.rs` without touching either persisted blob - a safe escape hatch
 when a layout gets wedged.
 
-
----
-
 ## The validation library boundary
 
 [`solarxy-validate`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-validate)
@@ -252,8 +238,6 @@ The crate ships with two pipeline adapters
 Adding a new adapter means a `PipelineAdapter` impl and a matching
 `AdapterName` variant; see [Where to look for X](#where-to-look-for-x).
 
----
-
 ## Where to look for X
 
 A starting-point map. Each row names the directory and one or two key
@@ -271,7 +255,5 @@ maintainable across refactors.
 | Add a file-format loader | [`crates/solarxy-formats/src/`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-formats/src) (one file per format); integration tests in [`tests/loaders.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-formats/tests/loaders.rs) |
 | Add a menu entry | [`crates/solarxy-app/src/gui/menu.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-app/src/gui/menu.rs) + [`gui/actions.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-app/src/gui/actions.rs) (the action enum) |
 | Change a render pipeline stage | [`crates/solarxy-renderer/src/frame.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-renderer/src/frame.rs) (the call sequencing) + the relevant shader in [`shaders/`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-renderer/src/shaders) |
-
----
 
 **See also:** [Contributing](Contributing) · [Release Notes](Release-Notes) · [Configuration](Configuration) · [Validation Reference](Validation-Reference)

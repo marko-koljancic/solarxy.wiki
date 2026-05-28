@@ -25,8 +25,6 @@ Perforce, see [CI/CD Integration](CI-CD-Integration).
   - [uv_presence](#uv_presence)
   - [index_buffer](#index_buffer)
 
----
-
 ## The nine checks
 
 ```mermaid
@@ -77,8 +75,6 @@ row notes the issue severity it raises - **Error** or **Warning**.
 Per-check causes, fixes, and overlay appearance live in
 [Per-check reference](#per-check-reference) below.
 
----
-
 ## Severity and thresholds
 
 Two numeric knobs live in `[thresholds]` of `solarxy.toml`:
@@ -105,8 +101,6 @@ The grace band is your buffer for iteration. Tighten the tolerance percent
 toward `10.0` for stricter gates; loosen toward `30.0+` to let artists hit
 budget with less precision.
 
----
-
 ## Where the results appear
 
 The same `ValidationReport` data drives three surfaces:
@@ -118,8 +112,6 @@ The same `ValidationReport` data drives three surfaces:
 - **CI** - batch validation publishes findings to PR annotations, JUnit
   reports, SARIF, or plain JSON via the `--adapter` and `--adapter-format`
   flags. See [CI/CD Integration](CI-CD-Integration).
-
----
 
 ## The in-viewport validation overlay
 
@@ -148,8 +140,6 @@ The overlay renders inside the MSAA main pass, so it antialiases like the
 rest of the geometry. It respects mesh visibility - hide a mesh in the
 Outliner and its overlay vanishes with it.
 
----
-
 ## The Analyze TUI's Validation tab
 
 `solarxy-cli --mode analyze -m model.glb` opens a four-tab TUI. The fourth
@@ -176,8 +166,6 @@ Validation section for the same finding list. Clicking a row in the
 Properties panel flies the active camera to the affected mesh.
 
 ![The Analyze TUI's Validation tab](img/validation-tui-tab.png)
-
----
 
 ## Per-check reference
 
@@ -365,7 +353,5 @@ specifically requires triangles - enable triangulation at export time when
 targeting glTF / GLB.
 
 **Overlay appearance:** Red face tint on the affected mesh.
-
----
 
 **See also:** [Configuration](Configuration) · [CI/CD Integration](CI-CD-Integration) · [CLI Reference](CLI-Reference) · [Tutorial: Build a custom validation policy](Tutorial-Custom-Validation-Policy) · [Troubleshooting](Troubleshooting)

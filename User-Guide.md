@@ -13,8 +13,6 @@
 - [Supported file formats](#supported-file-formats)
 - [Where to go next](#where-to-go-next)
 
----
-
 ## Two binaries
 
 Since v0.5.0, Solarxy ships as two independent binaries:
@@ -28,8 +26,6 @@ Native install channels (Homebrew Cask, Flathub, winget) install **both**
 side-by-side; CLI-only paths exist for headless servers and CI. See
 [Installation](Installation) for the full matrix and [CLI Reference](CLI-Reference)
 for every flag.
-
----
 
 ## Supported file formats
 
@@ -55,8 +51,6 @@ Format-specific notes:
   occlusion, emissive, alpha modes, and the scene hierarchy. Prefer `.glb` for
   portability - its textures are embedded.
 
----
-
 ## Where to go next
 
 | Topic | Page |
@@ -77,7 +71,5 @@ Format-specific notes:
 - [Tutorial: Inspect a glTF for delivery](Tutorial-Inspect-A-Gltf)
 - [Tutorial: Validate in CI](Tutorial-Validate-In-CI)
 - [Tutorial: Build a custom validation policy](Tutorial-Custom-Validation-Policy)
-
----
 
 **See also:** [Quickstart](Quickstart) · [Installation](Installation) · [Troubleshooting](Troubleshooting) · [FAQ](FAQ)

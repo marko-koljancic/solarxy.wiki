@@ -21,8 +21,6 @@ Actions**, **GitLab CI**, **Jenkins**, and **Perforce / Helix Core**.
 - [Perforce / Helix Core](#perforce--helix-core)
 - [Troubleshooting](#troubleshooting)
 
----
-
 ## The validation command
 
 Batch validation runs through `solarxy-cli`. The shape of every invocation:
@@ -54,8 +52,6 @@ solarxy-cli --mode analyze \
 Validation policy - which checks run, the triangle budgets, filename
 classification - comes from `solarxy.toml`. See [Configuration](Configuration).
 
----
-
 ## Exit codes and `--fail-on`
 
 `solarxy-cli` returns a process exit code so the pipeline can gate on it:
@@ -67,8 +63,6 @@ classification - comes from `solarxy.toml`. See [Configuration](Configuration).
 | `never` | Never - always exits `0` | Informational jobs; reports without blocking. |
 
 Exit `0` means the run passed the policy; a non-zero exit means it failed.
-
----
 
 ## Adapters and formats
 
@@ -118,8 +112,6 @@ Asking `generic` for `gha-commands` or `sarif` fails with an
 wherever `--output` points (or stdout); there are no separate side-artifact
 files.
 
----
-
 ## The Docker image
 
 Use the prebuilt CLI image when your CI runners don't have `solarxy-cli`
@@ -144,8 +136,6 @@ docker pull ghcr.io/marko-koljancic/solarxy-cli:0.6
 docker tag  ghcr.io/marko-koljancic/solarxy-cli:0.6 registry.internal/solarxy-cli:0.6
 docker push registry.internal/solarxy-cli:0.6
 ```
-
----
 
 ## GitHub Actions
 
@@ -201,8 +191,6 @@ SARIF and upload it:
 `if: always()` makes the upload survive a failing earlier step. Code Scanning
 then surfaces the findings and tracks them across commits.
 
----
-
 ## GitLab CI
 
 This job runs on every merge request that changes asset files, validates with
@@ -240,8 +228,6 @@ block skips the job entirely for code-only commits.
 To gate merges but keep branch builds informational, split the job: run
 `--fail-on never` on branch pushes and `--fail-on error` on
 `$CI_PIPELINE_SOURCE == "merge_request_event"`.
-
----
 
 ## Jenkins
 
@@ -289,8 +275,6 @@ Warning-only assets stay **green** in the Test Results panel by design; warning
 detail surfaces in each testcase's `<system-out>`. Use `--fail-on warning` if
 you want warnings to mark the build red.
 
----
-
 ## Perforce / Helix Core
 
 For Perforce, validation runs as a **`change-submit` trigger** - a Python script
@@ -319,8 +303,6 @@ Requirements: Helix Core 2024.2+, Python 3.10+ on the trigger host, and
 `solarxy-cli` on the trigger user's `PATH`. To disable the trigger without
 removing it, prefix its line in the trigger table with `#`.
 
----
-
 ## Troubleshooting
 
 **`no model files matched` / empty result.** The glob ran but matched nothing.
@@ -345,7 +327,5 @@ to ingest it.
 in the *current working directory*, not the asset directory. Pass `--config`
 explicitly, or run from the repo root. See
 [Configuration → Discovery order](Configuration#discovery-order).
-
----
 
 **See also:** [CLI Reference](CLI-Reference) · [Configuration](Configuration) · [Installation](Installation) · [User Guide](User-Guide)

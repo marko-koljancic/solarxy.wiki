@@ -24,14 +24,10 @@ that fails the PR when a bad asset slips in.
 - [What you learned](#what-you-learned)
 - [Where to go next](#where-to-go-next)
 
----
-
 ## Goal
 
 Make CI fail a pull request when it adds an asset that violates the project's
 validation policy, with the findings visible inline in the PR.
-
----
 
 ## Setup
 
@@ -42,8 +38,6 @@ You need:
 - A local Solarxy install with `solarxy-cli` on `PATH` (verify with
   `solarxy-cli --about`).
 - Permission to enable GitHub Actions on the repo.
-
----
 
 ## Step 1: Author a starter solarxy.toml
 
@@ -77,8 +71,6 @@ nine checks on except `allow_open_mesh`. For per-toggle tuning, see
 Add the `#:schema` line as the first non-blank line so VS Code with
 *Even Better TOML* or any JetBrains IDE gives you autocomplete and field-level
 validation while editing.
-
----
 
 ## Step 2: Run batch validation locally
 
@@ -135,8 +127,6 @@ This opens the four-tab Analyze TUI.
 
 ![The local Analyze TUI showing findings](img/tutorial-analyze-tui.png)
 
----
-
 ## Step 3: Add the GitHub Actions workflow
 
 Create `.github/workflows/validate-assets.yml`:
@@ -175,8 +165,6 @@ without breaking changes. For a fully reproducible pin, use `:0.6.0`. For
 the full image reference and mirroring instructions, see
 [CI/CD Integration → The Docker image](CI-CD-Integration#the-docker-image).
 
----
-
 ## Step 4: Open a PR and observe annotations
 
 Commit the workflow and the `solarxy.toml`. Push a PR that adds a
@@ -192,8 +180,6 @@ When the action runs you'll see:
 
 Fix the asset (reduce triangle count or re-categorize), push again, and
 watch the status turn green.
-
----
 
 ## Step 5: Switch to SARIF for Code Scanning
 
@@ -226,8 +212,6 @@ Two deliberate differences from the gating step:
 Code Scanning surfaces and tracks findings across commits, so trends become
 visible across the repo over time.
 
----
-
 ## Verify
 
 Open a PR that adds a bad asset. You should observe:
@@ -237,8 +221,6 @@ Open a PR that adds a bad asset. You should observe:
 - Security → Code scanning: new alerts (if you added the SARIF step).
 
 Fix the asset, push, and confirm green.
-
----
 
 ## What you learned
 
@@ -258,8 +240,6 @@ Fix the asset, push, and confirm green.
   the repo root or pass `--config` explicitly. See
   [Configuration → Discovery order](Configuration#discovery-order).
 
----
-
 ## Where to go next
 
 - [Tutorial: Build a custom validation policy](Tutorial-Custom-Validation-Policy) -
@@ -268,7 +248,5 @@ Fix the asset, push, and confirm green.
   and Perforce.
 - [Validation Reference](Validation-Reference) - what each finding actually
   means and how to fix it.
-
----
 
 **See also:** [CI/CD Integration](CI-CD-Integration) · [CLI Reference](CLI-Reference) · [Configuration](Configuration) · [Tutorial: Build a custom validation policy](Tutorial-Custom-Validation-Policy)

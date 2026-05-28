@@ -6,8 +6,6 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
----
-
 ## v0.6.0 - Review system, dockable panels, validation CI (May 22, 2026)
 
 The headline release of 2026 H1. Solarxy gains a full **review and annotation system** for asset feedback, a **dockable panel workspace** with persistent layouts, a **Material Inspector** for texture and PBR introspection, **CLI batch validation with CI/CD adapters** for pipeline integration, and a reshaped interface. Two new inspection modes (**Overdraw**, **AO Preview**) and the **Ayu Mirage** theme round out the user-facing changes.
@@ -118,8 +116,6 @@ Solarxy ships with a flat Ayu Mirage-inspired theme:
 - **New `solarxy-validate` crate** - the validation orchestrator and pipeline adapters live in their own library crate now, so external vendors can produce structured validation results without spawning the CLI as a subprocess. See [Contributing](Contributing) for the crate's layout.
 - **`egui_dock` 0.18** is the dock backend (with `serde` enabled for layout persistence). Custom tab variants live in `solarxy-app::gui::dock`.
 
----
-
 ## v0.5.0 - Two binaries, native installers, GUI Preferences (April 27, 2026)
 
 The largest release since v0.4.0. Solarxy now ships as two separate binaries with native install channels per platform; the preferences TUI was retired in favour of an in-app dialog; and a complete UI surface (menu bar, console, FPS HUD, toasts, update modal, keyboard-shortcuts overlay) landed alongside.
@@ -198,8 +194,6 @@ Workspace split into 6 crates: `solarxy` (GUI entrypoint), `solarxy-core`, `sola
 - **rc.10** - GUI Preferences dialog landed; Preferences TUI removed; `serialization` feature rename.
 - **rc.11** - UI polish across menus / modals / toasts / console; CLI install-path polish.
 
----
-
 ## v0.4.2 - UI Revamp (April 13, 2026)
 
 UI polish and refinements building on the Inspection Intelligence foundation.
@@ -210,8 +204,6 @@ UI polish and refinements building on the Inspection Intelligence foundation.
 - Visual consistency improvements across all egui windows and sidebar
 - Continued refinement of the inspection workflow introduced in 0.4.0
 
----
-
 ## v0.4.1 - Stability & Test Coverage (April 9, 2026)
 
 Post-0.4.0 stabilization release focused on robustness and codebase health.
@@ -221,8 +213,6 @@ Post-0.4.0 stabilization release focused on robustness and codebase health.
 - **Test suite expanded**: 54 → 111 tests (75 in crates, 10 integration, 26 in app)
 - **Codebase**: 16,535 Rust lines + 1,525 WGSL lines across 4 workspace crates and 19 shaders
 - Bug fixes and stability improvements following the 0.4.0 feature release
-
----
 
 ## v0.4.0 - Inspection Intelligence (April 8, 2026)
 
@@ -285,16 +275,12 @@ A major release that transforms Solarxy from a viewer with validation into a **v
 | `O` | Toggle UV overlap detection |
 | `Tab` | Toggle egui sidebar |
 
----
-
 ## v0.3.1-alpha - Bug Fixes & Polish (April 5, 2026)
 
 Pre-release patch addressing issues discovered after the 0.3.0 launch.
 
 - Bug fixes and stability improvements
 - Polish pass on viewer and TUI modes
-
----
 
 ## v0.3.0 - Full Feature Baseline (April 2, 2026)
 
@@ -353,15 +339,11 @@ The foundational release that established Solarxy as a complete 3D model viewer 
 | `-o, --output <PATH>` | Write report to file |
 | `--about` | Version and project info |
 
----
-
 ## v0.2.1 - Hotfix (April 1, 2026)
 
 Same-day patch release following v0.2.0.
 
 - Bug fixes for issues discovered immediately after the 0.2.0 release
-
----
 
 ## v0.2.0 - Multi-Format Support & PBR (April 1, 2026)
 
@@ -387,8 +369,6 @@ The release that unlocked Solarxy's full potential. Added three new file formats
 | PLY | `.ply` | Single | No | Auto-detected | Optional | Optional |
 | glTF 2.0 | `.gltf`, `.glb` | Multi | Full PBR | Embedded/external | Yes | Yes |
 
----
-
 ## v0.1.0 - Initial Release (March 30, 2026)
 
 The first public release of Solarxy.
@@ -398,7 +378,5 @@ The first public release of Solarxy.
 - Camera controls: orbit, pan, zoom
 - Cross-platform: Windows, macOS, Linux
 - MIT licensed, open source
-
----
 
 **See also:** [Installation](Installation) · [User Guide](User-Guide) · [Contributing](Contributing) · [Architecture](Architecture)

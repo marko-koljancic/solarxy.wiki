@@ -11,8 +11,6 @@
 - [System requirements](#system-requirements)
 - [Project configuration (`solarxy.toml`)](#project-configuration-solarxytoml)
 
----
-
 ## Two binaries
 
 Solarxy ships as **two independent binaries**:
@@ -25,8 +23,6 @@ Most users want both. The native channels below install both side-by-side. CLI-o
 > **After installing, head to the [Quickstart](Quickstart)** for the
 > five-minute path from launch to your first review marker.
 
----
-
 ## Recommended: per-platform native channel
 
 | Platform | Command | What you get |
@@ -36,8 +32,6 @@ Most users want both. The native channels below install both side-by-side. CLI-o
 | **Windows** | `winget install Koljam.Solarxy` | MSI install of GUI; adds Start Menu entry and PATH. (Per-build ProductCode is extracted from the signed MSI on each stable tag and submitted to `microsoft/winget-pkgs` by `.github/workflows/winget-release.yml`.) |
 
 Each handles updates natively - no separate self-update step.
-
----
 
 ## Direct download
 
@@ -51,8 +45,6 @@ Pre-built artifacts are published on every tagged release at [github.com/marko-k
 | Linux x86_64 | `Solarxy-X.Y.Z-x86_64.AppImage` | `chmod +x` and run. Bundles its own GL stack - works on Fedora 42 / Ubuntu 24.04 without extra packages. |
 
 Linux aarch64 AppImages remain deferred to v0.7.0+ (pending a stable upstream `appimagetool` arm64 binary). The x86_64 AppImage works on aarch64 hosts under qemu / Box64 but is not officially supported.
-
----
 
 ## CLI-only
 
@@ -76,8 +68,6 @@ Make sure `~/.local/bin` is on your `PATH` (most Linux distros set this in `~/.p
 
 `solarxy-cli` self-updates with `solarxy-cli --update` when installed via the shell / PowerShell installer. On Homebrew or Flatpak it instead prints the correct `brew upgrade` / `flatpak update` command - running `axoupdater` against a package-managed install would corrupt it.
 
----
-
 ## First launch on macOS
 
 If you used the Homebrew Cask, Gatekeeper quarantine has already been cleared. Skip ahead to using the app.
@@ -95,15 +85,11 @@ If you downloaded the `.dmg` directly, Solarxy is shipped **ad-hoc signed** - ma
 
 macOS remembers the choice - subsequent launches do not prompt.
 
----
-
 ## First launch on Windows
 
 The MSI is unsigned - Windows SmartScreen shows **"Windows protected your PC"** on first run. Click **More info → Run anyway**. Verify the SHA-256 checksum published alongside the MSI on the release page if in doubt.
 
 Code signing (Apple Developer certificate + Azure Trusted Signing) is on the roadmap.
-
----
 
 ## Updating
 
@@ -116,8 +102,6 @@ For the CLI, run `solarxy-cli --update` - it self-updates when installed via the
 | Shell installer / PowerShell installer / portable `.zip` | Self-update via `axoupdater` |
 | Homebrew formula | Prints `brew upgrade koljam/solarxy/solarxy-cli` |
 | Flatpak (`dev.koljam.solarxy`) | Prints `flatpak update dev.koljam.solarxy` |
-
----
 
 ## Build from source
 
@@ -138,8 +122,6 @@ If you want a platform we don't ship binaries for, or you're hacking on the code
 
 A `dist` profile (`cargo build --profile dist`) inherits from `release` with `lto = "fat"` and matches the official packaging.
 
----
-
 ## System requirements
 
 - **CPU**: x86_64 with **AVX2 + FMA** (Intel Haswell 2013+, AMD Excavator 2015+ or later) - release builds embed these feature flags. Apple Silicon (`aarch64-apple-darwin`) builds target `apple-m1`.
@@ -154,8 +136,6 @@ solarxy-cli --version   # CLI
 solarxy-cli --about     # version, repository, and license
 ```
 
----
-
 ## Project configuration (`solarxy.toml`)
 
 Studios that integrate Solarxy into a content pipeline can drop a `solarxy.toml` into the project root to configure per-project validation policy (budgets, rule toggles, filename → category mapping). It's checked into version control so the whole team shares the same gates.
@@ -169,7 +149,5 @@ For IDE autocomplete + inline validation, add this line as the first non-blank l
 The JSON Schema is auto-generated from the Rust source (`schemas/solarxy-config.v1.json` in the repo; regeneration steps in `schemas/README.md`).
 
 To point the CLI at a specific config without dropping it next to the model, use `--config <PATH>` or the `$SOLARXY_CONFIG` environment variable. See [Configuration](Configuration) for the full schema, every section, and the discovery order.
-
----
 
 **See also:** [CLI Reference](CLI-Reference) · [Configuration](Configuration) · [Troubleshooting](Troubleshooting) · [User Guide](User-Guide)

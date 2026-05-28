@@ -17,8 +17,6 @@ layouts, preferences), see [Interface](Interface).
 - [Mesh visibility](#mesh-visibility)
 - [Camera and projection](#camera-and-projection)
 
----
-
 ## View modes and inspection modes
 
 These two settings compose: pick a **view mode** (the surface representation)
@@ -53,8 +51,6 @@ value in `config.toml` (default `1.0`) - there is no in-app control for it.
 
 ![View modes - Shaded / Shaded+Wire / Wireframe / Ghosted](img/solarxy-view-modes.png)
 
----
-
 ## Material overrides
 
 A material override replaces every material on the model with one stylized look -
@@ -71,8 +67,6 @@ useful for inspecting form without texture noise. `Shift+M` cycles the full set;
 
 Overrides are stylized, not physical. While one is active the sidebar's
 **Material** sliders are disabled.
-
----
 
 ## Material Inspector
 
@@ -97,8 +91,6 @@ shows:
 
 Thumbnails decode once per texture and cache until the model is swapped.
 
----
-
 ## Lighting
 
 Solarxy lights the scene with a 3-light rig (key / fill / rim) plus image-based
@@ -117,8 +109,6 @@ background renders it as a visible backdrop.
 
 The **Properties** panel's HDRI section also exposes the IBL mode, an HDRI
 rotation slider, and a **Clear HDRI** button.
-
----
 
 ## Post-processing
 
@@ -157,8 +147,6 @@ Bloom, SSAO, tone mapping, and exposure also live in the sidebar's
 win on integrated GPUs - see
 [Troubleshooting → Performance tips](Troubleshooting#performance-tips).
 
----
-
 ## Display overlays
 
 | Key | Action |
@@ -180,8 +168,6 @@ win on integrated GPUs - see
 Define your own background colours and gradients in the Preferences modal's
 **View** tab - they then appear in the `B` cycle and the Background menu.
 
----
-
 ## Mesh visibility
 
 Individual meshes can be hidden to cut through a dense or layered model:
@@ -196,8 +182,6 @@ Individual meshes can be hidden to cut through a dense or layered model:
 The **Outliner** panel lists every mesh and material with per-row visibility
 toggles and the same right-click actions; `View → Show All Meshes` (`Alt+H`)
 restores everything at once.
-
----
 
 ## Camera and projection
 
@@ -216,7 +200,5 @@ The camera is mouse-driven: **left drag** orbits, **middle drag** (or
 The camera auto-frames the model on load; press `H` any time to reset.
 
 ![Perspective vs. orthographic projection](img/solarxy-perspective-vs-ortho.png)
-
----
 
 **See also:** [Interface](Interface) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Validation Reference](Validation-Reference) · [Review System](Review-System) · [User Guide](User-Guide)

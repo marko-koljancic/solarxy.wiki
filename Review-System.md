@@ -26,8 +26,6 @@ Solarxy flags it rather than silently moving it.
 - [Sidecar file format](#sidecar-file-format)
 - [What the Review System does not do](#what-the-review-system-does-not-do)
 
----
-
 ## Entering review mode
 
 Press **`Shift+R`**, or use **Review → Review Mode** in the menu bar. While
@@ -37,8 +35,6 @@ Review Panel opens if it wasn't already visible.
 Press `Shift+R` again - or `Esc` from a non-modal state - to leave review mode.
 
 ![Review mode with categorized markers](img/solarxy-review-mode.png)
-
----
 
 ## Annotation categories
 
@@ -54,8 +50,6 @@ that match between the in-viewport marker and its row in the Review Panel:
 
 Category colours are theme-aware - they re-contrast on the light theme so they
 stay legible either way.
-
----
 
 ## Placing a marker
 
@@ -75,8 +69,6 @@ annotate"* - the click has to land on geometry.
 The marker stays attached to the exact triangle and sub-triangle position you
 clicked. Markers render *on top of* post-processing (bloom, SSAO, tone mapping)
 so they stay readable in every render mode.
-
----
 
 ## Selecting and editing markers
 
@@ -119,8 +111,6 @@ annotation **Complete**, **Reply** to it, **Re-place** it (when stale), or
 Deleting a marker with no replies removes it immediately. Deleting one that has
 replies opens a confirmation modal showing the cascade count first.
 
----
-
 ## The Review Panel
 
 The Review Panel is a dockable tab - `Review (N)`, where *N* is the annotation
@@ -142,8 +132,6 @@ stacked - see [Interface → Dockable layout](Interface#dockable-layout).
 > **"Complete" is a display label.** On disk the field is named `resolved` -
 > the panel section and the editor button read "Complete" because that reads
 > better for an asset-review workflow.
-
----
 
 ## Saving and the sidecar file
 
@@ -171,8 +159,6 @@ sidecar_dir = "reviews"   # -> <model_dir>/reviews/<stem>.solarxy-review.json
 A relative path resolves against the model's parent directory; an absolute path
 is used as-is. See [Configuration](Configuration#solarxytoml-field-reference).
 
----
-
 ## Author attribution
 
 Every annotation records an `author` field. By default it is **unset** and the
@@ -190,8 +176,6 @@ Attribution is **opt-in**. Set your display name either way:
 Solarxy **deliberately does not** auto-derive the author from `git config` or
 your operating-system username - attaching an identity is always an explicit
 choice.
-
----
 
 ## Anchor stability across re-exports
 
@@ -262,8 +246,6 @@ Solarxy does **not** auto-re-anchor: the nearest face on a re-topologized mesh
 is not necessarily the artist's intended reference, so re-placement is always a
 deliberate human action.
 
----
-
 ## Sidecar file format
 
 The `.solarxy-review.json` sidecar is plain JSON - version it in Git alongside
@@ -312,8 +294,6 @@ mesh hashes every time the model is loaded. Consumers reading the JSON directly
 should tolerate unknown fields, pin to a known `format_version`, and re-evaluate
 on a version bump.
 
----
-
 ## What the Review System does not do
 
 Out of scope for v0.6.0, stated here so expectations are clear:
@@ -327,7 +307,5 @@ Out of scope for v0.6.0, stated here so expectations are clear:
   Git - that is the intended workflow.
 - **Annotation history / undo.** Each save replaces the file. Git history is the
   audit trail.
-
----
 
 **See also:** [User Guide](User-Guide) · [Keyboard Shortcuts](Keyboard-Shortcuts#review) · [Configuration](Configuration#solarxytoml-field-reference) · [Troubleshooting](Troubleshooting#review-system)

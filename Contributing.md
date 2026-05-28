@@ -31,6 +31,4 @@ Keep clippy at `pedantic` with the per-crate allow lists at the top of each `lib
 
 The canonical changelog lives at [Release Notes](Release-Notes) on this wiki. There is no in-repo `CHANGELOG.md` - release-note authoring happens here, and the GitHub Release body is generated from cargo-dist's manifest.
 
----
-
 **See also:** [Release Notes](Release-Notes) · [User Guide](User-Guide)

@@ -14,8 +14,6 @@
 - [UV Map mode](#uv-map-mode)
 - [Analyze TUI](#analyze-tui)
 
----
-
 This page mirrors the in-app Keyboard Shortcuts overlay (`?`) and additionally
 documents a few bindings the overlay doesn't list (the `W` view-mode cycle, the
 `T`/`F`/`L`/`R` preset views, and arrow-key camera movement).
@@ -29,8 +27,6 @@ documents a few bindings the overlay doesn't list (the `W` view-mode cycle, the
 > **`Esc` no longer quits.** Open modals (Preferences, Update, About, Keyboard
 > Shortcuts, file dialogs) dismiss with `Esc`. To exit the app, close the
 > window or use **File → Quit**.
-
----
 
 ## Cheat Sheet
 
@@ -84,8 +80,6 @@ A single reference table covering every binding in the GUI viewer.
 | `Shift+O` | Toggle SSAO |
 | `Shift+T` | Cycle tone mapping (None / Linear / Reinhard / ACES Filmic) |
 | `E` / `Shift+E` | Raise / lower exposure |
-
----
 
 ## File
 
@@ -231,7 +225,5 @@ Mouse drag and scroll pan and zoom the UV-space camera.
 | `e` | Export a text report (prompts for a filename) |
 | `J` | Export a JSON report (prompts for a filename) |
 | `q` / `Esc` | Quit |
-
----
 
 **See also:** [User Guide](User-Guide) · [CLI Reference](CLI-Reference) · [Review System](Review-System)

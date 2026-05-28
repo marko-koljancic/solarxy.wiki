@@ -21,8 +21,6 @@ by guessed frequency, hottest first.
 - [Does Solarxy ship a Linux aarch64 AppImage?](#linux-aarch64-appimage)
 - [Why are my annotations anonymous?](#annotations-anonymous)
 
----
-
 ## I ran `solarxy-cli --paths "..."` and the GUI launched. Why? <a id="paths-and-mode-analyze"></a>
 
 `solarxy-cli` defaults to `view` mode, which launches the GUI and ignores
@@ -30,8 +28,6 @@ by guessed frequency, hottest first.
 invocation that uses `--paths` must also include it. The combination is
 what flips dispatch from "open the GUI" to "run the batch validator." See
 [CLI Reference → solarxy-cli: terminal companion](CLI-Reference#solarxy-cli-terminal-companion).
-
----
 
 ## My markers disappeared after re-exporting the model. <a id="markers-disappeared-after-re-export"></a>
 
@@ -42,8 +38,6 @@ section of the Review Panel and now render dimmed at their world-space
 fallback position. Click **Re-place** on the panel row, then click the
 corrected spot on the geometry. See
 [Review System → Anchor stability](Review-System#anchor-stability-across-re-exports).
-
----
 
 ## Which `solarxy.toml` did Solarxy actually pick up? <a id="which-solarxytoml-was-used"></a>
 
@@ -56,8 +50,6 @@ directory - run CI from the repo root or pass `--config` explicitly. The
 resolved config path is recorded in the batch validation run report. See
 [Configuration → Discovery order](Configuration#discovery-order).
 
----
-
 ## What is the difference between shading mode and inspection mode? <a id="shading-vs-inspection-mode"></a>
 
 View mode (`Shaded` / `ShadedWireframe` / `WireframeOnly` / `Ghosted`,
@@ -68,8 +60,6 @@ edges only, semi-transparent. Inspection mode (`Shaded` / `Material ID` /
 in Wireframe view. See
 [Inspection → View modes and inspection modes](Inspection#view-modes-and-inspection-modes).
 
----
-
 ## How do I save preferences? I remember `Shift+S` used to work. <a id="save-preferences"></a>
 
 `Shift+S` was retired in v0.6.0 RC2. The replacement is
@@ -79,8 +69,6 @@ fields like window size and MSAA. Plain `S` now resets the active pane to
 the default Shaded view mode. See
 [Release Notes](Release-Notes).
 
----
-
 ## Why does the menu bar say "Review" with an amber dot? <a id="review-amber-dot"></a>
 
 Review mode is active. While review mode is on, the `Review` label gains
@@ -88,8 +76,6 @@ an amber dot (`● Review`) and the Review Panel opens automatically. Click
 on the model to place a marker; press `Shift+R` again or `Esc` to leave
 review mode. See
 [Review System → Entering review mode](Review-System#entering-review-mode).
-
----
 
 ## Where do I find the keyboard shortcuts inside the app? <a id="in-app-shortcuts"></a>
 
@@ -99,8 +85,6 @@ Navigation / Shading & Inspection / Show / Overlays / Mesh Visibility /
 Review / Lighting & Post-Processing). Dismiss with `Esc`. The full
 reference also lives at [Keyboard Shortcuts](Keyboard-Shortcuts).
 
----
-
 ## Can I switch themes without restarting? <a id="theme-hot-swap"></a>
 
 Yes. Open `Edit → Preferences… → Appearance`, switch between Ayu Mirage
@@ -108,8 +92,6 @@ Dark and Ayu Mirage Light, click OK. The theme applies immediately - no
 restart. The pane toolbars, sidebar, dock, status bar, and review markers
 all reconfigure their palette in place. See
 [Interface → Preferences](Interface#preferences).
-
----
 
 ## Why is my Texel Density heatmap all red? <a id="texel-density-all-red"></a>
 
@@ -121,8 +103,6 @@ control for the target value - edit the config file from the Preferences
 modal's Startup tab. See
 [Inspection → View modes and inspection modes](Inspection#view-modes-and-inspection-modes).
 
----
-
 ## Why are review markers invisible in the UV Map pane? <a id="review-markers-uv-pane"></a>
 
 Review markers anchor in 3D space, not on UV islands - they have no
@@ -131,8 +111,6 @@ out of the review-overlay slice by design. If you want to see markers,
 use a Scene3D pane (press `3` to switch back); for UV inspection, use a
 separate pane in split-view mode. See
 [Review System → What the Review System does not do](Review-System#what-the-review-system-does-not-do).
-
----
 
 ## Why doesn't the F4 Quad layout populate split panes with UV Map automatically? <a id="f4-quad-uv-map"></a>
 
@@ -144,8 +122,6 @@ Map mode by clicking inside it and pressing `3` (or use its
 pane-mode setting. See
 [Interface → Viewport layouts](Interface#viewport-layouts-split-view).
 
----
-
 ## Why is there no CLI MSI on Windows? <a id="cli-msi-windows"></a>
 
 Deliberate. Rust CLI tools by convention distribute on Windows through
@@ -155,8 +131,6 @@ itself. The GUI binary (`solarxy`) does ship as an MSI for users who
 expect that on Windows; `solarxy-cli` follows the CLI convention. See
 [Installation](Installation).
 
----
-
 ## Does Solarxy ship a Linux aarch64 AppImage? <a id="linux-aarch64-appimage"></a>
 
 Not in v0.6.0. The native bundle pipeline ships x86_64 AppImages because
@@ -164,8 +138,6 @@ the upstream `appimagetool` arm64 binary is not yet stable for the
 toolchain. aarch64 support is on the roadmap for v0.7.0+. For Linux arm64
 today, build from source or use the Flathub package (which has its own
 arm64 path). See [Installation](Installation).
-
----
 
 ## Why are my annotations anonymous? <a id="annotations-anonymous"></a>
 
@@ -175,7 +147,5 @@ an identity to a review is always an explicit choice. Set your display
 name in **Edit → Preferences… → Interface → Reviewer name**, or add
 `[review].author = "Your Name"` to your `config.toml`. See
 [Review System → Author attribution](Review-System#author-attribution).
-
----
 
 **See also:** [Troubleshooting](Troubleshooting) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Quickstart](Quickstart) · [User Guide](User-Guide)

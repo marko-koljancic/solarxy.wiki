@@ -19,8 +19,6 @@ wireframe, mesh visibility, lighting, post-processing - see
 - [Console, toasts, and modals](#console-toasts-and-modals)
 - [Preferences](#preferences)
 
----
-
 ## Menu bar
 
 The menu bar has eight top-level menus. Toggle the whole bar with `F10`.
@@ -42,8 +40,6 @@ the cursor last selected.
 
 ![The eight-entry menu bar](img/solarxy-menu-bar.png)
 
----
-
 ## Pane toolbars
 
 Each 3D pane carries a set of small bracketed text labels that float directly on
@@ -60,8 +56,6 @@ A UV pane shows `[ UV Map ]` and `[ Display ]` labels instead. Labels are bare
 text until you hover them, when they pick up the amber accent.
 
 ![Pane toolbar labels](img/solarxy-pane-toolbar.png)
-
----
 
 ## Sidebar
 
@@ -80,8 +74,6 @@ control is also bound to a keyboard shortcut - you can drive Solarxy from either
 surface.
 
 ![The sidebar groups](img/solarxy-sidebar-groups.png)
-
----
 
 ## Dockable layout
 
@@ -139,16 +131,12 @@ data is safe, only the arrangement resets.
 
 ![The dockable workspace](img/solarxy-dock-layout.png)
 
----
-
 ## Status bar
 
 A single-line status bar runs along the bottom of the window (toggle it from
 `Window → Status Bar`). It shows the loaded file and format, validation counts,
 the review badge, the active-pane label, frame time / fps, and the GPU backend.
 It collapses gracefully on narrow windows.
-
----
 
 ## Viewport layouts (split view)
 
@@ -179,8 +167,6 @@ the camera.
 
 ![Three-Left-Big layout](img/solarxy-layout-three-left-big.png)
 
----
-
 ## Loading models and HDRIs
 
 Four ways to load:
@@ -199,8 +185,6 @@ UV Map view (press `3` or pick "UV Map") shows the texture-space layout with
 selectable backgrounds:
 
 ![UV Map view with a checker background](img/solarxy-uv-checker.png)
-
----
 
 ## Console, toasts, and modals
 
@@ -228,8 +212,6 @@ on overflow.
 
 Live frame time and fps are shown in the [status bar](#status-bar), not a
 floating overlay.
-
----
 
 ## Preferences
 
@@ -261,7 +243,5 @@ Open `config.toml` from the Startup tab's **Open config file** button and edit
 it in any text editor. The full file schema, every section, and its location on
 each OS are documented on the [Configuration](Configuration#user-preferences-configtoml)
 page.
-
----
 
 **See also:** [Inspection](Inspection) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Configuration](Configuration) · [Review System](Review-System) · [User Guide](User-Guide)

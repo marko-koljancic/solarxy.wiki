@@ -19,8 +19,6 @@ depth, see [Review System](Review-System).
 - [6. Save the sidecar](#6-save-the-sidecar)
 - [Where to go next](#where-to-go-next)
 
----
-
 ## Before you start
 
 You need:
@@ -28,8 +26,6 @@ You need:
 - Solarxy installed (the next step covers it).
 - A 3D model in `.obj`, `.stl`, `.ply`, `.gltf`, or `.glb`. If you don't have
   one handy, step 2 walks through grabbing a Khronos sample asset.
-
----
 
 ## 1. Install
 
@@ -56,8 +52,6 @@ You should see the version, repo URL, and license print. If you get
 [Installation → First launch on macOS](Installation#first-launch-on-macos)
 for PATH and Gatekeeper troubleshooting.
 
----
-
 ## 2. Grab a sample model
 
 The
@@ -75,8 +69,6 @@ The file is about 4 MB. Other good models in the same repo: `FlightHelmet`
 (multi-mesh, external textures - good for the Outliner), `BoomBox` (clean PBR
 showcase), `Sponza` (a stress test for scale).
 
----
-
 ## 3. Open the model
 
 ```bash
@@ -89,8 +81,6 @@ validation counts, ms/fps, and the GPU backend Solarxy chose (Vulkan / Metal /
 DirectX 12).
 
 ![Damaged Helmet just loaded](img/quickstart-loaded.png)
-
----
 
 ## 4. Look around
 
@@ -118,8 +108,6 @@ Press `1` to return to Shaded. The full set of bindings lives on
 [Keyboard Shortcuts](Keyboard-Shortcuts); the full inspection-mode reference
 is on [Inspection](Inspection#view-modes-and-inspection-modes).
 
----
-
 ## 5. Place a review marker
 
 Press **`Shift+R`** to enter review mode. The `Review` menu label gains an
@@ -139,8 +127,6 @@ The marker stays anchored to that exact triangle as you orbit the camera.
 
 To exit review mode, press `Shift+R` again or hit `Esc`.
 
----
-
 ## 6. Save the sidecar
 
 Press **`Cmd/⌘+S`** while review mode is still active. Solarxy writes a
@@ -158,8 +144,6 @@ the full schema, and
 [Review System → Anchor stability](Review-System#anchor-stability-across-re-exports)
 for the contract that lets markers survive a re-export.
 
----
-
 ## Where to go next
 
 | If you want to... | Read |
@@ -171,7 +155,5 @@ for the contract that lets markers survive a re-export.
 | QA a glTF before delivery | [Tutorial: Inspect a glTF for delivery](Tutorial-Inspect-A-Gltf) |
 | Wire validation into a CI pipeline | [Tutorial: Validate in CI](Tutorial-Validate-In-CI) |
 | Author a project-specific validation policy | [Tutorial: Build a custom validation policy](Tutorial-Custom-Validation-Policy) |
-
----
 
 **See also:** [Installation](Installation) · [Interface](Interface) · [Inspection](Inspection) · [Review System](Review-System) · [Keyboard Shortcuts](Keyboard-Shortcuts)

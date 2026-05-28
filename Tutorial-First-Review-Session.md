@@ -24,14 +24,10 @@ deliberate human re-placement.
 - [What you learned](#what-you-learned)
 - [Where to go next](#where-to-go-next)
 
----
-
 ## Goal
 
 Run one complete review cycle, including a re-export, and finish with every
 marker either **Complete** or freshly re-anchored to **Open**.
-
----
 
 ## Setup
 
@@ -58,8 +54,6 @@ Or, for a single-file alternative, use the `DamagedHelmet.glb` from the
 solarxy -m FlightHelmet.gltf
 ```
 
----
-
 ## Step 1: Enter review mode and place your first marker
 
 Press **`Shift+R`**. Three things happen:
@@ -76,8 +70,6 @@ Click on the visor. The annotation popup opens at the cursor:
 3. Press **`Cmd/⌘+Enter`** to save.
 
 The marker stays at the exact triangle you clicked, even as you orbit.
-
----
 
 ## Step 2: Use the four categories deliberately
 
@@ -104,8 +96,6 @@ to think about right now.
 
 ![Review Panel showing all four categories](img/solarxy-review-panel.png)
 
----
-
 ## Step 3: Reply to a marker, resolve one
 
 Click the **Info** marker on the inner shell to select it. A cyan ring
@@ -124,8 +114,6 @@ Panel.
 > The panel and editor read "Complete" because that reads better for an
 > asset-review workflow.
 
----
-
 ## Step 4: Save the sidecar
 
 Press **`Cmd/⌘+S`** while review mode is active. Solarxy writes
@@ -138,8 +126,6 @@ silently drops work.
 
 You can stop the review here, hand the sidecar to the artist, and resume
 later. Real reviews often span several sessions.
-
----
 
 ## Step 5: Re-export the model and re-open
 
@@ -168,8 +154,6 @@ If the re-export preserved mesh order, face indexing, and vertex order within
 each face - the common "fix material, re-export" loop - all markers stay
 **Open**. The contract is documented in
 [Review System → Anchor stability](Review-System#anchor-stability-across-re-exports).
-
----
 
 ## Step 6: Re-anchor a stale marker
 
@@ -207,8 +191,6 @@ Solarxy never auto-re-anchors. The nearest face on a re-topologized mesh
 isn't necessarily what you meant; re-placement is always a deliberate human
 action.
 
----
-
 ## Verify
 
 By the end of the cycle your Review Panel should show:
@@ -244,8 +226,6 @@ The sidecar's JSON shape (open it in any text editor):
 }
 ```
 
----
-
 ## What you learned
 
 - **The click ladder.** A left-click in review mode walks a priority chain:
@@ -261,8 +241,6 @@ The sidecar's JSON shape (open it in any text editor):
 
 For the full contract, see [Review System](Review-System).
 
----
-
 ## Where to go next
 
 - [Tutorial: Inspect a glTF for delivery](Tutorial-Inspect-A-Gltf) - the
@@ -270,7 +248,5 @@ For the full contract, see [Review System](Review-System).
 - [Review System](Review-System) - the full feature reference.
 - [Validation Reference](Validation-Reference) - the nine geometry / material
   checks that auto-surface alongside markers in the Properties panel.
-
----
 
 **See also:** [Review System](Review-System) · [Quickstart](Quickstart) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Tutorial: Inspect a glTF for delivery](Tutorial-Inspect-A-Gltf)

@@ -25,8 +25,6 @@ live in different places:
 > The nine validation checks and the in-viewport validation overlay have moved
 > to their own page: see **[Validation Reference](Validation-Reference)**.
 
----
-
 ## Project configuration: `solarxy.toml`
 
 `solarxy.toml` is the per-project policy file. It controls **validation** - which
@@ -187,8 +185,6 @@ solarxy.toml:14:5: unknown field `flipped_normal_dott` (did you mean 'flipped_no
 This catches mistakes at load time rather than letting a misspelled rule
 quietly do nothing.
 
----
-
 ## User preferences: `config.toml`
 
 `config.toml` holds per-user GUI preferences: window size, MSAA, theme, the
@@ -265,7 +261,5 @@ parsing:
 
 To reset everything, delete `config.toml` - Solarxy recreates it on the next
 save. See [Troubleshooting → Config reset](Troubleshooting#config-reset).
-
----
 
 **See also:** [CLI Reference](CLI-Reference) · [CI/CD Integration](CI-CD-Integration) · [Review System](Review-System) · [User Guide](User-Guide) · [Troubleshooting](Troubleshooting)

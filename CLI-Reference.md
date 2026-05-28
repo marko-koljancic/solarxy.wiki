@@ -12,8 +12,6 @@
 - [Usage examples](#usage-examples)
 - [Input validation](#input-validation)
 
----
-
 ## Two binaries
 
 Solarxy ships as two independent binaries since v0.5.0:
@@ -27,8 +25,6 @@ Solarxy ships as two independent binaries since v0.5.0:
 same directory (the winget, Cask, and Flathub bundles install both side by
 side). On a CLI-only install it prints platform-specific GUI install hints
 instead.
-
----
 
 ## `solarxy`: GUI viewer
 
@@ -46,8 +42,6 @@ solarxy [OPTIONS]
 
 The GUI binary accepts only these flags - `-M`, `-f`, `-o`, `--about`, and
 `--update` live on `solarxy-cli`.
-
----
 
 ## `solarxy-cli`: terminal companion
 
@@ -153,8 +147,6 @@ installed:
 Running `axoupdater` against a package-managed install would corrupt it, hence
 the package-manager fallback.
 
----
-
 ## Usage examples
 
 ```bash
@@ -210,8 +202,6 @@ solarxy-cli --update
 solarxy-cli --about
 ```
 
----
-
 ## Input validation
 
 `solarxy-cli` validates `-m / --model` before proceeding:
@@ -223,7 +213,5 @@ solarxy-cli --about
 | Unsupported extension | `Invalid file extension '.<ext>', expected '.obj', '.stl', '.ply', '.gltf', or '.glb'` |
 | No file extension | `File has no extension, expected '.obj', '.stl', '.ply', '.gltf', or '.glb'` |
 | `analyze` with no `-m` and no `--paths` | `Model path required for analyze mode` |
-
----
 
 **See also:** [Installation](Installation) · [Configuration](Configuration) · [CI/CD Integration](CI-CD-Integration) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Troubleshooting](Troubleshooting) · [User Guide](User-Guide)

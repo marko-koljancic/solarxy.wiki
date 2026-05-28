@@ -27,15 +27,11 @@ inverse-modifier call on `allow_open_mesh` for your pipeline.
 - [What you learned](#what-you-learned)
 - [Where to go next](#where-to-go-next)
 
----
-
 ## Goal
 
 A `solarxy.toml` that gates your studio's CI without false positives on
 known-good assets and that catches the failure modes your team has actually
 hit in production.
-
----
 
 ## Setup
 
@@ -48,8 +44,6 @@ You need:
   JetBrains IDE, `taplo`). The schema URL goes in step 1.
 
 Open a terminal at the asset folder root for the rest of the tutorial.
-
----
 
 ## Step 1: Start from defaults and observe
 
@@ -75,8 +69,6 @@ The default budgets are `hero=100000`, `prop=20000`, `environment=50000`,
 `default=30000`. With no `[[filenames.rules]]`, every asset is classified
 as `default`. This is rarely what you want; step 3 fixes it.
 
----
-
 ## Step 2: Define per-category triangle budgets
 
 Add a `[budgets]` table with your studio's actual budgets. Common shape:
@@ -97,8 +89,6 @@ fragment load is the bottleneck, tighten background instead.
 
 The category names you use here are arbitrary strings - you wire filenames
 to them in the next step.
-
----
 
 ## Step 3: Map filenames to categories
 
@@ -134,8 +124,6 @@ Tips that pay off later:
 
 Re-run validation. Findings should now reflect each category's budget, not
 the `default`.
-
----
 
 ## Step 4: Tune validation toggles
 
@@ -201,8 +189,6 @@ Decisions to make explicitly:
 For the full per-check semantics and how to fix what each one flags, see
 [Validation Reference](Validation-Reference).
 
----
-
 ## Step 5: Tune thresholds
 
 `[thresholds]` holds the numeric knobs.
@@ -225,8 +211,6 @@ boundary - the warning is what your artists see during their own runs, the
 error is what blocks CI. Pick a tolerance band that gives artists room to
 iterate without letting genuine budget breaks slip through.
 
----
-
 ## Step 6: Re-run and iterate
 
 Re-run your local validator after every meaningful change:
@@ -247,8 +231,6 @@ the right move is usually:
 Avoid the trap of accepting false positives by widening tolerance globally.
 Prefer per-check toggles or per-category budgets where the policy applies.
 
----
-
 ## Verify
 
 By the end of the iteration loop your asset folder should produce:
@@ -261,8 +243,6 @@ By the end of the iteration loop your asset folder should produce:
 
 Commit `solarxy.toml` alongside your assets. Pair it with the
 [CI tutorial](Tutorial-Validate-In-CI) to enforce the policy on every PR.
-
----
 
 ## What you learned
 
@@ -280,8 +260,6 @@ Commit `solarxy.toml` alongside your assets. Pair it with the
   hard-fails with a line:column and a "did you mean?" hint - your policy
   is loud about its own mistakes.
 
----
-
 ## Where to go next
 
 - [Tutorial: Validate in CI](Tutorial-Validate-In-CI) - put your policy in
@@ -290,7 +268,5 @@ Commit `solarxy.toml` alongside your assets. Pair it with the
   fixes that inform which toggles you flip.
 - [Configuration](Configuration) - the full schema for every field used
   here.
-
----
 
 **See also:** [Configuration](Configuration) · [Validation Reference](Validation-Reference) · [CI/CD Integration](CI-CD-Integration) · [Tutorial: Validate in CI](Tutorial-Validate-In-CI)

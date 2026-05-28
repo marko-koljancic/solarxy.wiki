@@ -24,14 +24,10 @@ anything layered that shouldn't be?").
 - [What you learned](#what-you-learned)
 - [Where to go next](#where-to-go-next)
 
----
-
 ## Goal
 
 Confirm a glTF asset is delivery-clean across geometry, materials, UVs, and
 validation in one inspection pass.
-
----
 
 ## Setup
 
@@ -49,16 +45,12 @@ solarxy -m DamagedHelmet.glb
 For a multi-mesh asset (more interesting for the Outliner step), substitute
 `FlightHelmet` from the same repo.
 
----
-
 ## Step 1: Open the asset and frame it
 
 The model auto-frames on load. If you ever lose the camera, press `H` to
 re-frame. The status bar at the bottom shows the format, mesh count, and any
 validation issues Solarxy raised at load time - glance at it before going
 deeper.
-
----
 
 ## Step 2: Cycle the inspection modes
 
@@ -109,8 +101,6 @@ Checker). The Checker is the standard for spotting stretching at a glance.
 
 ![UV Map mode with the checker background](img/inspection-uv-map.png)
 
----
-
 ## Step 3: Pull a wireframe pass
 
 The wireframe overlay surfaces the actual triangle topology - vendors
@@ -128,8 +118,6 @@ that only show up as wireframe.
 ![Light / Medium / Bold wireframe weights](img/inspection-wireframe-weights.png)
 
 Press `S` to snap back to plain Shaded view mode.
-
----
 
 ## Step 4: Isolate meshes from the Outliner
 
@@ -151,8 +139,6 @@ When you're done, `Alt+H` (or `View → Show All Meshes`) restores everything.
 Mesh visibility is per-mesh and global across panes and passes - the
 validation overlay, the wireframe, shadows, and the camera framing all
 respect it.
-
----
 
 ## Step 5: Run Analyze for the structural report
 
@@ -182,8 +168,6 @@ If any check needs interpretation, the per-check detail (what trips it,
 common causes, how to fix) lives on
 [Validation Reference](Validation-Reference#the-nine-checks).
 
----
-
 ## Verify
 
 By the end of the inspection pass you should have:
@@ -198,8 +182,6 @@ If any finding turned up, fix it in your DCC and re-export. If the asset
 deliberately uses open meshes (e.g. card-based foliage), set
 `allow_open_mesh = true` in your project `solarxy.toml` - see
 [Tutorial: Build a custom validation policy](Tutorial-Custom-Validation-Policy).
-
----
 
 ## What you learned
 
@@ -216,8 +198,6 @@ deliberately uses open meshes (e.g. card-based foliage), set
   where issues are; the TUI tells you what they are and lets you export the
   finding list as text or JSON.
 
----
-
 ## Where to go next
 
 - [Tutorial: First review session](Tutorial-First-Review-Session) - leave
@@ -225,7 +205,5 @@ deliberately uses open meshes (e.g. card-based foliage), set
 - [Tutorial: Validate in CI](Tutorial-Validate-In-CI) - make these checks
   block bad assets at PR time.
 - [Inspection](Inspection) - the full reference for every mode and overlay.
-
----
 
 **See also:** [Inspection](Inspection) · [Quickstart](Quickstart) · [Validation Reference](Validation-Reference) · [Tutorial: Validate in CI](Tutorial-Validate-In-CI)
