@@ -96,7 +96,6 @@ a different question:
 | `6` | Overdraw | How much geometry is stacked on top of itself? |
 | `7` | AO Preview | What does the raw SSAO buffer look like before tone mapping? |
 
-<!-- TODO screenshot: img/inspection-modes-mosaic.png - six-up of inspection modes -->
 ![Six inspection modes side by side](img/inspection-modes-mosaic.png)
 
 The texel density target lives in `config.toml` under
@@ -108,11 +107,7 @@ is no GUI control for the target - see
 For UV Map mode, press `U` to cycle the UV background (Off / Gradient /
 Checker). The Checker is the standard for spotting stretching at a glance.
 
-<!-- TODO screenshot: img/inspection-uv-map.png - UV Map mode with checker background -->
 ![UV Map mode with the checker background](img/inspection-uv-map.png)
-
-<!-- TODO screenshot: img/inspection-texel-density.png - texel density heatmap -->
-![The texel density heatmap on a real asset](img/inspection-texel-density.png)
 
 ---
 
@@ -130,7 +125,6 @@ that only show up as wireframe.
 - Press `W` again to step to **Wireframe** only (no shading) for
   topology-only review.
 
-<!-- TODO screenshot: img/inspection-wireframe-weights.png - three-up wireframe weights -->
 ![Light / Medium / Bold wireframe weights](img/inspection-wireframe-weights.png)
 
 Press `S` to snap back to plain Shaded view mode.
@@ -150,8 +144,9 @@ in isolation:
 
 When you're done, `Alt+H` (or `View → Show All Meshes`) restores everything.
 
-<!-- TODO screenshot: img/tutorial-outliner-isolate.png - one mesh isolated -->
-![A single mesh isolated in the Outliner](img/tutorial-outliner-isolate.png)
+![A single mesh isolated in the Outliner](img/tutorial-outliner-isolate-A.png)
+
+![A single mesh isolated in the Outliner](img/tutorial-outliner-isolate-B.png)
 
 Mesh visibility is per-mesh and global across panes and passes - the
 validation overlay, the wireframe, shadows, and the camera framing all

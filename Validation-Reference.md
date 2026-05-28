@@ -175,7 +175,6 @@ in-viewport overlay with `Shift+V`, and read the Properties panel's
 Validation section for the same finding list. Clicking a row in the
 Properties panel flies the active camera to the affected mesh.
 
-<!-- TODO screenshot: img/validation-tui-tab.png - Analyze TUI Validation tab -->
 ![The Analyze TUI's Validation tab](img/validation-tui-tab.png)
 
 ---

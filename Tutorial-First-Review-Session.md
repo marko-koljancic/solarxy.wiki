@@ -102,8 +102,7 @@ The Review Panel groups markers under **Open** and **Complete**. Category
 filter chips at the top of the panel let you hide categories you don't want
 to think about right now.
 
-<!-- TODO screenshot: img/tutorial-marker-categories.png - Review Panel with all four categories -->
-![Review Panel showing all four categories](img/tutorial-marker-categories.png)
+![Review Panel showing all four categories](img/solarxy-review-panel.png)
 
 ---
 
@@ -170,9 +169,6 @@ each face - the common "fix material, re-export" loop - all markers stay
 **Open**. The contract is documented in
 [Review System → Anchor stability](Review-System#anchor-stability-across-re-exports).
 
-<!-- TODO screenshot: img/tutorial-needs-reanchor.png - "Needs re-anchor" section expanded -->
-![Markers in the Needs re-anchor section after a re-topology](img/tutorial-needs-reanchor.png)
-
 ---
 
 ## Step 6: Re-anchor a stale marker
@@ -206,9 +202,6 @@ For any marker that landed in **Needs re-anchor**:
    and the marker returns to **Open**.
 
 To cancel the re-anchor sub-mode without committing, press `Esc`.
-
-<!-- TODO screenshot: img/tutorial-reanchor-pulse.png - the amber pulse on the targeted row -->
-![The targeted row pulses amber during the re-anchor sub-mode](img/tutorial-reanchor-pulse.png)
 
 Solarxy never auto-re-anchors. The nearest face on a re-topologized mesh
 isn't necessarily what you meant; re-placement is always a deliberate human

@@ -36,7 +36,6 @@ Review Panel opens if it wasn't already visible.
 
 Press `Shift+R` again - or `Esc` from a non-modal state - to leave review mode.
 
-<!-- TODO screenshot: img/solarxy-review-mode.png - review mode active, amber Review menu, markers of all four categories on a model -->
 ![Review mode with categorized markers](img/solarxy-review-mode.png)
 
 ---
@@ -129,7 +128,6 @@ count. It opens automatically when you enter review mode; you can also toggle it
 from **Window → Review Panel**. Like every panel it can be docked, floated, or
 stacked - see [Interface → Dockable layout](Interface#dockable-layout).
 
-<!-- TODO screenshot: img/solarxy-review-panel.png - the Review Panel with category chips, search, and the Open / Needs re-anchor / Complete sections -->
 ![The Review Panel](img/solarxy-review-panel.png)
 
 | Region | Content |

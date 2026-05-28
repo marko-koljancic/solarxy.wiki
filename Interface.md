@@ -40,7 +40,6 @@ Per-pane controls in the **Render** and **View** menus (Shading, Inspection,
 Material Override, Background, Projection) act on the **active pane** - the one
 the cursor last selected.
 
-<!-- TODO screenshot: img/solarxy-menu-bar.png - the eight-entry menu bar -->
 ![The eight-entry menu bar](img/solarxy-menu-bar.png)
 
 ---
@@ -60,7 +59,6 @@ the scene - a 3ds Max-style viewport menu. They are the fastest way to change
 A UV pane shows `[ UV Map ]` and `[ Display ]` labels instead. Labels are bare
 text until you hover them, when they pick up the amber accent.
 
-<!-- TODO screenshot: img/solarxy-pane-toolbar.png - the floating [ Scene 3D ] [ Shaded ] [ Perspective ] labels on a viewport -->
 ![Pane toolbar labels](img/solarxy-pane-toolbar.png)
 
 ---
@@ -81,7 +79,6 @@ and HDRI details live in the [Properties](#dockable-layout) panel. Every sidebar
 control is also bound to a keyboard shortcut - you can drive Solarxy from either
 surface.
 
-<!-- TODO screenshot: img/solarxy-sidebar-groups.png - the Display / Post-Processing / Material sidebar -->
 ![The sidebar groups](img/solarxy-sidebar-groups.png)
 
 ---
@@ -140,7 +137,6 @@ If a persisted layout fails to load (for example after an upgrade adds a new
 tab), Solarxy logs a debug line and silently falls back to the default - your
 data is safe, only the arrangement resets.
 
-<!-- TODO screenshot: img/solarxy-dock-layout.png - the seven-tab dockable workspace -->
 ![The dockable workspace](img/solarxy-dock-layout.png)
 
 ---
@@ -151,9 +147,6 @@ A single-line status bar runs along the bottom of the window (toggle it from
 `Window → Status Bar`). It shows the loaded file and format, validation counts,
 the review badge, the active-pane label, frame time / fps, and the GPU backend.
 It collapses gracefully on narrow windows.
-
-<!-- TODO screenshot: img/solarxy-status-bar.png - the bottom status bar -->
-![The status bar](img/solarxy-status-bar.png)
 
 ---
 
@@ -182,10 +175,8 @@ the camera.
 
 ![The same model with the UV pane focused](img/solarxy-view-split-UV.png)
 
-<!-- TODO screenshot: img/solarxy-layout-quad.png - the F4 Quad layout -->
 ![Quad layout](img/solarxy-layout-quad.png)
 
-<!-- TODO screenshot: img/solarxy-layout-three-left-big.png - the F5 Three-Left-Big layout -->
 ![Three-Left-Big layout](img/solarxy-layout-three-left-big.png)
 
 ---
@@ -263,9 +254,6 @@ only the active tab); `Esc` cancels.
 | **View** | The default background, plus a manager for your custom backgrounds (add / edit / delete solid or gradient backgrounds). |
 | **Interface** | Status bar visible at launch, recent-files capacity (cap 50), and the **Reviewer name** written onto new review annotations. |
 | **Updater** | Check for updates on launch, and the release channel (Stable or Prerelease). |
-
-<!-- TODO screenshot: img/solarxy-preferences-modal.png - the five-tab Preferences modal -->
-![The Preferences modal](img/solarxy-preferences-modal.png)
 
 ### 3. Direct TOML editing
 

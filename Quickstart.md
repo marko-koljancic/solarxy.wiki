@@ -88,7 +88,6 @@ default 3-light rig. The bottom **status bar** shows the filename, format,
 validation counts, ms/fps, and the GPU backend Solarxy chose (Vulkan / Metal /
 DirectX 12).
 
-<!-- TODO screenshot: img/quickstart-loaded.png - DamagedHelmet just loaded -->
 ![Damaged Helmet just loaded](img/quickstart-loaded.png)
 
 ---
@@ -113,7 +112,6 @@ number keys:
 - `3` UV Map - the pane flips to 2D UV space
 - `4` Texel Density - a heat map of texture pixel density across the surface
 
-<!-- TODO screenshot: img/quickstart-material-id.png - DamagedHelmet in Material ID mode -->
 ![Material ID mode shows each material as a flat colour](img/quickstart-material-id.png)
 
 Press `1` to return to Shaded. The full set of bindings lives on
@@ -137,7 +135,6 @@ Click anywhere on the model surface. A small popup opens at the cursor:
 
 The marker stays anchored to that exact triangle as you orbit the camera.
 
-<!-- TODO screenshot: img/quickstart-first-marker.png - one Question marker placed on the helmet -->
 ![A Question marker placed on the helmet](img/quickstart-first-marker.png)
 
 To exit review mode, press `Shift+R` again or hit `Esc`.

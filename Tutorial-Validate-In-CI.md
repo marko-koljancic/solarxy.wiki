@@ -133,7 +133,6 @@ solarxy-cli --mode analyze -m assets/prop_barrel_01.glb
 
 This opens the four-tab Analyze TUI.
 
-<!-- TODO screenshot: img/tutorial-analyze-tui.png - local Analyze TUI showing findings -->
 ![The local Analyze TUI showing findings](img/tutorial-analyze-tui.png)
 
 ---
@@ -190,9 +189,6 @@ When the action runs you'll see:
 - Inline annotations on the files-changed view, each pointing at the asset
   file with the validation message ("Triangle budget exceeded: 198432 /
   20000 (prop), tolerance band 24000").
-
-<!-- TODO screenshot: img/tutorial-pr-annotations.png - GitHub PR with inline annotations -->
-![GitHub PR with inline annotations from the workflow](img/tutorial-pr-annotations.png)
 
 Fix the asset (reduce triangle count or re-categorize), push again, and
 watch the status turn green.

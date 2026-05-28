@@ -247,9 +247,6 @@ the right move is usually:
 Avoid the trap of accepting false positives by widening tolerance globally.
 Prefer per-check toggles or per-category budgets where the policy applies.
 
-<!-- TODO screenshot: img/tutorial-policy-toml.png - annotated solarxy.toml in editor with schema hints -->
-![The annotated solarxy.toml with schema completions in the editor](img/tutorial-policy-toml.png)
-
 ---
 
 ## Verify
