@@ -9,18 +9,19 @@
 
 ## What is Solarxy?
 
-Solarxy is a fast, native 3D model viewer and validator for **OBJ, STL, PLY, and glTF/GLB** files. It renders with physically-based shading, ships a rich inspection toolkit (normals, UV checker, texel density, material ID, validation overlay), and includes a terminal-based analyze mode that produces JSON reports you can drop into CI.
+Solarxy is a fast 3D model viewer and validator for **OBJ, STL, PLY, and glTF/GLB** files. It renders with physically-based shading, ships a rich inspection toolkit (normals, UV checker, texel density, material ID, validation overlay), and includes a terminal-based analyze mode that produces JSON reports you can drop into CI.
 
 It is built for **3D artists, game developers, and pipeline engineers** who need a quick, reliable way to preview assets and catch problems before they reach production.
 
-## Two binaries
+## Three ways to run it
 
-Since v0.5.0, Solarxy ships as two separate binaries:
+As of v0.7.0 the same Rust core powers three surfaces:
 
-- **`solarxy`** - the GUI viewer (window, PBR rendering, sidebar, inspection overlays).
+- **`solarxy`** - the native GUI viewer (window, PBR rendering, sidebar, inspection overlays).
 - **`solarxy-cli`** - the terminal companion (`analyze` TUI / JSON export, `view` mode that launches the GUI, `--update`).
+- **[Solarxy Web](Solarxy-Web)** - the viewer, validator and review toolset in the browser on WebGPU, plus **node-based parametric modelling** (a public beta). Nothing to install; see [Solarxy Web](Solarxy-Web).
 
-Native install channels (Homebrew Cask, Flathub, MSI) install **both** side-by-side; CLI-only paths exist for headless servers and CI. See [Installation](Installation).
+Native install channels (Homebrew Cask, Flathub, winget, MSI) install the desktop binaries side-by-side; CLI-only paths exist for headless servers and CI. See [Installation](Installation).
 
 ## Key features
 

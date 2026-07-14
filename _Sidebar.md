@@ -4,6 +4,7 @@
 - [Home](Home)
 - [Quickstart](Quickstart)
 - [Installation](Installation)
+- [Solarxy Web](Solarxy-Web)
 
 **Tutorials**
 - [First review session](Tutorial-First-Review-Session)
@@ -20,6 +21,7 @@
 
 **Reference**
 - [CLI Reference](CLI-Reference)
+- [Node Reference](Node-Reference)
 - [Configuration](Configuration)
 - [Validation Reference](Validation-Reference)
 - [CI/CD Integration](CI-CD-Integration)
