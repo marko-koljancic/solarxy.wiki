@@ -1,4 +1,4 @@
-> Solarxy - a lightweight, cross-platform 3D model viewer and visual debugger built with Rust and wgpu.
+> Solarxy - a cross-platform 3D model viewer, validator, and browser-based node modeler built with Rust and wgpu.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/marko-koljancic/solarxy/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/marko-koljancic/solarxy)](https://github.com/marko-koljancic/solarxy/releases)
@@ -44,6 +44,8 @@ Native install channels (Homebrew Cask, Flathub, winget, MSI) install the deskto
 
 ## Quick start
 
+The fastest path is the browser: open **[solarxy.koljam.com](https://solarxy.koljam.com)**, nothing to install (see [Solarxy Web](Solarxy-Web)). To run the native app:
+
 ```bash
 # 1. Install the GUI for your platform - see Installation
 brew install --cask koljam/solarxy/solarxy        # macOS
@@ -68,6 +70,8 @@ solarxy-cli --mode analyze -m model.glb -f json       # Or pipe JSON into your t
 
 | Page | What's inside |
 | --- | --- |
+| [Solarxy Web](Solarxy-Web) | The browser app: WebGPU requirements, node modeling, saving your work |
+| [Node Reference](Node-Reference) | Every node type, its ports and parameters (generated from the registry) |
 | [Installation](Installation) | Install paths per platform, first-launch caveats, system requirements |
 | [User Guide](User-Guide) | The complete GUI viewer and analyze-TUI reference |
 | [Review System](Review-System) | Annotation workflow, the Review Panel, and the anchor-stability contract |

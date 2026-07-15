@@ -3,17 +3,19 @@
 # Architecture
 
 A contributor on-ramp. Closes the page knowing where each piece of Solarxy
-lives in the seven-crate workspace, how the render pipeline composes, and
-which file to open when adding a feature in a given area.
+lives in the workspace, how the desktop and web shells share one Rust core,
+how the render pipeline composes, and which file to open when adding a
+feature in a given area.
 
 For the deepest patterns - GPU uniform alignment discipline, MSAA boundary
-nuances, the IBL update chokepoint, dock layout serde compatibility
-caveats - see the in-repo
-[`CLAUDE.md`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/CLAUDE.md).
+nuances, the IBL update chokepoint, dock layout serde compatibility caveats,
+the web-shell mirror-and-command boundary - see the in-repo
+[`CLAUDE.md`](https://github.com/marko-koljancic/solarxy/blob/main/CLAUDE.md).
 This page is the structural orientation; that file is the deeper code-side
 reference, maintained alongside the code.
 
-- [The seven crates](#the-seven-crates)
+- [The crates](#the-crates)
+- [One core, two shells](#one-core-two-shells)
 - [Dependency DAG](#dependency-dag)
 - [The render pipeline](#the-render-pipeline)
 - [State flow](#state-flow)
@@ -21,31 +23,72 @@ reference, maintained alongside the code.
 - [The validation library boundary](#the-validation-library-boundary)
 - [Where to look for X](#where-to-look-for-x)
 
-## The seven crates
+## The crates
 
-Solarxy is a workspace of seven crates. The GPU-free crates (`solarxy-core`,
-`solarxy-formats`) sit at the bottom; the GPU-bound and UI-bound crates
+Solarxy is a workspace of **11 members**: the root GUI binary plus 10 crates
+spanning the desktop GUI, the CLI, and the web shell. The GPU-free crates
+(`solarxy-core`, `solarxy-formats`, `solarxy-kernel`, `solarxy-graph`,
+`solarxy-scenefile`) sit at the bottom; the GPU-bound and UI-bound crates
 layer on top. This boundary lets the CLI link the analyzer without pulling
-wgpu, winit, or egui.
+wgpu, winit, or egui, and lets the headless engine cook geometry without a
+GPU.
+
+Four crates and the `web/` frontend were added in v0.7.0 for the browser
+shell; they are marked *new in v0.7.0* below.
 
 | Crate | What it owns |
 | --- | --- |
 | [`solarxy`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/src/main.rs) (root) | Thin GUI entrypoint binary. Parses `GuiArgs`, sets up tracing, loads preferences, calls `solarxy_app::run_viewer`. |
-| [`solarxy-core`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-core) | Pure CPU types: geometry primitives, validation logic, preferences I/O, view-config enums, JSON / report shapes, review sidecar. No GPU. |
-| [`solarxy-formats`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-formats) | Format loaders (OBJ, STL, PLY, glTF / GLB) returning `RawModelData`. Integration tests live alongside under `tests/loaders.rs`. |
-| [`solarxy-renderer`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-renderer) | All wgpu state - pipelines, bind groups, shaders, IBL, SSAO, bloom, shadow, composite, camera, per-frame draw orchestration. |
-| [`solarxy-app`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-app) | winit + egui application shell. Owns `State`, input routing, sidebar, menu bar, dock, console. |
+| [`solarxy-core`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-core) | Pure CPU types: geometry primitives, validation logic, preferences I/O, view-config enums, JSON / report shapes, review, and the GPU-free `SceneDelta` engine/renderer contract (`core::scene`). No GPU. |
+| [`solarxy-formats`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-formats) | Format loaders (OBJ, STL, PLY, glTF / GLB) returning `RawModelData`. Byte-first API (wasm-clean); path wrappers behind `std-fs`. Integration tests live alongside under `tests/loaders.rs`. |
+| `solarxy-kernel` *(new in v0.7.0)* | Pure-CPU parametric geometry: `GeometrySet`, the primitive generators, transform bake, and merge. wasm-clean, no wgpu/fs. |
+| `solarxy-graph` *(new in v0.7.0)* | The headless studio core: node-graph document, topology, cook engine, node registry (33 node types + typed-port coercion), undo, review, and the `Engine` facade (Command in, EventBatch out). No wgpu, no winit. |
+| `solarxy-scenefile` *(new in v0.7.0)* | The `.slxy` self-contained scene file: schema-owned scene / manifest types, the ZIP container with content-addressed asset blobs, SHA-256 integrity, and the schema-version migration gate. |
+| [`solarxy-renderer`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-renderer) | All wgpu state - pipelines, bind groups, shaders, IBL, SSAO, bloom, shadow, composite, camera, the multi-object `SceneObjects` path, per-frame draw orchestration. winit/egui-decoupled; compiles to wasm32. |
+| [`solarxy-app`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-app) | winit + egui application shell (desktop). Owns `State`, input routing, sidebar, menu bar, dock, console. |
+| `solarxy-web` *(new in v0.7.0)* | The `wasm-bindgen` boundary + WebGPU host (cdylib). Hosts the canvas, drives the frame loop, and serializes Commands and Events between the Rust core (`solarxy-graph` + `solarxy-renderer`) and the React frontend. |
 | [`solarxy-cli`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-cli) | clap-driven CLI + ratatui Analyze TUI + the analyzer + the optional self-updater. |
 | [`solarxy-validate`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-validate) | Batch validation orchestration + CI pipeline adapters (GitHub Actions, generic-JSON). Library API consumed by `solarxy-cli` and by external vendors. |
+
+The `web/` frontend (Vite + React 19 + `@xyflow/react` + zustand) is a
+display mirror of the Rust-owned document; see [One core, two
+shells](#one-core-two-shells).
 
 The version is single-sourced in `[workspace.package]` and inherited by
 every crate via `version.workspace = true`.
 
+## One core, two shells
+
+The desktop GUI (`solarxy-app`) and the browser app (`solarxy-web`) are two
+shells over one Rust core. Two invariants hold the design together:
+
+- **The engine and the renderer never depend on each other.** `solarxy-graph`
+  (the node engine) and `solarxy-renderer` meet only at
+  `solarxy-core::scene::SceneDelta`. On the web both compile into a single
+  WASM instance, so cooked geometry is an in-memory handoff and **never
+  crosses into JavaScript**; only commands, event batches, snapshots, and
+  asset bytes do.
+- **The frontend is a display mirror.** Rust owns all document state. The
+  React frontend mirrors it via event batches and mutates only by dispatching
+  commands. The palette, typed handles, and parameter panel are pure
+  interpreters of the node registry, so a node added in Rust needs **zero**
+  frontend changes.
+
+The web shell builds by compiling `solarxy-web` to `wasm32-unknown-unknown`,
+running `wasm-bindgen` and `wasm-opt`, then bundling the `web/` frontend with
+Vite. WebGPU and OPFS need a served secure context (localhost qualifies). The
+desktop renderer refactors that made this possible (winit decoupling,
+byte-fed loading, the multi-object `SceneObjects` path, an 8-light array)
+landed desktop-first and are regression-free.
+
 ## Dependency DAG
 
-The seven crates form an acyclic dependency graph. No crate depends
-upward; `solarxy-core` and `solarxy-formats` are pure data / algo
-utilities.
+The crates form an acyclic dependency graph. No crate depends upward;
+`solarxy-core`, `solarxy-formats`, and `solarxy-kernel` are pure data / algo
+utilities. Note the deliberate non-edge between `solarxy-graph` and
+`solarxy-renderer`: the engine and the renderer meet only through
+`solarxy-core::scene`, and only `solarxy-web` (and, in a future milestone,
+`solarxy-app`) depends on both.
 
 ```mermaid
 flowchart BT
@@ -53,15 +96,23 @@ flowchart BT
     classDef mid fill:#1F2430,stroke:#78A0EE,color:#78A0EE
     classDef top fill:#1F2430,stroke:#FFC44C,color:#FFC44C
 
-    core[solarxy-core<br/>CPU types, validation]:::base
+    core[solarxy-core<br/>CPU types, validation, SceneDelta]:::base
     formats[solarxy-formats<br/>OBJ STL PLY glTF loaders]:::base
+    kernel[solarxy-kernel<br/>parametric geometry]:::base
+    scenefile[solarxy-scenefile<br/>.slxy format]:::base
+    graph[solarxy-graph<br/>node engine, cook, registry]:::mid
     renderer[solarxy-renderer<br/>wgpu pipelines, shaders]:::mid
     validate[solarxy-validate<br/>batch + CI adapters]:::mid
     app[solarxy-app<br/>winit + egui shell]:::mid
+    web[solarxy-web<br/>wasm-bindgen + WebGPU host]:::top
     cli[solarxy-cli<br/>clap + TUI + updater]:::top
     root[solarxy root<br/>GUI entrypoint]:::top
 
     formats --> core
+    kernel --> core
+    graph --> core
+    graph --> kernel
+    graph --> scenefile
     renderer --> core
     renderer --> formats
     validate --> core
@@ -69,6 +120,10 @@ flowchart BT
     app --> core
     app --> formats
     app --> renderer
+    web --> core
+    web --> formats
+    web --> graph
+    web --> renderer
     cli --> core
     cli --> formats
     cli --> validate
@@ -76,7 +131,7 @@ flowchart BT
     root --> app
 ```
 
-*Foundation crates at the bottom, GPU- and UI-bound layers on top. `solarxy-core` and `solarxy-formats` carry no GPU dependencies so the CLI can link them without pulling wgpu, winit, or egui.*
+*Foundation crates at the bottom, GPU- and UI-bound layers on top. The CPU-only crates carry no GPU dependencies so the CLI can link them, and the engine can cook geometry, without pulling wgpu, winit, or egui. `solarxy-web` is the only crate that depends on both the engine and the renderer.*
 
 The acyclic shape is what lets `solarxy-cli` ship without wgpu, winit, or
 egui dependencies. The CLI's `analyzer` feature gate pulls in

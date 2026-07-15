@@ -6,6 +6,69 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
+## v0.7.0 - Solarxy Web: browser node modeling on WebGPU (public beta) (July 2026)
+
+The largest release since the binary split. Solarxy gains a **third surface**: [Solarxy Web](Solarxy-Web), the viewer, validator, and review toolset running in the browser on **WebGPU**, plus **node-based parametric modeling** on the same Rust core as the desktop app. It is a **public beta** at **solarxy.koljam.com** - nothing to install, nothing uploaded to a server. The desktop GUI and CLI are unchanged in behavior; under the hood the renderer and a new headless engine were refactored to share one core across both shells.
+
+### Solarxy Web (public beta)
+
+- **Runs entirely in your browser** at [solarxy.koljam.com](https://solarxy.koljam.com). Your work is saved locally (see the `.slxy` and autosave notes below), never to a server.
+- **WebGPU renderer** - the same wgpu-based PBR renderer as the desktop app, in the browser: PBR shading, the inspection modes, UV overlap, validation overlays, HDRI/IBL, split viewports, and the review system.
+- **Browser requirements** - Chrome or Edge 113+ (Windows, macOS, ChromeOS, Linux), Safari 26+ on macOS; Firefox support is arriving. If your browser cannot run WebGPU, Solarxy Web says so on arrival and does not download the engine. The [desktop app](Installation) does everything the viewer and validator do, natively.
+
+### Node-based parametric modeling
+
+A non-destructive node graph for building and modifying geometry. Change a parameter upstream and everything downstream recooks.
+
+- **33 node types across 6 categories** - containers, imports, lights, modifiers, primitives, and utilities. The full catalogue is the [Node Reference](Node-Reference), generated from the application's node registry so it never drifts.
+- **Primitives** - box, sphere, cylinder, cone, plane, torus, torus knot.
+- **Modifiers** - transform, array, mirror, merge, subdivide, delete, compute normals, UV project, material, validate.
+- **Utilities** - null, switch, bounds, note.
+- **Typed connections** - ports are typed and color-coded; an illegal connection is rejected with feedback, and a lossy one is flagged.
+- **Subflows** - a `geo` container opens its own canvas, so a complex object is one tidy node in the scene.
+
+### Materials, textures, and the Image type
+
+- **Material node** - an inline hybrid material with five optional image-map ports (base color, normal, metallic-roughness, occlusion, emissive).
+- **UV projection** - planar, box, cylindrical, and spherical projection via the `uv_project` node.
+- **Textures end-to-end** - external glTF/OBJ image decode through the asset resolver, full mip chains, and a content-addressed texture cache with a material-only re-upload fast path.
+- **The `Image` data type** carries decoded bitmaps through the graph; `import_image` decodes off the main thread.
+
+### Modeling and transforms
+
+- **Modeling wave** - `array`, `mirror`, `bounds`, and `delete` kernel operations, plus graph-only `null` and `switch`.
+- **Transform gizmos** - interactive translate, rotate, and scale gizmos, with a camera-facing rotate ring, `Ctrl` snapping, world/local orientation, and a live delta readout. Drags happen Rust-side (no per-frame JS traffic) and collapse to one undo step.
+- **Light helpers** - on-canvas helpers for the light nodes.
+
+### Imports and the `.slxy` scene file
+
+- **Imports as nodes** - OBJ, STL, PLY, and glTF/GLB load through import nodes, off the main thread in a Web Worker, and flow into the graph like any other geometry. Multi-file glTF (external `.bin` and textures) is supported with sidecar preflight and folder-select affordances. Draco-compressed glTF is not supported (re-export uncompressed; a clear error explains it).
+- **`.slxy` self-contained scenes** - `File -> Save` writes a ZIP archive holding the document and every asset it references (content-addressed, SHA-256 integrity), so a scene reopens later on any machine with nothing missing. The format is **frozen at version 1**: from here on, a change to the on-disk shape needs a version bump and a migration, so scenes saved now keep opening.
+- **Autosave and recovery** - the document is continuously saved to the browser's private storage (OPFS, a debounced ring of recent snapshots). If the tab closes or crashes, reopening offers to recover it.
+
+### Docking, shell, and review
+
+- **Dockable panes** - `dockview` owns the shell: dock, float, tab, and maximize any pane; the layout persists.
+- **Blender-style chrome** - each pane owns its own menus, the global header is slim, and connection styles are switchable. A hover radial menu and a modeless node-info card speed up graph editing.
+- **In-scene review** - the full review workflow (create, edit, reply, resolve, re-anchor with geometry-hash staleness) in the browser, stored in the `.slxy` document rather than a separate sidecar.
+
+### Architecture (for integrators)
+
+- **One Rust core, two shells.** Four new crates: `solarxy-kernel` (parametric geometry generators + `GeometrySet`), `solarxy-graph` (document, topology, cook, undo, registry, nodes), `solarxy-scenefile` (the `.slxy` format), and `solarxy-web` (the `wasm-bindgen` + WebGPU boundary). The workspace is now **11 members**. See [Architecture](Architecture).
+- **Engine and renderer never depend on each other** - they meet only at `solarxy-core::scene::SceneDelta`. On web both compile into one WASM instance, so cooked geometry is an in-memory handoff and never crosses into JavaScript; only commands, event batches, and asset bytes do.
+- **The frontend is a display mirror.** Rust owns all document state; the React frontend mirrors it and mutates only by dispatching commands. The palette, typed handles, and parameter panel are pure interpreters of the node registry, so a node added in Rust needs **zero** frontend changes - a contract proven, not asserted, in this release.
+
+### Known limits of the beta
+
+- **Chrome and Edge are the tested browsers.** Safari and Firefox may work but are less exercised.
+- **Very large imports** (hundreds of MB) load, but responsiveness on them is not yet tuned.
+- Some Tier-2 modeling nodes (extrude, boolean, scatter) are not in this release.
+
+### Breaking changes
+
+- **None for the desktop app or CLI.** Existing `config.toml` files, `.solarxy-review.json` sidecars, and validation configs are unchanged. The renderer refactor that enabled the shared core is regression-free (golden-verified).
+- Minimystix `.mxscene` files are not carried forward; the browser modeler uses the new `.slxy` format.
+
 ## v0.6.0 - Review system, dockable panels, validation CI (May 22, 2026)
 
 The headline release of 2026 H1. Solarxy gains a full **review and annotation system** for asset feedback, a **dockable panel workspace** with persistent layouts, a **Material Inspector** for texture and PBR introspection, **CLI batch validation with CI/CD adapters** for pipeline integration, and a reshaped interface. Two new inspection modes (**Overdraw**, **AO Preview**) and the **Ayu Mirage** theme round out the user-facing changes.
