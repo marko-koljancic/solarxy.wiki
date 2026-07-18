@@ -39,7 +39,7 @@ Native install channels (Homebrew Cask, Flathub, winget, MSI) install the deskto
 - **Preferences** - TOML config with a five-tab in-app dialog (Startup / Appearance / View / Interface / Updater); per-project policy via `solarxy.toml`
 - **In-app console** - tracing-backed log viewer with filter and search
 - **Status bar** - filename, validation counts, review badge, frame time, and GPU backend at a glance
-- **Ayu Mirage theme** - flat dark UI with amber accents, Lilex-bundled
+- **Dark and Light themes** - one palette across the desktop app, the web app and the terminal UI: flat neutral dark with amber accents, or the warm cream Light shared with solarxy.koljam.com, Lilex-bundled
 - **Cross-platform** - Flathub, Homebrew Cask, winget, MSI, AppImage, shell + PowerShell installers
 
 ## Quick start

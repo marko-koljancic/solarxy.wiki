@@ -4,7 +4,11 @@
 - [Home](Home)
 - [Quickstart](Quickstart)
 - [Installation](Installation)
+
+**Solarxy Web**
 - [Solarxy Web](Solarxy-Web)
+- [Your first scene](Tutorial-Your-First-Scene)
+- [Node Reference](Node-Reference)
 
 **Tutorials**
 - [First review session](Tutorial-First-Review-Session)

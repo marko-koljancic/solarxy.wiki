@@ -6,6 +6,51 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
+## v0.7.1 - Typed contexts, cameras, and one design language (July 2026)
+
+The beta grows up. The node graph gains **typed contexts** - dedicated material and texture networks beside the geometry graph - taking the catalogue from 33 to **58 node types**, every one of them now carrying real documentation in the app and in the [Node Reference](Node-Reference). Cameras become first-class nodes you can look through, scenes export to standard formats, and a single palette now drives the desktop app, the web app, and the terminal UI, with the warm MPW light theme shared across all of them. A first-run tour introduces the app to new users.
+
+### Typed node contexts
+
+- **Four network kinds** - Obj (the scene root), Geo (geometry), Mat (materials), and Tex (textures). Containers declare what they open: a `geo` opens a geometry network, a `matnet` a material network, a `texnet` a texture network.
+- **Texture networks** - 14 image nodes cook on the CPU at a working resolution: generators (`constant`, `ramp`, `noise`), adjustments (`levels`, `brightness_contrast`, `hue_saturation`, `invert`, `gamma`), and composites (`mix`, `blur`, `sharpen`, `pack_orm`, `height_to_normal`). A new `solarxy-imaging` crate carries the operators; the workspace is now 12 members.
+- **Material networks** - `principled`, `matcap`, `toon`, `unlit`, and `mix_material` surfaces, plus `tex_ref` to pull an image out of a texture network. A geo-side `material` node assigns by reference, with per-slot mesh targeting.
+- **Cross-context references** - materials and textures travel by path reference, not by wire, with cycle refusal at set time.
+- **Selection outline** - selected objects draw a jump-flood rim in the viewport, replacing the legacy tint (both remain available in Preferences).
+
+### Cameras, export, and the front door
+
+- **Camera nodes** - perspective or orthographic, with focal length, sensor width, and clip planes; any pane can look through a camera, locked or free.
+- **Turntable export** - spin the scene and export WebM, MP4, or a PNG sequence.
+- **File export** - `geo_export` writes OBJ, STL, PLY, or GLB from any point in a chain; `image_export` writes PNG or JPEG from a texture network; a `render` node holds still-render settings. The writers ship geometry only today; material export is on the backlog.
+- **Assets pane** - staged imports with image and model previews.
+- **A landing page** at [solarxy.koljam.com](https://solarxy.koljam.com) in the koljam.com design language, with a permissive small-screen gate.
+
+### Documentation, in the app and out of it
+
+- **Every node, port, and parameter is documented** - 58 node overviews written against the actual cook code, plus documentation on all 342 parameters and 90 ports. Hover any parameter for its description; the [Node Reference](Node-Reference) is regenerated from the same registry, so the two cannot disagree.
+- **Honest about limits** - controls that do not do anything yet (per-light shadow bias and map size, camera clip planes) say so in their descriptions rather than pretending.
+- **A better node info panel** - select a node and press `I` (or use the View menu, or the hover radial) for its documentation, ports, parameters, cook status, and geometry counts in one card.
+- **A first-run tour** - seven short steps through the viewport, tools, node canvas, and panels. Skippable, keyboard-driven, and replayable any time from Help.
+
+### One design language
+
+- **One palette, three shells** - the interface colors are now defined once, in Rust, and drive the desktop GUI, the web app (through generated CSS), and the analyze TUI. A drift test fails the build if they ever disagree.
+- **The MPW light theme is the light theme** - the warm cream and terracotta look from koljam.com, on desktop and web alike. The desktop dark theme adopts the web's neutral grey; the themes are now named simply Dark and Light. Existing preference files migrate automatically.
+- **The terminal UI keeps your terminal's colors** - body text uses the terminal's own foreground, with only Solarxy's accent and severity hues layered on, so the report is readable in any terminal scheme.
+- **Theme fixes across the app** - the console log was unreadable on light themes (white ink on cream paper); widget hover states on the desktop were invisible (hover and rest resolved to the same color); the node radial menu ignored the theme entirely; the error screens rendered with no background; and the review "change" category was green on desktop but red on the web. All fixed, and the review pin glyphs now match across shells.
+
+### Quality of life on the web
+
+- **The Tab palette opens at your cursor** and the new node lands there, instead of a fixed corner and a count-based grid.
+- **Native dropdowns replaced** - every picker is now a themed control with keyboard navigation and typeahead, instead of an OS-drawn popup no theme could reach.
+- **Viewport polish** - the tool buttons are flat with optically centred icons and whole-button hover; the pane label menus sit on a translucent plate so they stay legible over bright scenes; wireframe thickness (Light / Medium / Bold) is settable per pane from the Display menu.
+- **A favicon** - the desktop app's mark, on the landing page and the app.
+
+### Breaking changes
+
+None that block an upgrade. `.slxy` files from v0.7.0 load unchanged (the schema stays at version 1; new node types ride their own versioning). Desktop `config.toml` files migrate the old theme names automatically, and a web preference set to the retired separate "MPW Light" option lands on Light, which is now the same look.
+
 ## v0.7.0 - Solarxy Web: browser node modeling on WebGPU (public beta) (July 2026)
 
 The largest release since the binary split. Solarxy gains a **third surface**: [Solarxy Web](Solarxy-Web), the viewer, validator, and review toolset running in the browser on **WebGPU**, plus **node-based parametric modeling** on the same Rust core as the desktop app. It is a **public beta** at **solarxy.koljam.com** - nothing to install, nothing uploaded to a server. The desktop GUI and CLI are unchanged in behavior; under the hood the renderer and a new headless engine were refactored to share one core across both shells.

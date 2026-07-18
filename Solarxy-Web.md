@@ -6,6 +6,8 @@ Solarxy Web is the viewer, validator and review toolset in the browser, on WebGP
 
 **Public beta.** It is feature-complete for a first release; some things are still rough, and the `.slxy` scene format is frozen at version 1 so scenes you save now will keep opening.
 
+![Solarxy Web](img/solarxy-web-app-dark.png)
+
 ## Try it
 
 > **solarxy.koljam.com**
@@ -32,8 +34,13 @@ Everything the desktop viewer does - PBR rendering, the inspection modes, UV ove
 - **Typed connections.** Ports are typed and colour-coded; an illegal connection is rejected with feedback, and a lossy one is ringed.
 - **Subflows.** A `geo` container opens its own canvas, so a complex object is one tidy node in the scene.
 - **Imports as nodes.** OBJ, STL, PLY and glTF/GLB load through import nodes and flow into the graph like any other geometry.
+- **Typed contexts** *(new in 0.7.1)*. Beside the geometry graph sit dedicated **material networks** (`matnet`: principled, matcap, toon, unlit surfaces) and **texture networks** (`texnet`: generators, adjustments and composites cooked on the CPU). Materials and textures are referenced by path, not wired across contexts.
+- **Cameras as nodes** *(new in 0.7.1)*. Any pane can look through a camera node - focal length, sensor width and projection are parameters like any other - and a turntable export writes WebM, MP4 or a PNG sequence.
+- **Export as nodes** *(new in 0.7.1)*. `geo_export` writes OBJ, STL, PLY or GLB from any point in a chain; `image_export` writes PNG or JPEG from a texture network. The geometry writers ship geometry only today; material export is on the backlog.
 
-The full catalogue is the [Node Reference](Node-Reference), which is generated from the application itself so it never drifts.
+The full catalogue is the [Node Reference](Node-Reference), which is generated from the application itself so it never drifts - and every node documents itself in the app: select it and press `I`.
+
+New here? **[Tutorial: Your First Scene](Tutorial-Your-First-Scene)** goes from an empty canvas to an exported object in ten minutes, and **Help → Take the Tour** walks the interface in the app itself.
 
 ## Saving your work <a id="saving"></a>
 
@@ -41,6 +48,8 @@ The full catalogue is the [Node Reference](Node-Reference), which is generated f
 - **Scene files.** *File → Save* writes a `.slxy` file to your machine - a self-contained archive holding the document and every asset it references, so it opens later on any machine with nothing missing. *File → Open* loads one back.
 
 `.slxy` is versioned; the format is **frozen at version 1** as of this release, so a scene saved now will keep opening in later versions.
+
+**What else persists.** Interface preferences live in your browser's local storage, separately from the document: the theme, your saved **Desks** (panel arrangements), the dock layout, node-canvas chrome (grid, minimap, snap, connection style), pane header colours, and the preferences dialog's settings (autosave cadence, screenshot defaults, gizmo snapping, selection highlight). Per-pane view state - shading mode, wireframe weight, backgrounds - belongs to the session and is captured in the `.slxy` when you save, not in browser storage. Clearing the site's browser data resets the interface but cannot touch `.slxy` files you have saved to disk.
 
 ## Known limits of the beta
 
