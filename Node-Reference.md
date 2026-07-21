@@ -6,7 +6,7 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 
 **This page is generated** from the node registry itself (`cargo run -p solarxy-graph --example gen_registry -- markdown`), so it cannot drift from the application. Do not edit it by hand: change the node's descriptor in `crates/solarxy-graph/src/nodes/` and regenerate.
 
-58 node types across 6 categories.
+62 node types across 6 categories.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 [Array](#array) · [Blur](#blur) · [Brightness / Contrast](#brightness_contrast) · [Compute Normals](#compute_normals) · [Delete](#delete) · [Gamma](#gamma) · [Height to Normal](#height_to_normal) · [Hue / Saturation](#hue_saturation) · [Invert](#invert) · [Levels](#levels) · [MatCap](#matcap) · [Material](#material) · [Merge](#merge) · [Mirror](#mirror) · [Mix](#mix) · [Mix Material](#mix_material) · [Pack ORM](#pack_orm) · [Principled](#principled) · [Sharpen](#sharpen) · [Subdivide](#subdivide) · [Toon](#toon) · [Transform](#transform) · [UV Project](#uv_project) · [Unlit](#unlit) · [Validate](#validate)
 
 **Primitives**  
-[Box](#box) · [Cone](#cone) · [Constant](#constant) · [Cylinder](#cylinder) · [Noise](#noise) · [Plane](#plane) · [Ramp](#ramp) · [Sphere](#sphere) · [Torus](#torus) · [Torus Knot](#torus_knot)
+[Box](#box) · [Brick](#brick) · [Checker](#checker) · [Cone](#cone) · [Constant](#constant) · [Cylinder](#cylinder) · [Gradient](#gradient) · [Noise](#noise) · [Plane](#plane) · [Ramp](#ramp) · [Sphere](#sphere) · [Torus](#torus) · [Torus Knot](#torus_knot) · [Voronoi](#voronoi)
 
 **Utility**  
 [Bounds](#bounds) · [Camera](#camera) · [Export Geometry](#geo_export) · [Export Image](#image_export) · [Note](#note) · [Null](#null) · [Render](#render) · [Switch](#switch)
@@ -931,7 +931,8 @@ Nothing here repairs anything, so a reported problem stays reported until you ad
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
 | `normals` | bool | `true` |  | Flags a mesh whose normal count disagrees with its vertex count, and triangles whose stored normals point away from the surface their winding describes (more than about 120 degrees off). Inside-out geometry is the usual cause and `compute_normals` with Flip Orientation is the usual fix. |
-| `uvs` | bool | `true` |  | Flags a UV buffer whose length disagrees with the vertex count. Geometry carrying no UVs at all is NOT flagged here: that warning depends on the source file format expecting them, and cooked geometry has no source format. Use `uv_project` to add UVs. |
+| `uvs` | bool | `true` |  | Flags a UV buffer whose length disagrees with the vertex count. Geometry carrying no UVs at all is not flagged by default: that warning normally depends on the source file format expecting them, and cooked geometry has no source format. Turn on Require UVs to flag it anyway. Use `uv_project` to add UVs. |
+| `require_uvs` | bool | `false` |  | Off by default. When on, flags any mesh with no texture coordinates at all, regardless of source format, so you can ask whether cooked geometry lacks UVs before texturing or exporting it. Leave it off for procedural geometry that is legitimately UV-less. Only has an effect while UVs is on. |
 | `topology` | bool | `true` |  | Flags the structural defects: an empty or non-triangulated index buffer, an index pointing past the end of the vertices, zero-area triangles, edges shared by three or more triangles, and boundary edges. Boundary edges mean an open mesh, which warns here with no way to allow it, so expect them on a plane or a scan. |
 | `materials` | bool | `true` |  | Flags a mesh pointing at a material index its set does not have. `merge` already clears such a reference to none as it concatenates, so in practice this catches imports. |
 | `budget` | bool | `true` |  | Turns the Budget comparison on. It is on by default but silent until Budget itself is above 0, so switching it off only matters once you have set a number. |
@@ -963,6 +964,58 @@ The segment counts only matter to something downstream that needs the extra poin
 | `width_segments` | int | `1` | 1 to 512 | How many divisions the X faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
 | `height_segments` | int | `1` | 1 to 512 | How many divisions the Y faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
 | `depth_segments` | int | `1` | 1 to 512 | How many divisions the Z faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
+
+*Bypassed: emits nothing.*
+
+### Brick <a id="brick"></a>
+
+`brick` · v1 · Primitives · placed inside a texture network
+
+A running-bond brick wall: Columns by Rows bricks separated by mortar, with alternate courses shifted by Row Offset.
+
+A ready architectural pattern and a compact test of a texture chain. Feed it into `height_to_normal` for a raised-brick surface, into `levels` for a wear mask, or `mix` it with `noise` to break up the flat colors.
+
+Colors are written without conversion, alpha included. The layout is in normalized coordinates, so a non-square image stretches the bricks; Mortar Width is a fraction of a cell, applied on every side, and Row Offset drives the bond from stacked to running.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `brick_color` | color | `[0.550000011920929,0.25,0.18000000715255737,1.0]` |  | The color of the bricks themselves. Written straight into the texels with no conversion, alpha included, so it lands exactly as the picker shows it. |
+| `mortar_color` | color | `[0.8500000238418579,0.8500000238418579,0.8199999928474426,1.0]` |  | The color of the mortar lines between the bricks. Written straight into the texels with no conversion, alpha included. |
+| `columns` | int | `6` | 1 to 64 | How many bricks span the image horizontally. Independent of Rows, so tall or squat bricks are a matter of the two counts. |
+| `rows` | int | `12` | 1 to 64 | How many brick courses span the image vertically. Independent of Columns; alternate courses shift by Row Offset for the running bond. |
+| `mortar` | float | `0.06` | 0 to 0.5 | The mortar thickness as a fraction of a cell (0 is no mortar, 0.5 leaves no brick). Applied on all four sides of each brick, so the visible brick shrinks as this grows. |
+| `row_offset` | float | `0.5` | 0 to 1 | How far alternate courses shift sideways, as a fraction of a brick: 0.5 is the classic running bond, 0 stacks the bricks in straight columns. |
+
+*Bypassed: emits nothing.*
+
+### Checker <a id="checker"></a>
+
+`checker` · v1 · Primitives · placed inside a texture network
+
+A two-color checkerboard of Tiles X by Tiles Y alternating cells.
+
+The classic UV and scale reference: drop it on a model to read texel density and seams at a glance, or use it as a hard-edged mask and tint source. Two checkers at different tile counts through a `mix` gives a quick plaid.
+
+Colors are written without conversion, alpha included, so what the picker shows is what the texels hold. Tiles map to a normalized grid, so a non-square image or an uneven tile count yields rectangular cells rather than square ones.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `color_a` | color | `[0.10000000149011612,0.10000000149011612,0.10000000149011612,1.0]` |  | The color of the even tiles (the top-left one). Written straight into the texels with no conversion, alpha included, so it lands exactly as the picker shows it. |
+| `color_b` | color | `[0.8999999761581421,0.8999999761581421,0.8999999761581421,1.0]` |  | The color of the odd tiles, alternating with Color A across the board. Written straight into the texels with no conversion, alpha included. |
+| `tiles_x` | int | `8` | 1 to 256 | How many tiles span the image horizontally. Independent of Tiles Y, so an uneven count gives rectangular tiles, and the grid maps to normalized coordinates rather than staying square. |
+| `tiles_y` | int | `8` | 1 to 256 | How many tiles span the image vertically. Independent of Tiles X, so an uneven count gives rectangular tiles. |
 
 *Bypassed: emits nothing.*
 
@@ -1032,6 +1085,31 @@ Either radius may be 0, which collapses that ring to a point and omits its cap. 
 | `height` | float | `1.0` | 0.001 to 10000 | meters; Length along Y, in metres. The cylinder is centred on the origin, so this extends half either side and the caps sit at +/-height/2, rather than growing up from the base. |
 | `radial_segments` | int | `32` | 3 to 512 | Facets around the circumference. This is what makes the tube read as round: 32 is smooth at ordinary sizes, and the minimum of 3 gives a triangular tube. It prices both caps as well as the torso. |
 | `height_segments` | int | `1` | 1 to 512 | How many rows the torso is cut into between the caps. It never changes the silhouette, because the torso is straight-sided either way. Raise it only when something downstream needs the extra points -- a bend, a noise displacement -- which is why it defaults to 1. |
+
+*Bypassed: emits nothing.*
+
+### Gradient <a id="gradient"></a>
+
+`gradient` · v1 · Primitives · placed inside a texture network
+
+A two-color gradient with a movable centre and four falloff shapes: linear, radial, angular (conic), or diamond.
+
+The richer sibling of `ramp`: reach for it when you need a conic or diamond falloff or an off-centre origin that `ramp`'s fixed horizontal / vertical / radial cannot give. Feed it into `mix` as a base or blend layer, or into `levels` to shape the falloff.
+
+All four channels interpolate, alpha included. Distances are measured in normalized coordinates, so the rings and diamonds become ellipses and rhombi on a non-square image, and the factor is clamped so the corners past the far color sit flat.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `mode` | enum (linear / radial / angular / diamond) | `linear` |  | How the blend factor is measured around the Centre: Linear runs left to right through it, Radial spreads outward from it, Angular sweeps the angle around it (a conic gradient), and Diamond is a rotated square. All four honour Centre. |
+| `color_a` | color | `[0.0,0.0,0.0,1.0]` |  | The color at the start of the gradient: the left edge, the centre, or the start of the angular sweep depending on Mode. All four channels interpolate, so an alpha set here ramps as well. |
+| `color_b` | color | `[1.0,1.0,1.0,1.0]` |  | The color at the end of the gradient: the right edge, the outer limit of the falloff, or the end of the angular sweep. Swap it with From to reverse the gradient. |
+| `center` | vec2 | `[0.5,0.5]` | 0 to 1 | Where the gradient originates, in normalized 0..1 coordinates (0.5, 0.5 is the image centre). Radial, Angular, and Diamond spread from here; Linear uses only its x as the midpoint. |
 
 *Bypassed: emits nothing.*
 
@@ -1172,6 +1250,32 @@ It is far and away the heaviest primitive here. The defaults, 128 tubular by 32 
 | `q` | int | `3` | 1 to 10 | How many times the curve winds through the ring's hole before it closes. Raising it against a fixed `p` adds lobes. As with `p`, a factor shared between the two retraces the curve: it is covered gcd(p, q) times, laying that many coincident copies of the tube on the same path. |
 | `tubular_segments` | int | `128` | 3 to 2048 | Samples taken along the knot curve. This is what keeps the curve itself smooth, and it needs to be generous because the curve is long and twists constantly: hence 128 by default, against 32 for the cross-section. |
 | `radial_segments` | int | `32` | 3 to 2048 | Facets around the tube's cross-section, the same meaning it has on `torus`: it makes the tube round, not the curve. When the mesh is too heavy this is usually the cheaper of the two to cut. |
+
+*Bypassed: emits nothing.*
+
+### Voronoi <a id="voronoi"></a>
+
+`voronoi` · v1 · Primitives · placed inside a texture network
+
+Worley / Voronoi cellular noise: one jittered feature point per lattice cell, read back per texel as a distance falloff, a per-cell value, or the cell edges.
+
+A staple of stone, scale, crackle, and organic-cell texturing. Feed the Distance pattern into `levels` for cracked-earth or reptile masks, the Cell ID pattern into `mix` for a random per-cell tint, or the Edges pattern as a wear or grout mask.
+
+The output is opaque grey: R, G and B carry the same value and alpha is 1, so this is a scalar field rather than a color. It is deterministic in the seed and, like `noise`, does not tile at the image edge.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `scale` | float | `8.0` | 0.5 to 64 | How many cells span the image: 8 scatters an 8x8 lattice of feature points whatever the pixel size. Raise it for smaller, denser cells, lower it for a few big ones. The count is the same on both axes, so a non-square image gets stretched cells. |
+| `seed` | int | `0` | 0 to 9999 | Selects where the feature points land inside their cells. Any change rescatters them into a new pattern rather than shifting the old one, and the same seed always cooks the same pixels, so a saved scene reproduces exactly. |
+| `jitter` | float | `1.0` | 0 to 1 | How far each feature point strays from its cell centre: 0 pins every point to the centre for a regular grid, 1 lets it fall anywhere in the cell for a fully irregular pattern. |
+| `metric` | enum (euclidean / manhattan / chebyshev) | `euclidean` |  | The distance measure that decides which feature owns a texel: Euclidean gives round cells, Manhattan diamond-shaped ones, and Chebyshev square ones. It reshapes both the cells and the Distance falloff. |
+| `pattern` | enum (distance / cell_id / edges) | `distance` |  | What each texel stores: Distance is the nearest-feature distance (a cellular falloff, dark at the centres), Cell ID is a flat hashed grey per cell (a random mask), and Edges draws bright lines along the cell boundaries. |
 
 *Bypassed: emits nothing.*
 
