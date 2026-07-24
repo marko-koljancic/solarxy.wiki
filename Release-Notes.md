@@ -6,6 +6,104 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
+## v0.8.0 - The first modeling wave (July 2026)
+
+Points become first-class. Geometry now carries **named attributes** on
+points and primitives, the registry grows from 58 to **74 node types**, and
+the viewport learns to draw point clouds and polylines. Scatter points over
+any surface, stamp copies onto them, randomize a color per point, and watch
+it all render - then inspect every value in the new **Attributes pane**.
+
+### Points, lines, and attributes
+
+- **Point clouds and polylines render** - camera-facing point sprites and
+  hardware lines beside the triangle meshes, with per-point vertex colors
+  end to end (import, cook, display, export).
+- **Attribute nodes** - `attribute_create` writes a constant lane;
+  `attribute_randomize` fills one with seeded uniform values (its default
+  paints `color`, so any geometry wired through it displays per-point color
+  immediately); `attribute_promote` moves lanes between the point and
+  primitive domains; `attribute_copy` transfers a lane between geometries;
+  `attribute_from_image` samples an image by UV into a lane. Attribute-name
+  fields offer the lanes actually present on the upstream geometry, with
+  free text still welcome.
+- **The modeling wave** - `scatter`, `copy_to_points`, `points_from_geo`,
+  `edges_to_geo`, `mirror`, `delete`, `line`, `circle`, and `displace` join
+  the catalogue. The `line` node takes two optional geometry inputs:
+  connect anything and its first point pins that end of the line.
+- **Color-aware import and export** - PLY and glTF vertex colors survive
+  the round trip; `geo_export` writes materials (OBJ+MTL as a zip, GLB with
+  the full PBR material table and embedded textures) and point/line
+  primitive modes.
+
+### See your data
+
+- **The Attributes pane** - a read-only spreadsheet over the selected node
+  (or the display node): point and primitive tabs, every lane in columns,
+  virtualized so a hundred-thousand-point scatter scrolls smoothly.
+- **Attribute visualization in the viewport** - a strip on the viewport's
+  right edge toggles per-point value labels, point numbers, and vector
+  arrows for any attribute, tracking the camera live. **Every point gets a
+  label by default** (up to a 2048-pin budget; denser scenes sample and say
+  so with a quiet "N of M pts" notice), with five curated color ramps and
+  vector scale/normalize controls in the settings popover.
+
+### A viewport that behaves
+
+- **View switching fixed end to end** - the Persp/Ortho label always tells
+  the truth (axis presets switch to orthographic and now say so), orbiting
+  right after a view preset works instead of dying, orbiting out of a Top
+  view tilts smoothly instead of lurching, and the reference grid switches
+  planes exactly once per view change instead of flickering mid-animation.
+  Orbiting an axis view leaves you in a free orthographic user view with
+  the ground grid, the 3ds Max convention; switching orthographic back to
+  perspective keeps the model the same apparent size.
+- **Max-style view keys** - over the viewport: **T** top, **F** front,
+  **L** left, **B** bottom, **P** perspective, **O** orthographic, **Z**
+  fit (formerly F). Over the nodes pane, **F** fits the graph in view.
+- **Camera-correct scene files** - a scene saved in a top or bottom view
+  reloads with the exact camera it was saved in.
+
+### A workspace that fits the job
+
+- **Three new desks** - **Technical** (compact viewport, dominant node
+  canvas with the attributes spreadsheet beneath it, full-height properties
+  column), **LookDev** (viewport-dominant with the texture viewer tabbed
+  beside properties), and **UV / Texturing** (split viewport ready for a UV
+  pane plus the texture viewer). Six presets total, and your own saved
+  desks keep working.
+- **A scene Tree panel** - the whole scene as a searchable, collapsible
+  outline with context-colored chips; double-click to reveal or dive.
+- **Maximize any panel** - a maximize/restore toggle on every panel group,
+  and backtick maximizes the panel under the cursor (Esc restores). Closed
+  core panels reopen from the Desks menu, which now checkmarks all of them.
+- **Display preferences** - default wireframe weight, background, and
+  turntable speed live in a new Preferences tab, plus a turntable speed
+  submenu in the Display menu.
+- **A palette you can navigate** - fourteen curated node categories replace
+  the six coarse ones, with each node's icon shown in the palette, the Add
+  menu, and the list view; a polished list view; every dialog drags and
+  resizes; notes resize live and carry a text-size setting; one duplicate
+  header fewer in the Properties panel.
+
+### Under the hood
+
+- One shared attribute query serves the pane, the pickers, and the
+  visualization: values page across the WASM boundary a window at a time,
+  and cooked geometry still never crosses into JavaScript.
+- The attribute system lands the roadmap's Enabler A, the keystone for
+  curves, wrangling, and the 0.9.0 expression engine.
+
+### Breaking changes
+
+None that block an upgrade. `.slxy` stays at schema version 1; the nodes
+whose shape changed (`bounds`, `import_ply`, `geo_export`, `note`) carry
+per-node versions and load older scenes unchanged. Three web keyboard
+reassignments are worth noting: `F` over the viewport is now the Front
+view (Fit moved to `Z`), `O` over a 3D pane is now Orthographic (it keeps
+its overlap meaning inside UV panes), and `B` toggles bypass only over the
+node canvas (over the viewport it is now the Bottom view).
+
 ## v0.7.1 - Typed contexts, cameras, and one design language (July 2026)
 
 The beta grows up. The node graph gains **typed contexts** - dedicated material and texture networks beside the geometry graph - taking the catalogue from 33 to **58 node types**, every one of them now carrying real documentation in the app and in the [Node Reference](Node-Reference). Cameras become first-class nodes you can look through, scenes export to standard formats, and a single palette now drives the desktop app, the web app, and the terminal UI, with the warm MPW light theme shared across all of them. A first-run tour introduces the app to new users.

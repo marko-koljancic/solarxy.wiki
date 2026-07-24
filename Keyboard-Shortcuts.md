@@ -2,6 +2,7 @@
 
 # Keyboard Shortcuts
 
+- [Solarxy Web](#solarxy-web)
 - [Cheat Sheet](#cheat-sheet)
 - [File](#file)
 - [Window & Layout](#window--layout)
@@ -27,6 +28,59 @@ documents a few bindings the overlay doesn't list (the `W` view-mode cycle, the
 > **`Esc` no longer quits.** Open modals (Preferences, Update, About, Keyboard
 > Shortcuts, file dialogs) dismiss with `Esc`. To exit the app, close the
 > window or use **File → Quit**.
+
+## Solarxy Web
+
+The browser app has its own keymap, shown in-app with `?` (this table mirrors
+it). Context follows the pointer: viewport keys fire while the cursor is over
+the 3D region, node-canvas keys while it is over the graph, and the rest work
+anywhere outside a text field.
+
+**Anywhere**
+
+| Key | Action |
+| --- | --- |
+| `Ctrl/⌘+S` | Save the scene (`.slxy`) |
+| `Ctrl/⌘+Z` / `Ctrl/⌘+Shift+Z` | Undo / Redo |
+| `Ctrl/⌘+C` / `Ctrl/⌘+V` / `Ctrl/⌘+D` | Copy / Paste / Duplicate |
+| `Ctrl/⌘+Enter` | Cook now (manual mode) |
+| `Tab` | Open the node palette |
+| `` ` `` | Maximize / restore the panel under the cursor (note: on desktop, backtick toggles the Console) |
+| `N` | Toggle the review panel |
+| `?` | Keyboard shortcuts overlay |
+| `Ctrl/⌘+,` | Preferences |
+| `Esc` | Cancel ladder: gizmo drag → note editor → re-anchor → review mode → maximized panel |
+
+**Over the node canvas**
+
+| Key | Action |
+| --- | --- |
+| `F` | Fit the node graph in the pane *(new in 0.8.0)* |
+| `B` | Toggle bypass on the selection |
+| `E` | Set the display flag (subflow) |
+| `F2` | Rename the selected node |
+| `I` | Node info |
+| `G` / `M` / `C` | Canvas grid / minimap / zoom controls |
+| `L` | Auto-layout the graph (cycles Dagre / ELK) |
+| `S` | Cycle the connection style |
+
+**Over the viewport**
+
+| Key | Action |
+| --- | --- |
+| `T` / `F` / `L` / `B` | Top / Front / Left / Bottom view *(new in 0.8.0, 3ds Max style)* |
+| `P` / `O` | Perspective / Orthographic projection *(new in 0.8.0)* |
+| `Z` | Fit view to the scene *(moved from `F` in 0.8.0)* |
+| `1`-`7` | Inspection: Shaded / Material ID / UV pane toggle / Texel Density / Depth / Overdraw / AO Preview |
+| `F1`-`F5` | Viewport layouts (Single / Split V / Split H / Quad / Three-Left-Big) |
+| `Q` / `W` / `E` / `R` | Tools: Select / Move / Rotate / Scale |
+| `X` | Gizmo orientation (world / local) |
+| `C` | Screenshot the active pane |
+| `Shift+R` | Toggle review mode |
+
+In a UV pane, `O` toggles the overlap display instead of orthographic.
+
+The rest of this page documents the **desktop viewer**.
 
 ## Cheat Sheet
 

@@ -6,12 +6,33 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 
 **This page is generated** from the node registry itself (`cargo run -p solarxy-graph --example gen_registry -- markdown`), so it cannot drift from the application. Do not edit it by hand: change the node's descriptor in `crates/solarxy-graph/src/nodes/` and regenerate.
 
-62 node types across 6 categories.
+74 node types across 14 categories.
 
 ## Contents
 
+**Adjust**  
+[Brightness / Contrast](#brightness_contrast) · [Gamma](#gamma) · [Hue / Saturation](#hue_saturation) · [Invert](#invert) · [Levels](#levels)
+
+**Attribute**  
+[Attribute Copy](#attribute_copy) · [Attribute Create](#attribute_create) · [Attribute Promote](#attribute_promote) · [Attribute Randomize](#attribute_randomize) · [Attribute from Image](#attribute_from_image) · [Compute Normals](#compute_normals) · [UV Project](#uv_project)
+
+**Composite**  
+[Blur](#blur) · [Height to Normal](#height_to_normal) · [Mix](#mix) · [Pack ORM](#pack_orm) · [Sharpen](#sharpen)
+
 **Container**  
 [Geo](#geo) · [Mat](#matnet) · [Tex](#texnet)
+
+**Copy & Instance**  
+[Array](#array) · [Copy to Points](#copy_to_points) · [Mirror](#mirror) · [Scatter](#scatter)
+
+**Export**  
+[Export Geometry](#geo_export) · [Export Image](#image_export) · [Render](#render)
+
+**Generate**  
+[Brick](#brick) · [Checker](#checker) · [Constant](#constant) · [Gradient](#gradient) · [Noise](#noise) · [Ramp](#ramp) · [Voronoi](#voronoi)
+
+**Generators**  
+[Box](#box) · [Circle](#circle) · [Cone](#cone) · [Cylinder](#cylinder) · [Line](#line) · [Plane](#plane) · [Sphere](#sphere) · [Torus](#torus) · [Torus Knot](#torus_knot)
 
 **Import**  
 [Import Image](#import_image) · [Import OBJ](#import_obj) · [Import PLY](#import_ply) · [Import STL](#import_stl) · [Import glTF](#import_gltf) · [Texture Reference](#tex_ref)
@@ -19,14 +40,414 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 **Lights**  
 [Ambient Light](#ambient_light) · [Directional Light](#directional_light) · [Hemisphere Light](#hemisphere_light) · [Point Light](#point_light) · [Rect Area Light](#rect_area_light) · [Spot Light](#spot_light)
 
-**Modifiers**  
-[Array](#array) · [Blur](#blur) · [Brightness / Contrast](#brightness_contrast) · [Compute Normals](#compute_normals) · [Delete](#delete) · [Gamma](#gamma) · [Height to Normal](#height_to_normal) · [Hue / Saturation](#hue_saturation) · [Invert](#invert) · [Levels](#levels) · [MatCap](#matcap) · [Material](#material) · [Merge](#merge) · [Mirror](#mirror) · [Mix](#mix) · [Mix Material](#mix_material) · [Pack ORM](#pack_orm) · [Principled](#principled) · [Sharpen](#sharpen) · [Subdivide](#subdivide) · [Toon](#toon) · [Transform](#transform) · [UV Project](#uv_project) · [Unlit](#unlit) · [Validate](#validate)
+**Shaders**  
+[MatCap](#matcap) · [Material](#material) · [Mix Material](#mix_material) · [Principled](#principled) · [Toon](#toon) · [Unlit](#unlit)
 
-**Primitives**  
-[Box](#box) · [Brick](#brick) · [Checker](#checker) · [Cone](#cone) · [Constant](#constant) · [Cylinder](#cylinder) · [Gradient](#gradient) · [Noise](#noise) · [Plane](#plane) · [Ramp](#ramp) · [Sphere](#sphere) · [Torus](#torus) · [Torus Knot](#torus_knot) · [Voronoi](#voronoi)
+**Topology**  
+[Delete](#delete) · [Edges to Geo](#edges_to_geo) · [Merge](#merge) · [Points from Geo](#points_from_geo) · [Subdivide](#subdivide)
+
+**Transform**  
+[Displace](#displace) · [Transform](#transform)
 
 **Utility**  
-[Bounds](#bounds) · [Camera](#camera) · [Export Geometry](#geo_export) · [Export Image](#image_export) · [Note](#note) · [Null](#null) · [Render](#render) · [Switch](#switch)
+[Bounds](#bounds) · [Camera](#camera) · [Note](#note) · [Null](#null) · [Switch](#switch) · [Validate](#validate)
+
+## Adjust
+
+### Brightness / Contrast <a id="brightness_contrast"></a>
+
+`brightness_contrast` · v1 · Adjust · placed inside a texture network
+
+Scales each RGB channel around a 0.5 pivot by Contrast, then adds Brightness on top. Both run through a 256-entry lookup table; alpha is untouched.
+
+The quick tonal fix, one step blunter than `levels`: two knobs, no per-end control. Reach for it to nudge an imported image or to open up a `noise` before it becomes a mask. When you need the black and white points independently, or a midtone bend, go to `levels`.
+
+The pivot is fixed at 0.5, so contrast leaves mid-gray exactly where it is and moves everything else around it. Contrast at -1 collapses the image to that pivot, flat gray plus whatever Brightness adds. Both controls clip against 0 and 1, and because the result is baked into a lookup table, a clipped highlight is gone for good rather than waiting for a later node to pull it back.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `brightness` | float | `0.0` | -1 to 1 | Added to every channel after the contrast scale, where 0 is identity. It is a flat offset on the stored value, not an exposure multiply, so it lifts shadows exactly as much as highlights and clips at the ends. |
+| `contrast` | float | `0.0` | -1 to 1 | Scales each channel away from the 0.5 pivot, where 0 is identity. The multiplier is 1 plus this value, so 1 doubles the spread and -1 flattens the image to mid-gray entirely. |
+
+*Bypassed: passes `image` straight through.*
+
+### Gamma <a id="gamma"></a>
+
+`gamma` · v1 · Adjust · placed inside a texture network
+
+Raises every RGB channel to the power 1/gamma through a 256-entry lookup table. 1 is identity, and alpha is untouched.
+
+The single-knob midtone bend, and the same curve `levels` applies in the middle of its chain. Reach for it when the bend is all you want and for `levels` when you also need the black and white points. It is the usual correction between an image authored to be looked at and one about to be read as data, e.g. a height field on its way into `height_to_normal`.
+
+The ends are pinned: 0 stays 0 and 1 stays 1 whatever the value, so this only redistributes the middle and can never clip. Above 1 brightens midtones and below 1 darkens them, which is the reverse of what someone thinking of gamma as a plain exponent expects -- the exponent actually applied is the reciprocal.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `gamma` | float | `1.0` | 0.1 to 4 | The curve, applied as the power 1/gamma, where 1 is identity. Above 1 lifts midtones, below 1 deepens them; black and white stay put either way. Hard-floored at 0.1 so the curve cannot stand up vertical. |
+
+*Bypassed: passes `image` straight through.*
+
+### Hue / Saturation <a id="hue_saturation"></a>
+
+`hue_saturation` · v1 · Adjust · placed inside a texture network
+
+Converts each pixel to HSL, shifts the hue, multiplies saturation and lightness, and converts back. Alpha is untouched.
+
+The color-side counterpart to `levels`. Reach for it to retint an imported albedo, to pull the color out of an image on the way to a mask (Saturation 0), or to make color variants of one texture network by shifting hue alone.
+
+Saturation and Lightness are multipliers, not offsets, and that bites in two places: Lightness cannot lift a pure black pixel, because zero times anything is still zero, and Hue Shift does nothing whatever to a gray or white pixel, because a pixel with no saturation has no hue to shift. This is also the one adjust node with no lookup table behind it: it runs the HSL round trip per pixel.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `hue` | float | `0.0` | -180 to 180 | Rotates the hue wheel by this many degrees; 0 is identity and the rotation wraps, so -180 and 180 land in the same place. It can do nothing to a pixel with no saturation: gray has no hue to rotate. |
+| `saturation` | float | `1.0` | 0 to 2 | Multiplies HSL saturation, where 1 is identity and 0 desaturates to gray. Above 1 pushes toward pure hue, but the result clamps at 1, so heavy values flatten distinct colors into the same fully-saturated tone. |
+| `lightness` | float | `1.0` | 0 to 2 | Multiplies HSL lightness, where 1 is identity and 0 goes to black. Because it multiplies rather than offsets, it can never lift a pure black pixel off zero, and it clamps at 1 on the way up. |
+
+*Bypassed: passes `image` straight through.*
+
+### Invert <a id="invert"></a>
+
+`invert` · v1 · Adjust · placed inside a texture network
+
+Replaces every RGB channel with 255 minus its stored value. Alpha rides through untouched, and there are no parameters.
+
+The mask flipper. Most of its use is between a `ramp` or `noise` and whatever consumes the mask, when the falloff points the wrong way, or ahead of a `mix` to swap which side of a blend a mask selects. It is also the quickest way to turn a height field into its own inverse before `height_to_normal`.
+
+It inverts the stored sRGB-encoded bytes rather than linear light, so this is the photo-editor negative, not a photometric one. Applying it twice returns the original image exactly, which the imaging crate's tests pin.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+*Bypassed: passes `image` straight through.*
+
+### Levels <a id="levels"></a>
+
+`levels` · v1 · Adjust · placed inside a texture network
+
+Photoshop-style levels over the RGB channels: Input Black and Input White stretch to the full range, a midtone Gamma bends the curve, then Output Black and Output White compress the result back into a range.
+
+The main tonal tool of a texture network. Reach for it to set the range of a `noise` or `ramp` before it becomes a mask, or to fix a flat imported image. `gamma` is the same midtone move with none of the range controls; `brightness_contrast` is the blunter, symmetric version.
+
+It works on the stored sRGB-encoded bytes, the convention of 2D image editors, not on linear light, so the numbers match what Photoshop would show rather than what a shader would compute. The whole curve collapses into a 256-entry lookup table applied per channel, so the cost is the same whatever the settings, and alpha is never touched.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `in_black` | float | `0.0` | 0 to 1 | Input at or below this maps to full black before the rest of the curve runs. Raising it crushes shadows and adds contrast. Push it past Input White and the two collapse into a hard threshold at this value rather than misbehaving. |
+| `in_white` | float | `1.0` | 0 to 1 | Input at or above this maps to full white. Lowering it blows out highlights and adds contrast. It is always held a hair above Input Black, so the pair can never divide by zero; they threshold instead. |
+| `gamma` | float | `1.0` | 0.1 to 4 | Bends the midtones after the input range is normalized: the value is raised to the power 1/gamma, so above 1 lifts midtones and below 1 deepens them. 1 is a straight line, and the black and white ends stay pinned whatever you set here. |
+| `out_black` | float | `0.0` | 0 to 1 | Where full black lands once the curve has run. Raise it to lift the whole image off black, the usual way to fake a washed-out or hazy look. |
+| `out_white` | float | `1.0` | 0 to 1 | Where full white lands once the curve has run. Lower it to pull the image off white. Set it below Output Black and the output range runs backwards, inverting the image with the rest of the curve still applied. |
+
+*Bypassed: passes `image` straight through.*
+
+## Attribute
+
+### Attribute Copy <a id="attribute_copy"></a>
+
+`attribute_copy` · v1 · Attribute · placed inside a geo
+
+Copies an attribute lane under a new name, optionally converting its type, in the point or primitive domain. With Delete Source it is a rename.
+
+The headline use is feeding the reserved lanes: copy any vec3 into `color` and the geometry displays vertex-colored (w pads to 1.0, opaque); copy a vec3 into `N` to override normals. The other direction works too: narrow a `color` to a float magnitude lane and drive `displace` with it.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry carrying the lane. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `source` | attributeName | `` |  | The lane to copy, resolved in the chosen domain. |
+| `dest` | text | `` |  | The name the copy is written under, replacing any lane already there. Reserved names activate their contracts: `color` (vec4) displays as vertex color immediately. |
+| `domain` | enum (point / primitive) | `point` |  | Which domain both names live in. Use `attribute_promote` to move a lane between domains. |
+| `target_type` | enum (auto / float / vec2 / vec3 / vec4) | `auto` |  | The copy's type. Widening pads (a vec4's w fills with 1.0, the color case); narrowing to Float takes the magnitude; other narrowing drops trailing components. |
+| `delete_source` | bool | `false` |  | Remove the source lane after copying, making this a rename. Deleting the reserved `N` or `uv` clears the mesh's FIXED normal/uv buffer when no map lane shadows it, which changes shading and texturing downstream. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Attribute Create <a id="attribute_create"></a>
+
+`attribute_create` · v1 · Attribute · placed inside a geo
+
+Writes a constant attribute lane onto every point of the input, replacing any lane already under that name. Attributes are named per-point values that ride the geometry through the graph; downstream nodes consume them by name.
+
+The reserved names are where this shows immediately: write `color` as a vec4 and the geometry displays vertex-colored; write `N` as a vec3 and `copy_to_points` orients to it; `uv` (vec2) feeds texturing. Any other name is free-form data for your own downstream use.
+
+Writing a reserved name with the wrong type is legal but inert, and the node warns rather than guessing. For seeded per-point variation instead of a constant, reach for `attribute_randomize`.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry the lane is written onto. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `attr_name` | attributeName | `value` |  | The lane's name. Free-form names are yours to consume downstream; the reserved names carry contracts: `color` (vec4) drives vertex-color display, `N` (vec3) is the point normal copies orient to, `uv` (vec2) the texture coordinate, `pscale` (float) a per-point scale reserved for later. |
+| `type` | enum (float / vec2 / vec3 / vec4) | `float` |  | The lane's component count. Pick the type a reserved name's consumers expect (vec4 for `color`); the value parameter below follows the choice. |
+| `value_float` | float | `1.0` |  | The constant every point receives. |
+| `value_vec2` | vec2 | `[0.0,0.0]` |  | The constant every point receives. |
+| `value_vec3` | vec3 | `[0.0,0.0,0.0]` |  | The constant every point receives. |
+| `value_vec4` | vec4 | `[1.0,1.0,1.0,1.0]` |  | The constant every point receives. As a `color` it is linear RGBA: opaque white by default. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Attribute Promote <a id="attribute_promote"></a>
+
+`attribute_promote` · v1 · Attribute · placed inside a geo
+
+Converts an attribute lane between the point and primitive domains: per-corner values combine into one value per triangle, segment, or point primitive (Average / Min / Max / First), and primitive values spread back onto their points, averaging where a point belongs to several primitives.
+
+By default the lane MOVES to the destination domain; Keep Original leaves the source in place too. A point untouched by any primitive receives zeros on a primitive-to-point promote. The Attributes pane's Point and Primitive tabs show both domains, which is the quickest way to watch this node work.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry whose lane changes domain. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `attr_name` | attributeName | `` |  | The lane to promote, resolved in the source domain. |
+| `direction` | enum (pointToPrimitive / primitiveToPoint) | `pointToPrimitive` |  | Which way the lane moves: corner-point values combining into one value per primitive, or primitive values spreading onto their points. |
+| `method` | enum (average / min / max / first) | `average` |  | How the several source values landing on one destination element combine, component-wise for vector lanes. |
+| `keep_original` | bool | `false` |  | Keep the source-domain lane beside the promoted one. Off (the default), the promotion MOVES the lane. The fixed normal and uv buffers are never deleted by a promote: promoting `N` or `uv` copies out of them. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Attribute Randomize <a id="attribute_randomize"></a>
+
+`attribute_randomize` · v1 · Attribute · placed inside a geo
+
+Fills an attribute lane with seeded uniform random values, one draw per point, each component between its Min and Max. At the defaults it writes `color`, so wiring any geometry through it paints every point a different color and the result displays immediately: the quickest proof the attribute system is live.
+
+On `scatter` output it is the variation workhorse: randomize `color` for per-point tinting, or a free-form lane that a later release's consumers read. The draw is per point, deterministic in the seed, and independent per component, so a fixed alpha is just Min equal to Max in that lane.
+
+Writing a reserved name with the wrong type is legal but inert (the node warns): `color` wants vec4, `N` vec3, `uv` vec2, `pscale` float. It replaces any existing lane under the same name.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry whose points receive the randomized lane. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `attr_name` | attributeName | `color` |  | The lane to fill. The default `color` drives vertex-color display immediately; `pscale` (float) and free-form names feed downstream consumers instead. |
+| `type` | enum (float / vec3 / vec4) | `vec4` |  | The lane's component count; each component draws independently between its Min and Max. `color` consumers expect vec4. |
+| `min_float` | float | `0.0` |  | The lower bound of the uniform draw. |
+| `max_float` | float | `1.0` |  | The upper bound of the uniform draw. |
+| `min_vec3` | vec3 | `[0.0,0.0,0.0]` |  | The per-component lower bounds of the uniform draw. |
+| `max_vec3` | vec3 | `[1.0,1.0,1.0]` |  | The per-component upper bounds of the uniform draw. |
+| `min_vec4` | vec4 | `[0.0,0.0,0.0,1.0]` |  | The per-component lower bounds of the uniform draw. The default pins alpha at 1 so randomized colors stay opaque. |
+| `max_vec4` | vec4 | `[1.0,1.0,1.0,1.0]` |  | The per-component upper bounds of the uniform draw. |
+| `seed` | int | `0` | 0 to 2147483647 | Selects which random values you get. Any change redraws every point; the same seed always cooks the same values, so a saved scene reproduces exactly. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Attribute from Image <a id="attribute_from_image"></a>
+
+`attribute_from_image` · v1 · Attribute · placed inside a geo
+
+Samples the connected image through each point's UV and writes the result into an attribute lane: full RGBA into `color` for vertex-color display, or one channel into a float lane.
+
+This is the image-to-geometry bridge: build a map in a texture network, `tex_ref` it into the geometry graph, sample it here, and drive `displace` (or anything else that reads lanes) with the result. Sampling matches the renderer's orientation exactly, so the written colors line up with the same image textured on the surface.
+
+Meshes without the UV lane, or an unwired image, pass through with a warning.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry the sampled lane is written onto. |
+| `image` | in | Image | The image to sample. Wire a `tex_ref` (pointing at a texture network) or an `import_image`. Unwired, the geometry passes through with a warning. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `attr_name` | text | `color` |  | The lane the samples are written under. The default `color` displays as vertex color immediately; any other name is free-form data for downstream nodes. |
+| `uv_attr` | attributeName | `uv` |  | The vec2 point lane supplying sample coordinates; `uv` resolves the mesh's texture coordinates. A mesh without it passes through with a warning (chain `uv_project` first). |
+| `channels` | enum (rgba / rgb / luminance / r / g / b / a) | `rgba` |  | What lands in the lane: the full color (vec4, the `color` contract), RGB (vec3), or one scalar channel. Luminance uses the Rec. 709 weights. |
+| `filter` | enum (bilinear / nearest) | `bilinear` |  | Blend the four surrounding texels, or read the nearest one. |
+| `wrap` | enum (repeat / clamp) | `repeat` |  | How UVs outside 0..1 resolve: tile the image, or extend its edges. |
+| `srgb` | bool | `true` |  | Convert the sampled RGB to linear before writing (alpha is untouched). Keep it on for color images: the reserved `color` lane is linear RGBA by contract. Turn it off for data maps (height, masks) whose bytes are already linear. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Compute Normals <a id="compute_normals"></a>
+
+`compute_normals` · v2 · Attribute · placed inside a geo
+
+Rebuilds every mesh's vertex normals from its triangles. Each triangle's geometric normal is accumulated onto the three points it touches and the sum is normalized, so a point shared by several triangles ends up carrying their area-weighted average.
+
+Reach for it when an import arrives with no normals, or with normals that disagree with the surface, or after something upstream left them stale. The `validate` node's Normals check reports exactly what this clears, so the two pair naturally: validate to see the problem, compute_normals to fix it.
+
+It can only smooth where points are actually shared. Primitives split their corners so that each face carries its own copy -- a box has 24 points for 8 corners -- and recomputing normals on one leaves it just as flat-shaded as before. Smooth shading out of split geometry needs the points welded first, which this node does not do. Winding and face normals are triangle concepts: point clouds and polylines pass through untouched with a warning.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry whose normals to recompute. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `flip_orientation` | bool | `false` |  | Reverses triangle winding and negates normals (fixes inside-out meshes). |
+
+*Bypassed: passes `geometry` straight through.*
+
+### UV Project <a id="uv_project"></a>
+
+`uv_project` · v1 · Attribute · placed inside a geo
+
+Writes a fresh UV set onto every mesh in the input using one of four projections, normalized over the whole set's bounding box so that a scale of 1 lands the geometry inside 0..1.
+
+Imports very often arrive with no UVs at all, and texel density, the checker pattern, and any textured material all need them. This is the node that gives them something to read: it goes after the import or the primitive and before the material. It is a projection rather than an unwrap, so treat it as the fast way to usable UVs, not as a substitute for a real layout.
+
+Three things to expect. Existing UVs are replaced, not merged. The normalization is against the bounds of the whole input set, so several meshes share one consistent mapping and a `transform` upstream drags the UVs along with the bounds. And Box mode rebuilds each mesh non-indexed, three points per triangle, so the point count jumps and validate's topology counts will reflect it. Projection is a surface operation: point clouds and polylines pass through untouched with a warning.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to unwrap. Every mesh in the set is projected, and any UVs a mesh already carried are overwritten rather than kept. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `mode` | enum (planar / box / cylindrical / spherical) | `planar` |  | Which shape maps position onto UV. Planar flattens the geometry along one axis and is the honest choice for anything roughly flat. Box gives each triangle the planar mapping of whichever axis its face normal is closest to, so a hard-surface model gets a sensible mapping on all six sides at once. Cylindrical turns the angle around the axis into u and the height along it into v. Spherical uses longitude and latitude about the axis. Cylindrical and Spherical wrap, and a triangle that straddles the wrap seam smears the whole texture across itself. |
+| `axis` | enum (x / y / z) | `y` |  | The axis the projection is built around: Planar projects along it, Cylindrical wraps about it, Spherical takes it as the pole. Box uses all three axes by construction, so this does nothing at all in that mode. |
+| `scale` | vec2 | `[1.0,1.0]` |  | Multiplies the normalized UVs. 1 fits the geometry's bounds into 0..1 exactly; 2 tiles the texture twice across it; 0.5 uses half of it. Applied before Offset. |
+| `offset` | vec2 | `[0.0,0.0]` |  | Slides the UVs after Scale, in UV units, so 1 shifts by a full tile. Use it to line a texture up on the surface, not to resize it. |
+
+*Bypassed: passes `geometry` straight through.*
+
+## Composite
+
+### Blur <a id="blur"></a>
+
+`blur` · v1 · Composite · placed inside a texture network
+
+Separable Gaussian blur over all four channels: two 1D passes, horizontal then vertical, with edge pixels clamping to the border rather than wrapping.
+
+The softener. Reach for it to take the hard edges off a `noise` mask, to pre-soften a height field before `height_to_normal` so the normals are not all needle, or to build a glow by blurring a bright layer and adding it back through `mix`.
+
+Alone among the image nodes it filters alpha as well as RGB, so blurring a partly transparent image bleeds its edges. Radius counts pixels of the WORKING resolution, not of the source, so an image that got clamped on the way in blurs relatively harder than its full-size original would. It is not free: at radius 64 each of the two passes takes 129 samples per pixel.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `radius` | float | `4.0` | 0 to 64 | Gaussian radius in pixels of the working resolution; sigma is half of it. 0 is a pass-through. Cost climbs linearly, each of the two passes taking 2*radius+1 samples per pixel, which is why the slider stops at 16 even though you can type up to 64. |
+
+*Bypassed: passes `image` straight through.*
+
+### Height to Normal <a id="height_to_normal"></a>
+
+`height_to_normal` · v1 · Composite · placed inside a texture network
+
+Reads the input's red channel as a height field, takes its slope with a 3x3 Sobel filter, and writes the resulting surface normal out as a tangent-space normal map. Flat encodes as (128, 128, 255), edge pixels clamp, and alpha is opaque.
+
+The last step of a procedural bump chain: `noise` for the height, `blur` and `levels` to shape it, then this, then the network's display node so a material can reference it by path. Feeding it an imported grayscale height map does the same job for scanned detail.
+
+The output is a normal map, not a color: do not run the adjust nodes on it afterwards, because they operate on encoded color and will denormalize the vectors. Bypassing this node is not a no-op either -- it passes the raw HEIGHT image downstream, which a material will happily read as a normal map and shade wrong.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The height field. Only the RED channel is read, as a height in 0..1; a color image works but silently uses its red. Being the default input, a body drag wires here. Blur it first if the field is noisy: a Sobel over raw noise gives needle-sharp normals. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `strength` | float | `4.0` | 0 to 16 | Scales the height slope before it becomes a normal: 0 emits a flat map whatever the input says, and higher values tilt the normals further from straight up. It is a gain on the gradient, not a height in metres, so the same value over a smooth field and a noisy one gives very different results. Tune it against the shaded preview. |
+
+*Bypassed: passes `image` straight through.*
+
+### Mix <a id="mix"></a>
+
+`mix` · v1 · Composite · placed inside a texture network
+
+Composites the Blend image onto the Image input under one of six modes, with Factor fading the result in. The output takes the base input's dimensions, and the blend is nearest-sampled to fit when the two differ.
+
+The composite node: layers in a texture network stack through it. A `constant` or `ramp` as the base, an `import_image` or `noise` as the blend, Multiply or Overlay to combine them. Chain several to build a surface up the way you would layers in a 2D editor.
+
+The two inputs are not interchangeable. The output always takes the base's size, every mode but Over keeps the base's alpha, and Factor always fades back toward the base -- so swapping the wires is not a no-op even in the symmetric modes. The resample is nearest-neighbour with no filtering, so match sizes when it matters.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The base layer. The output takes this image's dimensions, every mode but Over keeps its alpha, and Factor always fades back toward it. Being the default input, a body drag wires here, and a bypass passes it straight through. |
+| `blend` | in | Image | The layer composited onto the base. Optional: leave it unconnected and the node passes the base through untouched, whatever Mode and Factor say. When its size differs from the base it is nearest-sampled to fit, so it need not match, but it will alias if it does not. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `mode` | enum (normal / over / multiply / add / screen / overlay) | `normal` |  | How the two images combine before Factor fades the result. Normal replaces the base outright. Over does source-over alpha compositing and is the only mode that reads the blend image's alpha or writes a new one. Multiply darkens; Add and Screen brighten, Add clipping at 1 where Screen only approaches it; Overlay multiplies where the base is dark and screens where it is bright, pivoting at 0.5. |
+| `factor` | float | `1.0` | 0 to 1 | Fades the blend in. At 0 the base passes through untouched, at 1 the mode applies at full strength. In Over it scales the blend image's alpha rather than lerping the color, so a half-factor Over of an opaque image is a half-opaque composite, not a half-blended one. |
+
+*Bypassed: passes `image` straight through.*
+
+### Pack ORM <a id="pack_orm"></a>
+
+`pack_orm` · v1 · Composite · placed inside a texture network
+
+Packs three grayscale maps into the one image the renderer consumes for PBR, the glTF way: red carries occlusion, green carries roughness, blue carries metallic. Each input contributes its RED channel only, an unconnected input is filled with its constant instead, and alpha is always opaque.
+
+The last node before a texture network feeds a material's ORM slot. Wire `noise`, `ramp` or `import_image` maps into the three inputs, or leave one out and dial its constant -- Metallic at 0 with a roughness map in green is the everyday dielectric case. Point the network's display flag at this node, then reference the network from a material by path with a `tex_ref`.
+
+Only the red channel of each input is read, so a color image silently contributes its red and its other channels are dropped. The output takes the dimensions of the FIRST connected input in occlusion, roughness, metallic order, and the other two are nearest-sampled to fit; with nothing connected at all you get a single 1x1 pixel of the three constants.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `occlusion` | in | Image | An ambient-occlusion map; its RED channel becomes the output's red. Unconnected, the Occlusion constant fills that channel flat. Being both the default input and first in order, a body drop wires here, and when it is connected it sets the output's dimensions. |
+| `roughness` | in | Image | A roughness map; its RED channel becomes the output's green. Unconnected, the Roughness constant fills that channel flat. Nearest-sampled if its size differs from whichever input set the output dimensions. |
+| `metallic` | in | Image | A metallic map; its RED channel becomes the output's blue. Unconnected, the Metallic constant fills that channel flat, which is the common case: most surfaces are uniformly metal or uniformly not. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `occlusion` | float | `1.0` | 0 to 1 | overridden when `occlusion` is connected; The flat value packed into red when the Occlusion input is unconnected. 1 means no occlusion, which is why it is the default: an ORM map with no AO in it should not darken anything. Connecting the input neutralizes this. |
+| `roughness` | float | `0.7` | 0 to 1 | overridden when `roughness` is connected; The flat value packed into green when the Roughness input is unconnected, where 0 is a mirror and 1 is fully diffuse. The 0.7 default is a plausibly matte surface. Connecting the input neutralizes this. |
+| `metallic` | float | `0.0` | 0 to 1 | overridden when `metallic` is connected; The flat value packed into blue when the Metallic input is unconnected. It is effectively a binary choice: 0 for a dielectric (the default) and 1 for a metal, the values between only meaning anything where a map blends across the boundary. Connecting the input neutralizes this. |
+
+*Bypassed: emits nothing.*
+
+### Sharpen <a id="sharpen"></a>
+
+`sharpen` · v1 · Composite · placed inside a texture network
+
+Unsharp mask: blurs a copy of the image at a fixed 1.5 px radius, then adds the difference between the original and that blur back onto the original, scaled by Amount. RGB only; alpha is untouched.
+
+The detail-recovery step, usually last in a chain. It earns its place after a `blur`, after an image has been clamped down to the working resolution, or on an imported image that reads soft. It is the natural opposite of `blur`, though it does not undo one.
+
+The blur radius is not exposed: 1.5 px is baked in, so this sharpens fine detail only and cannot do the wide, halo-style sharpen a variable-radius unsharp mask would. Amount runs to 4, but the result clips at black and white, so anything already near an end of the range flattens into a hard edge instead of getting crisper. 0 is a pass-through.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `amount` | float | `1.0` | 0 to 4 | Scales the high-pass detail added back, where 0 is a pass-through and 1 adds it at full strength. The radius that detail is extracted at is fixed, so this only controls how hard the fine detail is pushed. High values ring at high-contrast edges, the usual unsharp halo, and clip once the ring reaches black or white. |
+
+*Bypassed: passes `image` straight through.*
 
 ## Container
 
@@ -76,6 +497,562 @@ The reference is a path, not a wire. This node has no ports at all, so nothing c
 
 *Bypassed: cannot be bypassed.*
 
+## Copy & Instance
+
+### Array <a id="array"></a>
+
+`array` · v1 · Copy & Instance · placed inside a geo
+
+Duplicates the input Count times, counting the original, either stepping each copy linearly along an offset or revolving it about an axis. Every copy is a real baked transform of the input concatenated as though you had merged them yourself, and identical materials collapse to one table entry rather than one per copy.
+
+It replaces the branch you would otherwise wire by hand: a `transform` and a `merge` for every copy. Put it after whatever makes the single unit, a primitive or a small assembly you have already merged, and then change one number instead of rewiring.
+
+Count includes the original, so 1 is a no-op rather than one extra copy. The radial step is Sweep divided by Count rather than by Count minus 1, which is what lets a full 360 tile evenly instead of stacking a copy on the original at the seam. And Radius defaults to 0, which leaves every radial copy sitting on the axis spinning in place: give it a radius to get a ring.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to duplicate. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `mode` | enum (linear / radial) | `linear` |  | How the copies are placed. Linear steps each one along a fixed offset, for fence posts and stair treads. Radial revolves them about an axis, for spokes and bolt circles, and turns each copy to follow the revolution. The mode decides which of the parameters below apply; the rest hide. |
+| `count` | int | `3` | 1 to 512 | How many copies in total, counting the original. 1 is a no-op. |
+| `offset` | vec3 | `[1.0,0.0,0.0]` |  | meters; The step between copies: copy i is offset by i times this. |
+| `axis` | enum (x / y / z) | `y` |  | The axis the copies revolve about. |
+| `radius` | float | `0.0` | 0 to 10000 | meters; How far each copy sits from the axis before it revolves. |
+| `sweep` | float | `360.0` | -360 to 360 | degrees; The total angle the copies span. Each copy steps by sweep/count, so a full 360 tiles evenly without doubling up at the seam. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Copy to Points <a id="copy_to_points"></a>
+
+`copy_to_points` · v1 · Copy & Instance · placed inside a geo
+
+Stamps the Template input onto every point of the Points input: scatter a surface, wire the cloud in here, and a forest, a crowd, or a debris field is one node instead of a hand-wired branch per copy. Every vertex of the points input is a target whatever its topology, so mesh vertices work as well as scattered clouds.
+
+Orient turns each copy's up axis onto its point's normal (what scatter writes), so copies stand on the surface rather than all facing the same way; Scale sizes every copy and Scale Variance adds seeded per-copy jitter for a natural, unrepeated look.
+
+The copies of each template mesh flatten into one concatenated mesh, keeping the viewport responsive at thousands of copies, and the template's materials ride along shared, not duplicated. A copy count whose output would exceed the eight-million primitive ceiling fails the cook with a clear message before anything is allocated.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `template` | in | Geometry | required; The geometry stamped at every point: a primitive or any small assembly you have already merged. |
+| `points` | in | Geometry | required; Where the copies land: every vertex of every input mesh is a target, whatever its topology. Scatter output is the canonical source. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `orient` | enum (none / normal) | `normal` |  | How each copy turns at its point. Normal rotates the template's up axis onto the point's normal, so copies stand on the surface they were scattered over; points without a normal keep the template orientation. None keeps every copy axis-aligned. |
+| `scale` | float | `1.0` | 0.001 to 1000 | A uniform size factor applied to every copy before it lands. |
+| `scale_variance` | float | `0.0` | 0 to 0.95 | Per-copy size jitter as a fraction of Scale: 0.2 lets each copy vary twenty percent bigger or smaller, seeded so the variation reproduces exactly. 0 keeps every copy the same size. |
+| `seed` | int | `0` | 0 to 2147483647 | Selects which per-copy size jitter you get when Scale Variance is above zero. The same seed always cooks the same sizes. |
+
+*Bypassed: passes `points` straight through.*
+
+### Mirror <a id="mirror"></a>
+
+`mirror` · v1 · Copy & Instance · placed inside a geo
+
+Reflects the input across the axis-aligned plane sitting at Offset along the chosen axis. The reflection carries the normals to their mirrored directions on its own, but it also reverses which way round each triangle reads, so the node swaps the winding back: the reflected half comes out facing outward with nothing left to repair. Keep Original merges both halves into one set, original first.
+
+This is the symmetry workflow. Model one half, mirror the other, and the two stay in sync as you keep editing upstream. It sits at the end of the half you built, before the `merge` or `validate` that sees the whole model.
+
+Offset is where the mirror is, not where the copy lands: a box spanning -0.5 to 0.5 mirrored across x = 3 comes out at 5.5 to 6.5, because a reflection maps x to twice the offset minus x. Nothing is welded either, so mirroring a model that already crosses the plane leaves you two overlapping surfaces down the middle.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to reflect. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `axis` | enum (x / y / z) | `x` |  | The axis the mirror plane is perpendicular to. |
+| `offset` | float | `0.0` | -10000 to 10000 | meters; Where the mirror plane sits along the axis. |
+| `keep_original` | bool | `true` |  | Merge the reflection with the original instead of replacing it. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Scatter <a id="scatter"></a>
+
+`scatter` · v1 · Copy & Instance · placed inside a geo
+
+Sprinkles Count random points over the input's triangle surfaces and outputs them as a point cloud. Placement is area-weighted: a big face receives proportionally more points than a small one, so density stays even no matter how the surface happens to be triangulated, and the same Seed always reproduces the same arrangement.
+
+Each point inherits the surface under it: the interpolated normal (so copies can orient to the surface downstream), the UV, and the vertex color when the source carries one. Feed the cloud to `copy_to_points` to stamp a template onto every point, or use it directly as a visible dressing of the surface.
+
+Only triangles have area, so line and point inputs scatter nothing and the node warns instead of guessing. Points draw at a uniform screen-space size and are unpickable in the viewport; select them on the node canvas.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The surface to scatter points over. Only triangle meshes have area; line and point inputs contribute nothing. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `count` | int | `100` | 1 to 1000000 | How many points to place. The hard ceiling of one million keeps a mistyped count from stalling the cook; past about ten thousand, expect the point display itself to become the cost. |
+| `seed` | int | `0` | 0 to 2147483647 | Selects which random placement you get. Any change gives a completely different arrangement rather than a shifted one, so scrub it to hunt for one you like. The same seed always cooks the same points, which is what lets a saved scene reproduce exactly. |
+
+*Bypassed: passes `geometry` straight through.*
+
+## Export
+
+### Export Geometry <a id="geo_export"></a>
+
+`geo_export` · v2 · Export · placed inside a geo
+
+Writes the geometry reaching it out to a file -- OBJ, STL, PLY, or GLB -- and passes that same geometry on unchanged. The output is the input by refcount, not a copy.
+
+Because it passes through, it taps a chain rather than terminating one: drop it partway down and the nodes after it never notice. That makes it cheap to leave several in a network at the points worth exporting, each with its own format and name, and press whichever you need. Saving is a button, not a side effect of cooking -- the node never writes a file on its own.
+
+Materials and vertex colors travel with the geometry: GLB embeds the full material table with its textures and carries colors as COLOR_0, OBJ with materials arrives as an OBJ + MTL + textures archive, and PLY writes color properties. Point clouds and polylines export as true point and line primitives in GLB and OBJ and as face-less vertices in PLY; STL is triangle facets only and skips them. Include Materials turns the material side off for a bare-geometry file. The button exports what the node last cooked, so it reports having nothing to export rather than writing an empty file.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to write out. It also leaves by the output port untouched, so this node taps a chain rather than ending it. Unconnected, there is nothing to export. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `format` | enum (obj / stl / ply / glb) | `glb` |  | Which writer encodes the file. glTF Binary is the default and keeps the most: one file with positions, normals, UVs, vertex colors, materials with embedded textures, and true point/line primitives. OBJ keeps geometry as text with `p`/`l`/`f` records; with materials it becomes an OBJ + MTL + textures archive. PLY merges every mesh into one vertex/face list, writes normals, UVs, and colors when every mesh has them, and a pure point cloud exports face-less. STL is the lossiest: triangle facets and nothing else, so point and line geometry is skipped. |
+| `include_materials` | bool | `true` |  | Whether materials leave with the geometry. On, GLB embeds the material table with its textures and OBJ delivers the MTL sidecar archive. Off exports bare geometry in every format: smaller files, single-file OBJ, and no texture re-encoding. |
+| `filename` | text | `export` |  | The base name for the saved file, without an extension -- the chosen format supplies that. Left empty it falls back to 'export'. |
+| `save` | action | `false` |  | Encodes what this node last cooked and hands it to the browser's save dialog. It is a button, not a setting: nothing is stored, and nothing is written until you press it and pick a destination. It exports the current cooked result, so a node that has not cooked yet reports that there is nothing to export rather than writing an empty file. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Export Image <a id="image_export"></a>
+
+`image_export` · v1 · Export · placed inside a texture network
+
+Writes the image reaching it out to a PNG or JPEG file, and passes that same image on unchanged. The counterpart to `geo_export`, for texture networks.
+
+It taps a chain rather than terminating one, so it drops in partway down a texture network without disturbing what follows: leave one at each stage worth baking out. Saving is a button, never a side effect of cooking, so a texture network does not litter your disk while you tweak it.
+
+It exports at whatever resolution the chain cooked at, which is the working resolution and not necessarily the one you want on disk -- if you need a specific size, set it upstream. Choosing JPEG discards the alpha channel outright, flattening transparency, which matters when the map you are baking uses it.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | in | Image | required; The image to write out. It also leaves by the output port untouched, so this node taps a texture chain rather than ending it. Unconnected, there is nothing to export. |
+| `image` | out | Image | The input image, passed straight through. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `format` | enum (png / jpg) | `png` |  | PNG is lossless and keeps the alpha channel: the right default for a map that will drive a material. JPEG is lossy and has no alpha -- transparency is flattened away on write -- so keep it for reference images and previews rather than working textures. |
+| `quality` | int | `90` | 1 to 100 | The JPEG quality factor, 1 to 100: higher is a bigger file with fewer compression artifacts. Only read when Format is JPEG, and hidden otherwise, since PNG has no equivalent knob. |
+| `filename` | text | `texture` |  | The base name for the saved file, without an extension -- the chosen format supplies that. Left empty it falls back to 'export'. |
+| `save` | action | `false` |  | Encodes what this node last cooked and hands it to the browser's save dialog. It is a button, not a setting: nothing is stored, and nothing is written until you press it and pick a destination. It exports the current cooked result, so a node that has not cooked yet reports that there is nothing to export rather than writing an empty file. |
+
+*Bypassed: passes `image` straight through.*
+
+### Render <a id="render"></a>
+
+`render` · v1 · Export · placed scene
+
+Holds a render setup: which camera to shoot through and at what resolution. It carries settings and nothing else -- no ports, no cook, no output. Pressing Render jumps the active viewport to the chosen camera and opens the screenshot dialog at this resolution, where you review the frame and choose whether to save it.
+
+It lives at the object level beside the cameras and lights it refers to, and it is how a shot stops being something you re-find by orbiting. Point it at a `camera` node and the same framing comes back every session; keep several around, one per shot, each named for what it captures.
+
+A capture is capped at 4 megapixels. The width and height go up to 4096 each, but anything past the cap is scaled down to fit, preserving aspect -- so asking for 3840x2160 does not get you a 4K frame, and the result tells you the size it really made. The limit is deliberate: larger captures can lose the WebGPU device outright, and there is no recovery from that on the web yet.
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `camera_path` | nodePath | `null` |  | Which camera to render through, picked by path from the cameras in the scene -- a reference, not a wire. Left unset the render comes from the current viewport view, wherever you last orbited it to, which is convenient but not repeatable. Point it at a camera to pin the shot down. |
+| `width` | int | `1920` | 16 to 4096 | Output width in pixels. Together with Height it also fixes the aspect ratio the camera frames at, so changing it changes the composition, not just the file size. |
+| `height` | int | `1080` | 16 to 4096 | Output height in pixels. Note that width times height is capped at 4 megapixels on the way to the GPU: ask for more and the capture is scaled down to fit, keeping the aspect ratio, and reports the size it actually produced. |
+| `render` | action | `false` |  | Jumps the active viewport to the chosen camera and opens the screenshot dialog at this resolution. Nothing is written until you save from there. |
+
+*Bypassed: cannot be bypassed.*
+
+## Generate
+
+### Brick <a id="brick"></a>
+
+`brick` · v1 · Generate · placed inside a texture network
+
+A running-bond brick wall: Columns by Rows bricks separated by mortar, with alternate courses shifted by Row Offset.
+
+A ready architectural pattern and a compact test of a texture chain. Feed it into `height_to_normal` for a raised-brick surface, into `levels` for a wear mask, or `mix` it with `noise` to break up the flat colors.
+
+Colors are written without conversion, alpha included. The layout is in normalized coordinates, so a non-square image stretches the bricks; Mortar Width is a fraction of a cell, applied on every side, and Row Offset drives the bond from stacked to running.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `brick_color` | color | `[0.550000011920929,0.25,0.18000000715255737,1.0]` |  | The color of the bricks themselves. Written straight into the texels with no conversion, alpha included, so it lands exactly as the picker shows it. |
+| `mortar_color` | color | `[0.8500000238418579,0.8500000238418579,0.8199999928474426,1.0]` |  | The color of the mortar lines between the bricks. Written straight into the texels with no conversion, alpha included. |
+| `columns` | int | `6` | 1 to 64 | How many bricks span the image horizontally. Independent of Rows, so tall or squat bricks are a matter of the two counts. |
+| `rows` | int | `12` | 1 to 64 | How many brick courses span the image vertically. Independent of Columns; alternate courses shift by Row Offset for the running bond. |
+| `mortar` | float | `0.06` | 0 to 0.5 | The mortar thickness as a fraction of a cell (0 is no mortar, 0.5 leaves no brick). Applied on all four sides of each brick, so the visible brick shrinks as this grows. |
+| `row_offset` | float | `0.5` | 0 to 1 | How far alternate courses shift sideways, as a fraction of a brick: 0.5 is the classic running bond, 0 stacks the bricks in straight columns. |
+
+*Bypassed: emits nothing.*
+
+### Checker <a id="checker"></a>
+
+`checker` · v1 · Generate · placed inside a texture network
+
+A two-color checkerboard of Tiles X by Tiles Y alternating cells.
+
+The classic UV and scale reference: drop it on a model to read texel density and seams at a glance, or use it as a hard-edged mask and tint source. Two checkers at different tile counts through a `mix` gives a quick plaid.
+
+Colors are written without conversion, alpha included, so what the picker shows is what the texels hold. Tiles map to a normalized grid, so a non-square image or an uneven tile count yields rectangular cells rather than square ones.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `color_a` | color | `[0.10000000149011612,0.10000000149011612,0.10000000149011612,1.0]` |  | The color of the even tiles (the top-left one). Written straight into the texels with no conversion, alpha included, so it lands exactly as the picker shows it. |
+| `color_b` | color | `[0.8999999761581421,0.8999999761581421,0.8999999761581421,1.0]` |  | The color of the odd tiles, alternating with Color A across the board. Written straight into the texels with no conversion, alpha included. |
+| `tiles_x` | int | `8` | 1 to 256 | How many tiles span the image horizontally. Independent of Tiles Y, so an uneven count gives rectangular tiles, and the grid maps to normalized coordinates rather than staying square. |
+| `tiles_y` | int | `8` | 1 to 256 | How many tiles span the image vertically. Independent of Tiles X, so an uneven count gives rectangular tiles. |
+
+*Bypassed: emits nothing.*
+
+### Constant <a id="constant"></a>
+
+`constant` · v1 · Generate · placed inside a texture network
+
+A solid image: every texel is the Color param, at the given size.
+
+The workhorse fill of a texture network. Reach for it as the base layer under a `mix`, as a flat map into `pack_orm`, or as a solid tint to multiply an imported image against. Two constants and a `mix` is the shortest path to a mask.
+
+The color is not converted on the way in, so what the picker shows is what the texels hold. Alpha survives every adjust node untouched (`blur` is the one exception, it filters alpha too), but only `mix` in Over mode ever reads it.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `color` | color | `[0.5,0.5,0.5,1.0]` |  | The fill, RGBA. It is written straight into the stored 8-bit texels with no color conversion, so it lands exactly as the picker shows it. The alpha lane is real: 1 is opaque, and lowering it only changes what `mix` in Over mode does with the image. |
+
+*Bypassed: emits nothing.*
+
+### Gradient <a id="gradient"></a>
+
+`gradient` · v1 · Generate · placed inside a texture network
+
+A two-color gradient with a movable centre and four falloff shapes: linear, radial, angular (conic), or diamond.
+
+The richer sibling of `ramp`: reach for it when you need a conic or diamond falloff or an off-centre origin that `ramp`'s fixed horizontal / vertical / radial cannot give. Feed it into `mix` as a base or blend layer, or into `levels` to shape the falloff.
+
+All four channels interpolate, alpha included. Distances are measured in normalized coordinates, so the rings and diamonds become ellipses and rhombi on a non-square image, and the factor is clamped so the corners past the far color sit flat.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `mode` | enum (linear / radial / angular / diamond) | `linear` |  | How the blend factor is measured around the Centre: Linear runs left to right through it, Radial spreads outward from it, Angular sweeps the angle around it (a conic gradient), and Diamond is a rotated square. All four honour Centre. |
+| `color_a` | color | `[0.0,0.0,0.0,1.0]` |  | The color at the start of the gradient: the left edge, the centre, or the start of the angular sweep depending on Mode. All four channels interpolate, so an alpha set here ramps as well. |
+| `color_b` | color | `[1.0,1.0,1.0,1.0]` |  | The color at the end of the gradient: the right edge, the outer limit of the falloff, or the end of the angular sweep. Swap it with From to reverse the gradient. |
+| `center` | vec2 | `[0.5,0.5]` | 0 to 1 | Where the gradient originates, in normalized 0..1 coordinates (0.5, 0.5 is the image centre). Radial, Angular, and Diamond spread from here; Linear uses only its x as the midpoint. |
+
+*Bypassed: emits nothing.*
+
+### Noise <a id="noise"></a>
+
+`noise` · v1 · Generate · placed inside a texture network
+
+Value noise: a lattice of hashed values, smoothstep-interpolated into a grayscale image. Deterministic, so the same seed and size cook the same pixels in every session and on every machine.
+
+The base of most procedural texture work. Run it through `levels` or `brightness_contrast` to shape its range, `blur` to soften it, or feed it straight to `height_to_normal` for a bumpy surface. Two noise nodes at different scales through a `mix` in Multiply is the cheap way to get detail at two frequencies.
+
+The output is opaque gray: R, G and B carry the same value and alpha is always 1, so this is a scalar field rather than a color. There is no octave or fractal control, just one lattice at one frequency, and nothing wraps that lattice at the image edge, so the result does not tile.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `scale` | float | `8.0` | 1 to 64 | How many noise cells span the image: 8 lays an 8x8 lattice whatever the pixel size. Raise it for finer grain, lower it for broad blobs. The count is the same on both axes, so a non-square image gets stretched cells. |
+| `seed` | int | `0` | 0 to 9999 | Selects the hash lattice. Any change gives a completely different image rather than a shifted one, so scrub it to hunt for a pattern you like. The same seed always cooks the same pixels, which is what lets a saved scene reproduce exactly. |
+
+*Bypassed: emits nothing.*
+
+### Ramp <a id="ramp"></a>
+
+`ramp` · v1 · Generate · placed inside a texture network
+
+A two-color gradient across the image: `From` at one end, `To` at the other, linearly interpolated, horizontal, vertical, or radial.
+
+The standard mask and gradient source. Feed it into `mix` as the base or the blend layer, or into `levels` to shape the falloff, which is the usual way to give a linear ramp a knee.
+
+All four channels interpolate, alpha included. Radial measures distance from the image centre in normalized coordinates and doubles it, so it hits `To` at the four edge midpoints and the corners are clamped flat; that same normalization makes the rings ellipses rather than circles on a non-square image.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `direction` | enum (horizontal / vertical / radial) | `horizontal` |  | How the blend factor is measured across the image: Horizontal runs left to right, Vertical top to bottom, Radial outward from the centre. Radial reaches `To` at the four edge midpoints rather than at the corners, so the corners sit clamped at flat `To`. |
+| `color_a` | color | `[0.0,0.0,0.0,1.0]` |  | The color at the start of the gradient: the left edge, the top edge, or the image centre, depending on Direction. All four channels interpolate, so an alpha set here ramps as well. |
+| `color_b` | color | `[1.0,1.0,1.0,1.0]` |  | The color at the end of the gradient: the right edge, the bottom edge, or the outer limit of the radial falloff. Swap it with `From` to reverse the gradient. |
+
+*Bypassed: emits nothing.*
+
+### Voronoi <a id="voronoi"></a>
+
+`voronoi` · v1 · Generate · placed inside a texture network
+
+Worley / Voronoi cellular noise: one jittered feature point per lattice cell, read back per texel as a distance falloff, a per-cell value, or the cell edges.
+
+A staple of stone, scale, crackle, and organic-cell texturing. Feed the Distance pattern into `levels` for cracked-earth or reptile masks, the Cell ID pattern into `mix` for a random per-cell tint, or the Edges pattern as a wear or grout mask.
+
+The output is opaque grey: R, G and B carry the same value and alpha is 1, so this is a scalar field rather than a color. It is deterministic in the seed and, like `noise`, does not tile at the image edge.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
+| `scale` | float | `8.0` | 0.5 to 64 | How many cells span the image: 8 scatters an 8x8 lattice of feature points whatever the pixel size. Raise it for smaller, denser cells, lower it for a few big ones. The count is the same on both axes, so a non-square image gets stretched cells. |
+| `seed` | int | `0` | 0 to 9999 | Selects where the feature points land inside their cells. Any change rescatters them into a new pattern rather than shifting the old one, and the same seed always cooks the same pixels, so a saved scene reproduces exactly. |
+| `jitter` | float | `1.0` | 0 to 1 | How far each feature point strays from its cell centre: 0 pins every point to the centre for a regular grid, 1 lets it fall anywhere in the cell for a fully irregular pattern. |
+| `metric` | enum (euclidean / manhattan / chebyshev) | `euclidean` |  | The distance measure that decides which feature owns a texel: Euclidean gives round cells, Manhattan diamond-shaped ones, and Chebyshev square ones. It reshapes both the cells and the Distance falloff. |
+| `pattern` | enum (distance / cell_id / edges) | `distance` |  | What each texel stores: Distance is the nearest-feature distance (a cellular falloff, dark at the centres), Cell ID is a flat hashed grey per cell (a random mask), and Edges draws bright lines along the cell boundaries. |
+
+*Bypassed: emits nothing.*
+
+## Generators
+
+### Box <a id="box"></a>
+
+`box` · v2 · Generators · placed inside a geo
+
+A rectangular box centred on the origin, sized per axis and optionally divided into a grid of quads on each face.
+
+This is the usual starting point for a blockout: box out the massing first, then reach for `transform` to place it and `merge` to combine it with others. It generates flat-shaded geometry with hard edges, because each face carries its own corner points -- 24 points for the default 12 triangles, not 8 shared ones.
+
+The segment counts only matter to something downstream that needs the extra points. A plain box needs none, so they default to 1.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | float | `1.0` | 0.001 to 10000 | meters; Size along X, in metres. The box is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
+| `height` | float | `1.0` | 0.001 to 10000 | meters; Size along Y, in metres. The box is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
+| `depth` | float | `1.0` | 0.001 to 10000 | meters; Size along Z, in metres. The box is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
+| `width_segments` | int | `1` | 1 to 512 | How many divisions the X faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
+| `height_segments` | int | `1` | 1 to 512 | How many divisions the Y faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
+| `depth_segments` | int | `1` | 1 to 512 | How many divisions the Z faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
+
+*Bypassed: emits nothing.*
+
+### Circle <a id="circle"></a>
+
+`circle` · v1 · Generators · placed inside a geo
+
+A closed loop of straight segments at Radius around the chosen axis, centred on the origin. Like `line` it is a curve: no surface, no normals, drawn as an unlit one-pixel wire.
+
+It is the standard profile shape: the upcoming extrude family consumes closed loops like this one, and until then it serves as a guide, a path for copies, or a scatter-free ring of points via `points_from_geo`.
+
+The default Y axis lays the loop flat in the ground plane, winding counter-clockwise seen from above. Segments trades smoothness against point count: each segment is one straight piece and one carrier point.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `radius` | float | `0.5` | 0.001 to 10000 | meters; The loop's radius, in metres, centred on the origin. |
+| `segments` | int | `32` | 3 to 512 | How many straight segments approximate the circle. 3 is a triangle, 32 reads as smooth at typical sizes; raise it only when the circle is large on screen or feeds a downstream operation that needs the density. |
+| `axis` | enum (x / y / z) | `y` |  | The axis the circle rings around: the loop lies in the plane perpendicular to it. The default Y lays it flat in the ground plane. |
+
+*Bypassed: emits nothing.*
+
+### Cone <a id="cone"></a>
+
+`cone` · v2 · Generators · placed inside a geo
+
+A cone centred on the origin, with its apex at +height/2 and a flat base cap at -height/2. The sloping side is smooth-shaded, and there is no top cap.
+
+Reach for it for spikes, roofs, and trees in a blockout, then `transform` to place it and `merge` to combine it. At low `radial_segments` it is also the pyramid primitive: 4 gives a square pyramid, 3 a tetrahedron.
+
+This is `cylinder` with the top radius pinned to 0, sharing one generator so the tip is handled in exactly one place. That means the apex is not a single welded point: the tip row keeps one coincident vertex per column so each column holds its own UV, and the degenerate half of each tip quad is skipped. The default is 100 points for 64 triangles, against the cylinder's 134 for 128.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `radius` | float | `0.5` | 0.001 to 10000 | meters; Radius of the base ring, at -height/2, in metres. The apex sits directly above the centre of that ring on the Y axis, so this sets how wide the cone flares rather than where it points. |
+| `height` | float | `1.0` | 0.001 to 10000 | meters; Distance from base to apex along Y, in metres. The cone is centred on the origin, so raising it moves both ends apart: the apex to +height/2 and the base to -height/2, not the apex alone. |
+| `radial_segments` | int | `32` | 3 to 512 | Facets around the base circumference. At 32 it reads as a smooth cone; drop it to 4 for a square pyramid or to the minimum of 3 for a tetrahedron, which is what the `pyramid` alias is about. |
+| `height_segments` | int | `1` | 1 to 512 | How many rows the sloping side is cut into between apex and base. The silhouette is unchanged, because the side is straight either way, so raise it only for a downstream deform that needs the extra points to work with. |
+
+*Bypassed: emits nothing.*
+
+### Cylinder <a id="cylinder"></a>
+
+`cylinder` · v2 · Generators · placed inside a geo
+
+A cylinder running along Y and centred on the origin, with a flat cap at each end and a smooth-shaded torso. The two radii are independent, so the same node covers tapered tubes and truncated cones.
+
+Reach for it for pipes, pillars, and pegs in a blockout, then `transform` to place it and `merge` to combine it with others. For a plain cone prefer `cone`, which is this same generator with the top radius pinned to 0 and one less param to set.
+
+Either radius may be 0, which collapses that ring to a point and omits its cap. Torso normals lean by the slope between the two radii, so a collapsed tip still shades correctly with no special case. The caps never share vertices with the torso, because their normals differ, so the rim is a hard edge and the default comes to 134 points for 128 triangles.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `radius_top` | float | `0.5` | 0 to 10000 | meters; Radius of the top ring, at +height/2, in metres. Set it to 0 and the ring collapses to a point and its cap disappears, turning the cylinder into a cone; set it anywhere between 0 and `radius_bottom` for a truncated cone. |
+| `radius_bottom` | float | `0.5` | 0 to 10000 | meters; Radius of the bottom ring, at -height/2, in metres. 0 collapses it to a point and drops the bottom cap, the same as `radius_top` does at the other end. Both radii at 0 collapses the whole surface onto the Y axis and leaves nothing to see. |
+| `height` | float | `1.0` | 0.001 to 10000 | meters; Length along Y, in metres. The cylinder is centred on the origin, so this extends half either side and the caps sit at +/-height/2, rather than growing up from the base. |
+| `radial_segments` | int | `32` | 3 to 512 | Facets around the circumference. This is what makes the tube read as round: 32 is smooth at ordinary sizes, and the minimum of 3 gives a triangular tube. It prices both caps as well as the torso. |
+| `height_segments` | int | `1` | 1 to 512 | How many rows the torso is cut into between the caps. It never changes the silhouette, because the torso is straight-sided either way. Raise it only when something downstream needs the extra points -- a bend, a noise displacement -- which is why it defaults to 1. |
+
+*Bypassed: emits nothing.*
+
+### Line <a id="line"></a>
+
+`line` · v1 · Generators · placed inside a geo
+
+A straight polyline from Start to End, subdivided into evenly spaced points. It is the first curve primitive: line topology has no surface, so it draws as an unlit wire at a constant one-pixel width, unaffected by lights and materials.
+
+At the default 2 points it is a single segment. More points give downstream nodes something to grab: a deform has interior points to move, and `copy_to_points` can stamp a template along the line's vertices.
+
+The default runs from the origin one metre up the Y axis. Wires and edges are unpickable in the viewport; select the node on the canvas.
+
+The two optional inputs anchor the ends to existing geometry: a connected input overrides its parameter with point 0 of the geometry's first non-empty mesh, so a single-point `scatter` or `points_from_geo` upstream pins that end and the line follows it on every recook.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `start_point` | in | Geometry | Optional. When connected, the starting endpoint snaps to point 0 of this geometry's first non-empty mesh, overriding the parameter. |
+| `end_point` | in | Geometry | Optional. When connected, the finishing endpoint snaps to point 0 of this geometry's first non-empty mesh, overriding the parameter. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `start` | vec3 | `[0.0,0.0,0.0]` |  | meters; overridden when `start_point` is connected; The starting end of the line, in metres. Both ends are free points; nothing pins the line to the origin. A geometry wired into the matching input overrides this with its first point. |
+| `end` | vec3 | `[0.0,1.0,0.0]` |  | meters; overridden when `end_point` is connected; The finishing end of the line, in metres. Both ends are free points; nothing pins the line to the origin. A geometry wired into the matching input overrides this with its first point. |
+| `points` | int | `2` | 2 to 1025 | How many evenly spaced points the line carries, endpoints included. 2 is a single segment; raise it when a deform or scatter downstream needs interior points to work with. |
+
+*Bypassed: emits nothing.*
+
+### Plane <a id="plane"></a>
+
+`plane` · v2 · Generators · placed inside a geo
+
+A flat rectangle in the XY plane facing +Z, centred on the origin and optionally cut into a grid of quads. It is a single sheet: every normal is +Z, and there is no thickness and no back face.
+
+It is the usual base for anything displaced -- raise the segment counts and feed it to a deform -- and it doubles as a ground plane or a backdrop once `transform` has placed it.
+
+It stands upright, it does not lie flat. The XY/+Z orientation is the spec the other primitives share, so using it as ground means rotating it -90 degrees about X first, to face +Y. It is the cheapest primitive here: 4 points and 2 triangles at the default 1 x 1 segments.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `width` | float | `1.0` | 0.001 to 10000 | meters; Size along X, in metres. The plane is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
+| `height` | float | `1.0` | 0.001 to 10000 | meters; Size along Y, in metres. The plane is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
+| `width_segments` | int | `1` | 1 to 1024 | How many divisions the plane is cut into along X. 1 leaves a single flat quad. Unlike the segment counts on `box`, raising this is routine: a plane is usually the input to a displacement or a deform, and those have nothing to move without points. |
+| `height_segments` | int | `1` | 1 to 1024 | How many divisions the plane is cut into along Y. 1 leaves a single flat quad. Unlike the segment counts on `box`, raising this is routine: a plane is usually the input to a displacement or a deform, and those have nothing to move without points. |
+
+*Bypassed: emits nothing.*
+
+### Sphere <a id="sphere"></a>
+
+`sphere` · v2 · Generators · placed inside a geo
+
+A UV sphere centred on the origin, built as a latitude/longitude grid with its poles on the Y axis. Its normals are exact -- each one is just the normalized position -- so it shades smooth rather than faceted.
+
+Reach for it for blockout massing and as a general test object: `transform` places it, `merge` combines it with others. Raise the segment counts for a rounder silhouette, drop them for a low-poly look; both change the shape, unlike the segment counts on `box`.
+
+Point count is (width + 1) x (height + 1), which at the default 32 x 16 is 561 points and 960 triangles. The extra column is the UV seam, repeating the first column's positions at u = 1 instead of u = 0, and each pole row holds one coincident vertex per column so every column keeps its own UV. At each pole the degenerate half of every quad is skipped, leaving a triangle fan.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `radius` | float | `0.5` | 0.001 to 10000 | meters; Distance from the centre to the surface, in metres. The sphere is centred on the origin, so the default 0.5 is a 1 m ball and the poles land at (0, +/-radius, 0). |
+| `width_segments` | int | `32` | 3 to 512 | Columns of longitude around the Y axis, so this is how round the sphere reads when you look down at it. The minimum is 3, which leaves a three-sided husk. Each column adds a point to every latitude row, so this is the more expensive of the two counts. |
+| `height_segments` | int | `16` | 2 to 512 | Rows of latitude from pole to pole, so this is how round the profile reads from the side. The minimum is 2, which gives a bipyramid: two cones meeting at the equator. The default 16 against 32 columns keeps the quads roughly square, this axis spanning half a turn against the other's full one. |
+
+*Bypassed: emits nothing.*
+
+### Torus <a id="torus"></a>
+
+`torus` · v2 · Generators · placed inside a geo
+
+A torus, a donut, centred on the origin and swept around the Z axis so it lies in the XY plane. Normals point radially out of the tube and are exact, so it shades smooth.
+
+Reach for it for rings, tyres, and handles, and as a test object: it curves in two directions and carries a clean UV grid, which makes it an honest check of normals, texture mapping, or a displacement before you commit to real geometry.
+
+The two segment counts are named the opposite way round from most people's first guess. `radial_segments` subdivides the tube's cross-section, how round the tube is; `tubular_segments` subdivides the sweep, how round the ring is. The defaults, 16 and 32, give 561 points and 1024 triangles. Like `plane` it stands upright: the hole faces along Z, not Y.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `radius` | float | `0.5` | 0.001 to 10000 | meters; Distance from the centre of the torus out to the centre of the tube, in metres. It is the ring's radius, not the outer edge: the silhouette reaches radius + tube, so the default 0.5 against a 0.2 tube measures 0.7 from the origin. |
+| `tube` | float | `0.2` | 0.001 to 10000 | meters; Radius of the tube's cross-section, in metres, measured out from the ring. It eats the hole from both sides: the hole's radius is radius - tube, so at tube = radius the hole shuts completely and above that the surface passes through itself. |
+| `radial_segments` | int | `16` | 3 to 1024 | Facets around the tube's cross-section, so this is how round the tube itself is. The minimum of 3 gives a tube of triangular section. This is the cross-section, not the sweep: the sweep is `tubular_segments`. |
+| `tubular_segments` | int | `32` | 3 to 1024 | Facets around the sweep, so this is how round the ring is. The minimum of 3 bends the tube into a triangle. It usually wants to be the higher of the two counts -- the defaults are 32 against 16 -- because the sweep covers the longer distance. |
+
+*Bypassed: emits nothing.*
+
+### Torus Knot <a id="torus_knot"></a>
+
+`torus_knot` · v2 · Generators · placed inside a geo
+
+A tube swept along a (p, q) torus knot: a closed curve that winds p times around the Z axis while winding q times through the ring's hole. The default (2, 3) is the trefoil.
+
+It is mostly a showpiece and a test object. Its curve turns through every orientation, which makes it the honest check for a shader, a normal map, or a deform -- the kind of thing a box or a sphere would let pass unnoticed.
+
+It is far and away the heaviest primitive here. The defaults, 128 tubular by 32 radial segments, come to 4257 points and 8192 triangles, about eight times the sphere, and both counts reach 2048. They multiply, so trim `radial_segments` before `tubular_segments`: the sweep needs its samples to keep the curve smooth, the cross-section rarely needs all 32.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `radius` | float | `0.5` | 0.001 to 10000 | meters; Scales the whole knot curve, in metres. It is not an outer radius: the curve's distance from the Z axis rides between 0.5x and 1.5x this value as it winds, so the silhouette reaches about 1.5 x radius, plus `tube`. |
+| `tube` | float | `0.2` | 0.001 to 10000 | meters; Radius of the swept tube's cross-section, in metres. Nothing checks the knot for self-clearance, so once this grows large against `radius` neighbouring passes of the curve simply intersect each other. |
+| `p` | int | `2` | 1 to 10 | How many times the curve winds around the Z axis before it closes. With `q` it picks the knot: (2, 3) is the trefoil, (2, 5) the cinquefoil. Keep it coprime with `q` -- a shared factor makes the curve retrace its own path instead of tying a new knot. |
+| `q` | int | `3` | 1 to 10 | How many times the curve winds through the ring's hole before it closes. Raising it against a fixed `p` adds lobes. As with `p`, a factor shared between the two retraces the curve: it is covered gcd(p, q) times, laying that many coincident copies of the tube on the same path. |
+| `tubular_segments` | int | `128` | 3 to 2048 | Samples taken along the knot curve. This is what keeps the curve itself smooth, and it needs to be generous because the curve is long and twists constantly: hence 128 by default, against 32 for the cross-section. |
+| `radial_segments` | int | `32` | 3 to 2048 | Facets around the tube's cross-section, the same meaning it has on `torus`: it makes the tube round, not the curve. When the mesh is too heavy this is usually the cheaper of the two to cut. |
+
+*Bypassed: emits nothing.*
+
 ## Import
 
 ### Import Image <a id="import_image"></a>
@@ -123,13 +1100,13 @@ OBJ is a multi-file format and the MTL is not optional-by-accident: stage the `.
 
 ### Import PLY <a id="import_ply"></a>
 
-`import_ply` · v2 · Import · placed inside a geo
+`import_ply` · v3 · Import · placed inside a geo
 
-Loads a PLY mesh, binary or ASCII. Self-contained like STL: one file, no companions, no materials.
+Loads a PLY mesh or point cloud, binary or ASCII. Self-contained like STL: one file, no companions, no materials.
 
 PLY is the scanning and photogrammetry format, so this usually heads a cleanup chain and pairs with the validator -- like every import it validates the raw file as it parses, which on a multi-million-point scan is where the issue counts actually matter. On the web the parse runs in an import worker off the main thread.
 
-Vertex colours do not survive the import. PLY commonly carries them, and this node had a Vertex Colors toggle once, but no vertex-colour channel exists end to end yet, so the param was removed rather than left lying about doing nothing.
+A file with no face element loads as a true point cloud and draws as camera-facing points. Vertex colours (red/green/blue, optional alpha, uchar or float) survive the import as the per-point colour attribute and display directly; the Vertex Colors toggle drops them at the door when a scan's colours are noise rather than signal. Points and point clouds are not click-selectable in the viewport; select their node on the canvas instead.
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
@@ -140,6 +1117,7 @@ Vertex colours do not survive the import. PLY commonly carries them, and this no
 | `file` | assetRef | `` |  | The staged model file. Identity is the bytes' SHA-256, not the path, so re-staging the same file costs nothing and a saved `.slxy` carries a copy of the bytes -- the scene keeps loading after the original moves or is deleted. The picker is multi-select: stage companion files (an MTL, a `.bin`, textures) in the same go and the parser resolves them by name. Left empty the node cooks to nothing, without an error. |
 | `scale` | float | `1.0` | 0 to 10000 | A uniform multiplier baked into the points at import, about the origin. Use it to reconcile units at the source -- a millimetre CAD export needs 0.001 to land in metres. Unlike a downstream `transform`, this is baked, so everything after it measures the scaled model. |
 | `center_to_origin` | bool | `false` |  | Moves the model so its bounding-box centre sits at the origin. Applied after Scale. Worth turning on for a file authored far from the origin, which otherwise imports off-screen and orbits around nothing. |
+| `vertex_colors` | bool | `true` |  | Keep the file's per-vertex colours (red/green/blue, optional alpha). On, colours import as the per-point colour attribute and display in the viewport; off, they are dropped at import for when a scan's colours are noise rather than signal. |
 
 *Bypassed: emits nothing.*
 
@@ -355,234 +1333,11 @@ Penumbra defaults to 0, which gives a razor-hard cone edge -- the classic tell o
 
 *Bypassed: emits nothing.*
 
-## Modifiers
-
-### Array <a id="array"></a>
-
-`array` · v1 · Modifiers · placed inside a geo
-
-Duplicates the input Count times, counting the original, either stepping each copy linearly along an offset or revolving it about an axis. Every copy is a real baked transform of the input concatenated as though you had merged them yourself, and identical materials collapse to one table entry rather than one per copy.
-
-It replaces the branch you would otherwise wire by hand: a `transform` and a `merge` for every copy. Put it after whatever makes the single unit, a primitive or a small assembly you have already merged, and then change one number instead of rewiring.
-
-Count includes the original, so 1 is a no-op rather than one extra copy. The radial step is Sweep divided by Count rather than by Count minus 1, which is what lets a full 360 tile evenly instead of stacking a copy on the original at the seam. And Radius defaults to 0, which leaves every radial copy sitting on the axis spinning in place: give it a radius to get a ring.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to duplicate. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `mode` | enum (linear / radial) | `linear` |  | How the copies are placed. Linear steps each one along a fixed offset, for fence posts and stair treads. Radial revolves them about an axis, for spokes and bolt circles, and turns each copy to follow the revolution. The mode decides which of the parameters below apply; the rest hide. |
-| `count` | int | `3` | 1 to 512 | How many copies in total, counting the original. 1 is a no-op. |
-| `offset` | vec3 | `[1.0,0.0,0.0]` |  | meters; The step between copies: copy i is offset by i times this. |
-| `axis` | enum (x / y / z) | `y` |  | The axis the copies revolve about. |
-| `radius` | float | `0.0` | 0 to 10000 | meters; How far each copy sits from the axis before it revolves. |
-| `sweep` | float | `360.0` | -360 to 360 | degrees; The total angle the copies span. Each copy steps by sweep/count, so a full 360 tiles evenly without doubling up at the seam. |
-
-*Bypassed: passes `geometry` straight through.*
-
-### Blur <a id="blur"></a>
-
-`blur` · v1 · Modifiers · placed inside a texture network
-
-Separable Gaussian blur over all four channels: two 1D passes, horizontal then vertical, with edge pixels clamping to the border rather than wrapping.
-
-The softener. Reach for it to take the hard edges off a `noise` mask, to pre-soften a height field before `height_to_normal` so the normals are not all needle, or to build a glow by blurring a bright layer and adding it back through `mix`.
-
-Alone among the image nodes it filters alpha as well as RGB, so blurring a partly transparent image bleeds its edges. Radius counts pixels of the WORKING resolution, not of the source, so an image that got clamped on the way in blurs relatively harder than its full-size original would. It is not free: at radius 64 each of the two passes takes 129 samples per pixel.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `radius` | float | `4.0` | 0 to 64 | Gaussian radius in pixels of the working resolution; sigma is half of it. 0 is a pass-through. Cost climbs linearly, each of the two passes taking 2*radius+1 samples per pixel, which is why the slider stops at 16 even though you can type up to 64. |
-
-*Bypassed: passes `image` straight through.*
-
-### Brightness / Contrast <a id="brightness_contrast"></a>
-
-`brightness_contrast` · v1 · Modifiers · placed inside a texture network
-
-Scales each RGB channel around a 0.5 pivot by Contrast, then adds Brightness on top. Both run through a 256-entry lookup table; alpha is untouched.
-
-The quick tonal fix, one step blunter than `levels`: two knobs, no per-end control. Reach for it to nudge an imported image or to open up a `noise` before it becomes a mask. When you need the black and white points independently, or a midtone bend, go to `levels`.
-
-The pivot is fixed at 0.5, so contrast leaves mid-gray exactly where it is and moves everything else around it. Contrast at -1 collapses the image to that pivot, flat gray plus whatever Brightness adds. Both controls clip against 0 and 1, and because the result is baked into a lookup table, a clipped highlight is gone for good rather than waiting for a later node to pull it back.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `brightness` | float | `0.0` | -1 to 1 | Added to every channel after the contrast scale, where 0 is identity. It is a flat offset on the stored value, not an exposure multiply, so it lifts shadows exactly as much as highlights and clips at the ends. |
-| `contrast` | float | `0.0` | -1 to 1 | Scales each channel away from the 0.5 pivot, where 0 is identity. The multiplier is 1 plus this value, so 1 doubles the spread and -1 flattens the image to mid-gray entirely. |
-
-*Bypassed: passes `image` straight through.*
-
-### Compute Normals <a id="compute_normals"></a>
-
-`compute_normals` · v2 · Modifiers · placed inside a geo
-
-Rebuilds every mesh's vertex normals from its triangles. Each triangle's geometric normal is accumulated onto the three points it touches and the sum is normalized, so a point shared by several triangles ends up carrying their area-weighted average.
-
-Reach for it when an import arrives with no normals, or with normals that disagree with the surface, or after something upstream left them stale. The `validate` node's Normals check reports exactly what this clears, so the two pair naturally: validate to see the problem, compute_normals to fix it.
-
-It can only smooth where points are actually shared. Primitives split their corners so that each face carries its own copy -- a box has 24 points for 8 corners -- and recomputing normals on one leaves it just as flat-shaded as before. Smooth shading out of split geometry needs the points welded first, which this node does not do.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry whose normals to recompute. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `flip_orientation` | bool | `false` |  | Reverses triangle winding and negates normals (fixes inside-out meshes). |
-
-*Bypassed: passes `geometry` straight through.*
-
-### Delete <a id="delete"></a>
-
-`delete` · v1 · Modifiers · placed inside a geo
-
-Removes the triangles the selection picks: in Bounding Box mode the ones whose centroid falls inside the region box, in Normal Direction mode the ones whose face normal points within Angle of Direction. Invert deletes everything the selection did not pick instead.
-
-The debugging knife. Cut a wall away to see inside a model, strip the ground plane off a scan, drop the half of an import you do not need before it reaches a `merge` or an output. It goes anywhere in a modifier chain and it is usually quicker than going back to fix the source file.
-
-Those two predicates are the whole selection model. There are no groups, no primitive ids, and no per-face attributes to select on, so whatever you want gone has to be describable as a region or as a facing. Points left orphaned by the removal are compacted away, a mesh that loses every triangle drops out of the set, and deleting everything is legal: you get empty geometry and a warning, not an error.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to cull triangles from. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `mode` | enum (bbox / normal) | `bbox` |  | Select triangles by where they are, or by which way they face. |
-| `invert` | bool | `false` |  | Delete everything the selection does NOT cover. |
-| `center` | vec3 | `[0.0,0.0,0.0]` |  | meters; The center of the region box. |
-| `size` | vec3 | `[1.0,1.0,1.0]` |  | meters; The size of the region box. A triangle goes when its centroid is inside. |
-| `direction` | vec3 | `[0.0,1.0,0.0]` |  | The facing to match against. |
-| `angle` | float | `45.0` | 0 to 180 | degrees; How far off the direction a face can point and still be selected. |
-
-*Bypassed: passes `geometry` straight through.*
-
-### Gamma <a id="gamma"></a>
-
-`gamma` · v1 · Modifiers · placed inside a texture network
-
-Raises every RGB channel to the power 1/gamma through a 256-entry lookup table. 1 is identity, and alpha is untouched.
-
-The single-knob midtone bend, and the same curve `levels` applies in the middle of its chain. Reach for it when the bend is all you want and for `levels` when you also need the black and white points. It is the usual correction between an image authored to be looked at and one about to be read as data, e.g. a height field on its way into `height_to_normal`.
-
-The ends are pinned: 0 stays 0 and 1 stays 1 whatever the value, so this only redistributes the middle and can never clip. Above 1 brightens midtones and below 1 darkens them, which is the reverse of what someone thinking of gamma as a plain exponent expects -- the exponent actually applied is the reciprocal.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `gamma` | float | `1.0` | 0.1 to 4 | The curve, applied as the power 1/gamma, where 1 is identity. Above 1 lifts midtones, below 1 deepens them; black and white stay put either way. Hard-floored at 0.1 so the curve cannot stand up vertical. |
-
-*Bypassed: passes `image` straight through.*
-
-### Height to Normal <a id="height_to_normal"></a>
-
-`height_to_normal` · v1 · Modifiers · placed inside a texture network
-
-Reads the input's red channel as a height field, takes its slope with a 3x3 Sobel filter, and writes the resulting surface normal out as a tangent-space normal map. Flat encodes as (128, 128, 255), edge pixels clamp, and alpha is opaque.
-
-The last step of a procedural bump chain: `noise` for the height, `blur` and `levels` to shape it, then this, then the network's display node so a material can reference it by path. Feeding it an imported grayscale height map does the same job for scanned detail.
-
-The output is a normal map, not a color: do not run the adjust nodes on it afterwards, because they operate on encoded color and will denormalize the vectors. Bypassing this node is not a no-op either -- it passes the raw HEIGHT image downstream, which a material will happily read as a normal map and shade wrong.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The height field. Only the RED channel is read, as a height in 0..1; a color image works but silently uses its red. Being the default input, a body drag wires here. Blur it first if the field is noisy: a Sobel over raw noise gives needle-sharp normals. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `strength` | float | `4.0` | 0 to 16 | Scales the height slope before it becomes a normal: 0 emits a flat map whatever the input says, and higher values tilt the normals further from straight up. It is a gain on the gradient, not a height in metres, so the same value over a smooth field and a noisy one gives very different results. Tune it against the shaded preview. |
-
-*Bypassed: passes `image` straight through.*
-
-### Hue / Saturation <a id="hue_saturation"></a>
-
-`hue_saturation` · v1 · Modifiers · placed inside a texture network
-
-Converts each pixel to HSL, shifts the hue, multiplies saturation and lightness, and converts back. Alpha is untouched.
-
-The color-side counterpart to `levels`. Reach for it to retint an imported albedo, to pull the color out of an image on the way to a mask (Saturation 0), or to make color variants of one texture network by shifting hue alone.
-
-Saturation and Lightness are multipliers, not offsets, and that bites in two places: Lightness cannot lift a pure black pixel, because zero times anything is still zero, and Hue Shift does nothing whatever to a gray or white pixel, because a pixel with no saturation has no hue to shift. This is also the one adjust node with no lookup table behind it: it runs the HSL round trip per pixel.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `hue` | float | `0.0` | -180 to 180 | Rotates the hue wheel by this many degrees; 0 is identity and the rotation wraps, so -180 and 180 land in the same place. It can do nothing to a pixel with no saturation: gray has no hue to rotate. |
-| `saturation` | float | `1.0` | 0 to 2 | Multiplies HSL saturation, where 1 is identity and 0 desaturates to gray. Above 1 pushes toward pure hue, but the result clamps at 1, so heavy values flatten distinct colors into the same fully-saturated tone. |
-| `lightness` | float | `1.0` | 0 to 2 | Multiplies HSL lightness, where 1 is identity and 0 goes to black. Because it multiplies rather than offsets, it can never lift a pure black pixel off zero, and it clamps at 1 on the way up. |
-
-*Bypassed: passes `image` straight through.*
-
-### Invert <a id="invert"></a>
-
-`invert` · v1 · Modifiers · placed inside a texture network
-
-Replaces every RGB channel with 255 minus its stored value. Alpha rides through untouched, and there are no parameters.
-
-The mask flipper. Most of its use is between a `ramp` or `noise` and whatever consumes the mask, when the falloff points the wrong way, or ahead of a `mix` to swap which side of a blend a mask selects. It is also the quickest way to turn a height field into its own inverse before `height_to_normal`.
-
-It inverts the stored sRGB-encoded bytes rather than linear light, so this is the photo-editor negative, not a photometric one. Applying it twice returns the original image exactly, which the imaging crate's tests pin.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-*Bypassed: passes `image` straight through.*
-
-### Levels <a id="levels"></a>
-
-`levels` · v1 · Modifiers · placed inside a texture network
-
-Photoshop-style levels over the RGB channels: Input Black and Input White stretch to the full range, a midtone Gamma bends the curve, then Output Black and Output White compress the result back into a range.
-
-The main tonal tool of a texture network. Reach for it to set the range of a `noise` or `ramp` before it becomes a mask, or to fix a flat imported image. `gamma` is the same midtone move with none of the range controls; `brightness_contrast` is the blunter, symmetric version.
-
-It works on the stored sRGB-encoded bytes, the convention of 2D image editors, not on linear light, so the numbers match what Photoshop would show rather than what a shader would compute. The whole curve collapses into a 256-entry lookup table applied per channel, so the cost is the same whatever the settings, and alpha is never touched.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `in_black` | float | `0.0` | 0 to 1 | Input at or below this maps to full black before the rest of the curve runs. Raising it crushes shadows and adds contrast. Push it past Input White and the two collapse into a hard threshold at this value rather than misbehaving. |
-| `in_white` | float | `1.0` | 0 to 1 | Input at or above this maps to full white. Lowering it blows out highlights and adds contrast. It is always held a hair above Input Black, so the pair can never divide by zero; they threshold instead. |
-| `gamma` | float | `1.0` | 0.1 to 4 | Bends the midtones after the input range is normalized: the value is raised to the power 1/gamma, so above 1 lifts midtones and below 1 deepens them. 1 is a straight line, and the black and white ends stay pinned whatever you set here. |
-| `out_black` | float | `0.0` | 0 to 1 | Where full black lands once the curve has run. Raise it to lift the whole image off black, the usual way to fake a washed-out or hazy look. |
-| `out_white` | float | `1.0` | 0 to 1 | Where full white lands once the curve has run. Lower it to pull the image off white. Set it below Output Black and the output range runs backwards, inverting the image with the rest of the curve still applied. |
-
-*Bypassed: passes `image` straight through.*
+## Shaders
 
 ### MatCap <a id="matcap"></a>
 
-`matcap` · v1 · Modifiers · placed inside a material network
+`matcap` · v1 · Shaders · placed inside a material network
 
 A material-capture surface: the connected image is sampled by the view-space normal and returned as-is, with no lighting whatsoever.
 
@@ -604,7 +1359,7 @@ The matcap image IS the base-color texture role; no separate matcap slot exists 
 
 ### Material <a id="material"></a>
 
-`material` · v2 · Modifiers · placed inside a geo
+`material` · v2 · Shaders · placed inside a geo
 
 Assigns one material to the meshes of the input geometry. The material is either built INLINE from this node's own factors and map ports, or taken by REFERENCE from a `matnet` elsewhere in the scene.
 
@@ -635,72 +1390,9 @@ Drop it at the tail of a geo network, after the modelling and the UV work: it on
 
 *Bypassed: passes `geometry` straight through.*
 
-### Merge <a id="merge"></a>
-
-`merge` · v2 · Modifiers · placed inside a geo
-
-Concatenates every connected geometry input into a single set, in port order. Materials are deduplicated by content as it goes, so four copies of the same red plastic arrive as one table entry rather than four identical ones.
-
-This is the recombine end of a fan-out: a `box` down one branch and a `sphere` down another, each with its own `transform`, merged back into the one set that a `validate` or an output node sees. It takes as many inputs as you wire into it.
-
-Nothing is welded, intersected, or fused geometrically. Two meshes that overlap stay two overlapping meshes and the point count is exactly the sum of the inputs. What order buys you is the mesh order downstream and which input a bypass passes through (the first). Merging nothing is legal: empty geometry and a warning.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `inputs` | in | Geometry | accepts many; The geometry sets to concatenate. Wire as many as you like. Order matters in three ways: it fixes the mesh order of the result, it fixes the order of the deduplicated material table, and a bypassed merge passes through the FIRST connected input. A wire whose upstream has no geometry yet is skipped, and it contributes exactly nothing -- the result is the same as if the wire were not there. Connecting nothing at all is a warning, not an error. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-*Bypassed: passes `inputs` straight through.*
-
-### Mirror <a id="mirror"></a>
-
-`mirror` · v1 · Modifiers · placed inside a geo
-
-Reflects the input across the axis-aligned plane sitting at Offset along the chosen axis. The reflection carries the normals to their mirrored directions on its own, but it also reverses which way round each triangle reads, so the node swaps the winding back: the reflected half comes out facing outward with nothing left to repair. Keep Original merges both halves into one set, original first.
-
-This is the symmetry workflow. Model one half, mirror the other, and the two stay in sync as you keep editing upstream. It sits at the end of the half you built, before the `merge` or `validate` that sees the whole model.
-
-Offset is where the mirror is, not where the copy lands: a box spanning -0.5 to 0.5 mirrored across x = 3 comes out at 5.5 to 6.5, because a reflection maps x to twice the offset minus x. Nothing is welded either, so mirroring a model that already crosses the plane leaves you two overlapping surfaces down the middle.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to reflect. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `axis` | enum (x / y / z) | `x` |  | The axis the mirror plane is perpendicular to. |
-| `offset` | float | `0.0` | -10000 to 10000 | meters; Where the mirror plane sits along the axis. |
-| `keep_original` | bool | `true` |  | Merge the reflection with the original instead of replacing it. |
-
-*Bypassed: passes `geometry` straight through.*
-
-### Mix <a id="mix"></a>
-
-`mix` · v1 · Modifiers · placed inside a texture network
-
-Composites the Blend image onto the Image input under one of six modes, with Factor fading the result in. The output takes the base input's dimensions, and the blend is nearest-sampled to fit when the two differ.
-
-The composite node: layers in a texture network stack through it. A `constant` or `ramp` as the base, an `import_image` or `noise` as the blend, Multiply or Overlay to combine them. Chain several to build a surface up the way you would layers in a 2D editor.
-
-The two inputs are not interchangeable. The output always takes the base's size, every mode but Over keeps the base's alpha, and Factor always fades back toward the base -- so swapping the wires is not a no-op even in the symmetric modes. The resample is nearest-neighbour with no filtering, so match sizes when it matters.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The base layer. The output takes this image's dimensions, every mode but Over keeps its alpha, and Factor always fades back toward it. Being the default input, a body drag wires here, and a bypass passes it straight through. |
-| `blend` | in | Image | The layer composited onto the base. Optional: leave it unconnected and the node passes the base through untouched, whatever Mode and Factor say. When its size differs from the base it is nearest-sampled to fit, so it need not match, but it will alias if it does not. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `mode` | enum (normal / over / multiply / add / screen / overlay) | `normal` |  | How the two images combine before Factor fades the result. Normal replaces the base outright. Over does source-over alpha compositing and is the only mode that reads the blend image's alpha or writes a new one. Multiply darkens; Add and Screen brighten, Add clipping at 1 where Screen only approaches it; Overlay multiplies where the base is dark and screens where it is bright, pivoting at 0.5. |
-| `factor` | float | `1.0` | 0 to 1 | Fades the blend in. At 0 the base passes through untouched, at 1 the mode applies at full strength. In Over it scales the blend image's alpha rather than lerping the color, so a half-factor Over of an opaque image is a half-opaque composite, not a half-blended one. |
-
-*Bypassed: passes `image` straight through.*
-
 ### Mix Material <a id="mix_material"></a>
 
-`mix_material` · v1 · Modifiers · placed inside a material network
+`mix_material` · v1 · Shaders · placed inside a material network
 
 Blends two materials, but only partially. The scalar factors -- base colour, metallic, roughness, emissive, toon bands -- interpolate between A and B by Factor. Everything else does NOT blend: the five texture maps, the shading model and the alpha settings are taken wholesale from whichever side is dominant, which is B at Factor 0.5 and above, A below it.
 
@@ -721,34 +1413,9 @@ Put plainly: a sweep from 0 to 1 is smooth in the factors and discontinuous at 0
 
 *Bypassed: passes `a` straight through.*
 
-### Pack ORM <a id="pack_orm"></a>
-
-`pack_orm` · v1 · Modifiers · placed inside a texture network
-
-Packs three grayscale maps into the one image the renderer consumes for PBR, the glTF way: red carries occlusion, green carries roughness, blue carries metallic. Each input contributes its RED channel only, an unconnected input is filled with its constant instead, and alpha is always opaque.
-
-The last node before a texture network feeds a material's ORM slot. Wire `noise`, `ramp` or `import_image` maps into the three inputs, or leave one out and dial its constant -- Metallic at 0 with a roughness map in green is the everyday dielectric case. Point the network's display flag at this node, then reference the network from a material by path with a `tex_ref`.
-
-Only the red channel of each input is read, so a color image silently contributes its red and its other channels are dropped. The output takes the dimensions of the FIRST connected input in occlusion, roughness, metallic order, and the other two are nearest-sampled to fit; with nothing connected at all you get a single 1x1 pixel of the three constants.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `occlusion` | in | Image | An ambient-occlusion map; its RED channel becomes the output's red. Unconnected, the Occlusion constant fills that channel flat. Being both the default input and first in order, a body drop wires here, and when it is connected it sets the output's dimensions. |
-| `roughness` | in | Image | A roughness map; its RED channel becomes the output's green. Unconnected, the Roughness constant fills that channel flat. Nearest-sampled if its size differs from whichever input set the output dimensions. |
-| `metallic` | in | Image | A metallic map; its RED channel becomes the output's blue. Unconnected, the Metallic constant fills that channel flat, which is the common case: most surfaces are uniformly metal or uniformly not. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `occlusion` | float | `1.0` | 0 to 1 | overridden when `occlusion` is connected; The flat value packed into red when the Occlusion input is unconnected. 1 means no occlusion, which is why it is the default: an ORM map with no AO in it should not darken anything. Connecting the input neutralizes this. |
-| `roughness` | float | `0.7` | 0 to 1 | overridden when `roughness` is connected; The flat value packed into green when the Roughness input is unconnected, where 0 is a mirror and 1 is fully diffuse. The 0.7 default is a plausibly matte surface. Connecting the input neutralizes this. |
-| `metallic` | float | `0.0` | 0 to 1 | overridden when `metallic` is connected; The flat value packed into blue when the Metallic input is unconnected. It is effectively a binary choice: 0 for a dielectric (the default) and 1 for a metal, the values between only meaning anything where a map blends across the boundary. Connecting the input neutralizes this. |
-
-*Bypassed: emits nothing.*
-
 ### Principled <a id="principled"></a>
 
-`principled` · v1 · Modifiers · placed inside a material network
+`principled` · v1 · Shaders · placed inside a material network
 
 The physically-based metallic-roughness surface: base colour, metallic, roughness and emissive as factors, each with an optional texture map port that takes its channel over.
 
@@ -775,51 +1442,9 @@ The factor-and-map pairing is a hand-off, not a blend: connecting a map sets its
 
 *Bypassed: emits nothing.*
 
-### Sharpen <a id="sharpen"></a>
-
-`sharpen` · v1 · Modifiers · placed inside a texture network
-
-Unsharp mask: blurs a copy of the image at a fixed 1.5 px radius, then adds the difference between the original and that blur back onto the original, scaled by Amount. RGB only; alpha is untouched.
-
-The detail-recovery step, usually last in a chain. It earns its place after a `blur`, after an image has been clamped down to the working resolution, or on an imported image that reads soft. It is the natural opposite of `blur`, though it does not undo one.
-
-The blur radius is not exposed: 1.5 px is baked in, so this sharpens fine detail only and cannot do the wide, halo-style sharpen a variable-radius unsharp mask would. Amount runs to 4, but the result clips at black and white, so anything already near an end of the range flattens into a hard edge instead of getting crisper. 0 is a pass-through.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to operate on. Being the default input, a drag from an upstream node's body wires here, and dropping this node on an existing wire splices it in. Whatever arrives is clamped to the working resolution (2048 px on the long edge) before the operator runs, so a large source cannot stall the cook. |
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `amount` | float | `1.0` | 0 to 4 | Scales the high-pass detail added back, where 0 is a pass-through and 1 adds it at full strength. The radius that detail is extracted at is fixed, so this only controls how hard the fine detail is pushed. High values ring at high-contrast edges, the usual unsharp halo, and clip once the ring reaches black or white. |
-
-*Bypassed: passes `image` straight through.*
-
-### Subdivide <a id="subdivide"></a>
-
-`subdivide` · v2 · Modifiers · placed inside a geo
-
-Splits every triangle into four at its edge midpoints, one pass per iteration, interpolating normals, UVs, and any named attributes onto the new points. Neighbouring triangles look their shared edge's midpoint up in an edge map instead of each making its own, so both sides land on the same point and the surface stays crack-free.
-
-Reach for it to buy resolution for something downstream that needs points to work with: a displacement, a noise, a deform. It sits between the source geometry and that node, and it is the answer when the source is an import rather than a primitive whose segment counts you could have raised instead.
-
-The subdivision is linear: it adds points onto the existing surface without moving any of them, so a subdivided box is still a box with the same silhouette and four times the triangles. Nothing here smooths. And the growth compounds hard -- at 5 iterations a 10,000-triangle mesh projects to over 10 million, past the kernel's 8 million ceiling, which is a cook error rather than a stall.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to refine. Every mesh in the set is subdivided, and it is the triangle count of the whole set that the output ceiling is measured against. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `iterations` | int | `1` | 1 to 5 | How many subdivision passes to run. Each pass splits every triangle into four, so the multiplier is 4 to this power: 2 is 16 times the input, 3 is 64, 5 is over a thousand. The cook fails rather than stalls once the result would pass 8 million triangles, which is what the ceiling of 5 exists to keep you away from. |
-
-*Bypassed: passes `geometry` straight through.*
-
 ### Toon <a id="toon"></a>
 
-`toon` · v1 · Modifiers · placed inside a material network
+`toon` · v1 · Shaders · placed inside a material network
 
 Cel shading: the surface takes an ordinary base colour, but each light's diffuse contribution is quantized into a fixed number of flat bands instead of falling off smoothly.
 
@@ -840,9 +1465,163 @@ Only the DIRECT lights are banded. Ambient image-based lighting is still added s
 
 *Bypassed: emits nothing.*
 
+### Unlit <a id="unlit"></a>
+
+`unlit` · v1 · Shaders · placed inside a material network
+
+Flat colour with no lighting at all: the base colour times the base color map, straight to the screen.
+
+Reach for it inside a `matnet` for surfaces that must read at exactly the colour you typed: reference planes, backdrop cards, UI-like panels, or a texture whose lighting is already baked in. Wire the colour or a map in and designate it the network's display node.
+
+Its semantics come from glTF's `KHR_materials_unlit`. Nothing else in the shading pipeline reaches it: no normal map, no ambient occlusion, no image-based lighting, and it is not darkened by shadows falling on it. It does still CAST shadows, though -- the shadow pass never reads the shading model, so an unlit object occludes light like any other.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `base_color_map` | in | Image | Optional texture, multiplied by Base Color and sent straight to the screen. Connecting it neutralizes Base Color to white. Left empty, Base Color alone is what you see. |
+| `material` | out | Material | The material this node builds. Wire it into `mix_material`, or designate this node as the network's display node so the enclosing `matnet` publishes it to `material` nodes in Reference mode. Being the default output, a drag from the node's body wires from here. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `base_color` | color | `[0.800000011920929,0.800000011920929,0.800000011920929,1.0]` |  | overridden when `base_color_map` is connected; The colour the surface renders at, with no lighting applied to it, so it lands on screen as close to what you typed as the tone mapping allows. A connected Base Color Map neutralizes this to white and is shown instead. |
+| `material_name` | text | `` |  | What the material is called wherever it is listed. It has no effect on the shading. Empty falls back to the node type's own name. |
+
+*Bypassed: emits nothing.*
+
+## Topology
+
+### Delete <a id="delete"></a>
+
+`delete` · v1 · Topology · placed inside a geo
+
+Removes the triangles the selection picks: in Bounding Box mode the ones whose centroid falls inside the region box, in Normal Direction mode the ones whose face normal points within Angle of Direction. Invert deletes everything the selection did not pick instead.
+
+The debugging knife. Cut a wall away to see inside a model, strip the ground plane off a scan, drop the half of an import you do not need before it reaches a `merge` or an output. It goes anywhere in a modifier chain and it is usually quicker than going back to fix the source file.
+
+Those two predicates are the whole selection model. There are no groups, no primitive ids, and no per-face attributes to select on, so whatever you want gone has to be describable as a region or as a facing. Points left orphaned by the removal are compacted away, a mesh that loses every triangle drops out of the set, and deleting everything is legal: you get empty geometry and a warning, not an error. The predicate sees triangles only: point clouds and polylines pass through untouched with a warning rather than being silently emptied.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to cull triangles from. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `mode` | enum (bbox / normal) | `bbox` |  | Select triangles by where they are, or by which way they face. |
+| `invert` | bool | `false` |  | Delete everything the selection does NOT cover. |
+| `center` | vec3 | `[0.0,0.0,0.0]` |  | meters; The center of the region box. |
+| `size` | vec3 | `[1.0,1.0,1.0]` |  | meters; The size of the region box. A triangle goes when its centroid is inside. |
+| `direction` | vec3 | `[0.0,1.0,0.0]` |  | The facing to match against. |
+| `angle` | float | `45.0` | 0 to 180 | degrees; How far off the direction a face can point and still be selected. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Edges to Geo <a id="edges_to_geo"></a>
+
+`edges_to_geo` · v1 · Topology · placed inside a geo
+
+Extracts every unique edge of the input as a real line segment: a triangle mesh becomes its wireframe, drawn unlit at one pixel, and shared edges appear once rather than once per neighboring triangle.
+
+Unlike the wireframe display overlay, this output is geometry: it survives export, feeds downstream modifiers, and its points carry the source's attributes, so a colored scan's wireframe stays colored. Line inputs pass through with duplicate segments folded; point clouds have no edges and contribute nothing.
+
+A typical inspection chain pairs it with `points_from_geo`: edges show the connectivity, points show the sampling. Materials are dropped in the conversion, and wires are unpickable in the viewport.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry whose edges become line segments. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Merge <a id="merge"></a>
+
+`merge` · v2 · Topology · placed inside a geo
+
+Concatenates every connected geometry input into a single set, in port order. Materials are deduplicated by content as it goes, so four copies of the same red plastic arrive as one table entry rather than four identical ones.
+
+This is the recombine end of a fan-out: a `box` down one branch and a `sphere` down another, each with its own `transform`, merged back into the one set that a `validate` or an output node sees. It takes as many inputs as you wire into it.
+
+Nothing is welded, intersected, or fused geometrically. Two meshes that overlap stay two overlapping meshes and the point count is exactly the sum of the inputs. What order buys you is the mesh order downstream and which input a bypass passes through (the first). Merging nothing is legal: empty geometry and a warning.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `inputs` | in | Geometry | accepts many; The geometry sets to concatenate. Wire as many as you like. Order matters in three ways: it fixes the mesh order of the result, it fixes the order of the deduplicated material table, and a bypassed merge passes through the FIRST connected input. A wire whose upstream has no geometry yet is skipped, and it contributes exactly nothing -- the result is the same as if the wire were not there. Connecting nothing at all is a warning, not an error. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+*Bypassed: passes `inputs` straight through.*
+
+### Points from Geo <a id="points_from_geo"></a>
+
+`points_from_geo` · v1 · Topology · placed inside a geo
+
+Collapses the input to a Points-topology cloud. Vertices mode keeps every vertex where it is, with normals and UVs lifted into the point attributes and every attribute riding along untouched; Primitive Centers places one point per triangle or segment at its center, averaging the corner attributes into it.
+
+Two jobs, one node: as an inspection lens it strips a surface down to its point structure, showing vertex distribution and density at a glance. As a modeling source it turns any mesh into targets for `copy_to_points` without scattering, so copies land exactly on vertices or face centers rather than randomly.
+
+Points draw unlit at a uniform screen-space size, colored by their `color` attribute when one exists, and materials are dropped in the conversion.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to collapse into a point cloud. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `mode` | enum (vertices / primitive_centers) | `vertices` |  | What each output point corresponds to. Vertices keeps every input vertex with its attributes carried verbatim. Primitive Centers places one point at each triangle centroid or segment midpoint, averaging the corner attributes into it. |
+
+*Bypassed: passes `geometry` straight through.*
+
+### Subdivide <a id="subdivide"></a>
+
+`subdivide` · v2 · Topology · placed inside a geo
+
+Splits every triangle into four at its edge midpoints, one pass per iteration, interpolating normals, UVs, and any named attributes onto the new points. Neighbouring triangles look their shared edge's midpoint up in an edge map instead of each making its own, so both sides land on the same point and the surface stays crack-free.
+
+Reach for it to buy resolution for something downstream that needs points to work with: a displacement, a noise, a deform. It sits between the source geometry and that node, and it is the answer when the source is an import rather than a primitive whose segment counts you could have raised instead.
+
+The subdivision is linear: it adds points onto the existing surface without moving any of them, so a subdivided box is still a box with the same silhouette and four times the triangles. Nothing here smooths. And the growth compounds hard -- at 5 iterations a 10,000-triangle mesh projects to over 10 million, past the kernel's 8 million ceiling, which is a cook error rather than a stall. Point clouds and polylines have no triangles to split and pass through untouched with a warning.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to refine. Every mesh in the set is subdivided, and it is the triangle count of the whole set that the output ceiling is measured against. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `iterations` | int | `1` | 1 to 5 | How many subdivision passes to run. Each pass splits every triangle into four, so the multiplier is 4 to this power: 2 is 16 times the input, 3 is 64, 5 is over a thousand. The cook fails rather than stalls once the result would pass 8 million triangles, which is what the ceiling of 5 exists to keep you away from. |
+
+*Bypassed: passes `geometry` straight through.*
+
+## Transform
+
+### Displace <a id="displace"></a>
+
+`displace` · v1 · Transform · placed inside a geo
+
+Moves every point along a direction scaled by an amplitude: the point normal by default, a constant vector, or a vec3 attribute lane, with an optional float lane multiplying the amplitude per point.
+
+This is where attributes start driving shape: `attribute_randomize` a float lane and feed it to Amplitude Attribute for surface noise, or sample an image into a lane with `attribute_from_image` for map-driven relief.
+
+Normals are left as they were (deliberately, so chained displaces compound predictably); chain `compute_normals` after the last displace to relight the result. A mesh without a usable direction source passes through with a warning.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry whose points move. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `direction` | enum (normal / vector / attribute) | `normal` |  | Where each point's movement direction comes from: the point normal (`N`), one constant vector for every point, or a vec3/vec4 attribute lane by name. |
+| `vector` | vec3 | `[0.0,1.0,0.0]` |  | The constant direction every point moves along. |
+| `direction_attr` | attributeName | `N` |  | The vec3 (or vec4, xyz) point lane supplying each point's direction. |
+| `amplitude` | float | `0.1` | -10000 to 10000 | How far each point moves, in metres along its (unit) direction. Negative pushes inward. With an amplitude attribute set, this multiplies the lane's value. |
+| `amp_attr` | attributeName | `` |  | Optional float point lane multiplying the amplitude per point. Empty means the constant amplitude alone. This is the driving seat for attribute workflows: randomize a lane, or sample one from an image, and feed it here. |
+| `normalize` | bool | `true` |  | Unit-length each direction before scaling, so the amplitude is an honest distance. Off, a longer direction vector moves its point proportionally further. |
+
+*Bypassed: passes `geometry` straight through.*
+
 ### Transform <a id="transform"></a>
 
-`transform` · v2 · Modifiers · placed inside a geo
+`transform` · v2 · Transform · placed inside a geo
 
 Moves, rotates, and scales the input, baking the result straight into the point positions. The composition is fixed: scale, then rotation about the pivot, then translation, with normals carried through the inverse transpose so they survive a non-uniform scale.
 
@@ -866,430 +1645,17 @@ Rotate Order and Pivot are the two that catch people out. The angles compose in 
 
 *Bypassed: passes `geometry` straight through.*
 
-### UV Project <a id="uv_project"></a>
-
-`uv_project` · v1 · Modifiers · placed inside a geo
-
-Writes a fresh UV set onto every mesh in the input using one of four projections, normalized over the whole set's bounding box so that a scale of 1 lands the geometry inside 0..1.
-
-Imports very often arrive with no UVs at all, and texel density, the checker pattern, and any textured material all need them. This is the node that gives them something to read: it goes after the import or the primitive and before the material. It is a projection rather than an unwrap, so treat it as the fast way to usable UVs, not as a substitute for a real layout.
-
-Three things to expect. Existing UVs are replaced, not merged. The normalization is against the bounds of the whole input set, so several meshes share one consistent mapping and a `transform` upstream drags the UVs along with the bounds. And Box mode rebuilds each mesh non-indexed, three points per triangle, so the point count jumps and validate's topology counts will reflect it.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to unwrap. Every mesh in the set is projected, and any UVs a mesh already carried are overwritten rather than kept. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `mode` | enum (planar / box / cylindrical / spherical) | `planar` |  | Which shape maps position onto UV. Planar flattens the geometry along one axis and is the honest choice for anything roughly flat. Box gives each triangle the planar mapping of whichever axis its face normal is closest to, so a hard-surface model gets a sensible mapping on all six sides at once. Cylindrical turns the angle around the axis into u and the height along it into v. Spherical uses longitude and latitude about the axis. Cylindrical and Spherical wrap, and a triangle that straddles the wrap seam smears the whole texture across itself. |
-| `axis` | enum (x / y / z) | `y` |  | The axis the projection is built around: Planar projects along it, Cylindrical wraps about it, Spherical takes it as the pole. Box uses all three axes by construction, so this does nothing at all in that mode. |
-| `scale` | vec2 | `[1.0,1.0]` |  | Multiplies the normalized UVs. 1 fits the geometry's bounds into 0..1 exactly; 2 tiles the texture twice across it; 0.5 uses half of it. Applied before Offset. |
-| `offset` | vec2 | `[0.0,0.0]` |  | Slides the UVs after Scale, in UV units, so 1 shifts by a full tile. Use it to line a texture up on the surface, not to resize it. |
-
-*Bypassed: passes `geometry` straight through.*
-
-### Unlit <a id="unlit"></a>
-
-`unlit` · v1 · Modifiers · placed inside a material network
-
-Flat colour with no lighting at all: the base colour times the base color map, straight to the screen.
-
-Reach for it inside a `matnet` for surfaces that must read at exactly the colour you typed: reference planes, backdrop cards, UI-like panels, or a texture whose lighting is already baked in. Wire the colour or a map in and designate it the network's display node.
-
-Its semantics come from glTF's `KHR_materials_unlit`. Nothing else in the shading pipeline reaches it: no normal map, no ambient occlusion, no image-based lighting, and it is not darkened by shadows falling on it. It does still CAST shadows, though -- the shadow pass never reads the shading model, so an unlit object occludes light like any other.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `base_color_map` | in | Image | Optional texture, multiplied by Base Color and sent straight to the screen. Connecting it neutralizes Base Color to white. Left empty, Base Color alone is what you see. |
-| `material` | out | Material | The material this node builds. Wire it into `mix_material`, or designate this node as the network's display node so the enclosing `matnet` publishes it to `material` nodes in Reference mode. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `base_color` | color | `[0.800000011920929,0.800000011920929,0.800000011920929,1.0]` |  | overridden when `base_color_map` is connected; The colour the surface renders at, with no lighting applied to it, so it lands on screen as close to what you typed as the tone mapping allows. A connected Base Color Map neutralizes this to white and is shown instead. |
-| `material_name` | text | `` |  | What the material is called wherever it is listed. It has no effect on the shading. Empty falls back to the node type's own name. |
-
-*Bypassed: emits nothing.*
-
-### Validate <a id="validate"></a>
-
-`validate` · v2 · Modifiers · placed inside a geo
-
-Runs the Solarxy validation checks over the input and emits what it finds on the `report` output, while the geometry itself passes through on `geometry` completely unchanged. Each toggle turns on a group of related checks rather than a single one.
-
-It is the only node with two outputs, and that is what makes it droppable into the middle of a chain you have already built: wire it between a modeling branch and an output and the result is identical, you just gain the report. Put one after an import to see what the file arrived with; the fixes usually live in `compute_normals` and `uv_project`.
-
-Nothing here repairs anything, so a reported problem stays reported until you add the node that fixes it. Above 250,000 input triangles the checks move off the cook thread onto a background worker, so on heavy geometry the report lands a moment after the geometry does.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to validate (passed through unchanged). |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-| `report` | out | Report | The issues found: what went wrong, how bad it is, and which mesh it belongs to, one row each. Empty when every enabled check passed. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `normals` | bool | `true` |  | Flags a mesh whose normal count disagrees with its vertex count, and triangles whose stored normals point away from the surface their winding describes (more than about 120 degrees off). Inside-out geometry is the usual cause and `compute_normals` with Flip Orientation is the usual fix. |
-| `uvs` | bool | `true` |  | Flags a UV buffer whose length disagrees with the vertex count. Geometry carrying no UVs at all is not flagged by default: that warning normally depends on the source file format expecting them, and cooked geometry has no source format. Turn on Require UVs to flag it anyway. Use `uv_project` to add UVs. |
-| `require_uvs` | bool | `false` |  | Off by default. When on, flags any mesh with no texture coordinates at all, regardless of source format, so you can ask whether cooked geometry lacks UVs before texturing or exporting it. Leave it off for procedural geometry that is legitimately UV-less. Only has an effect while UVs is on. |
-| `topology` | bool | `true` |  | Flags the structural defects: an empty or non-triangulated index buffer, an index pointing past the end of the vertices, zero-area triangles, edges shared by three or more triangles, and boundary edges. Boundary edges mean an open mesh, which warns here with no way to allow it, so expect them on a plane or a scan. |
-| `materials` | bool | `true` |  | Flags a mesh pointing at a material index its set does not have. `merge` already clears such a reference to none as it concatenates, so in practice this catches imports. |
-| `budget` | bool | `true` |  | Turns the Budget comparison on. It is on by default but silent until Budget itself is above 0, so switching it off only matters once you have set a number. |
-| `triangle_budget` | int | `0` | 0 to 2000000000 | How many triangles this geometry is allowed. 0 means no limit, which is why the check says nothing until you set one. Going over is a warning up to 20 percent above the number and an error beyond that. The count is the whole input set, not per mesh. |
-
-*Bypassed: passes `geometry` straight through.*
-
-## Primitives
-
-### Box <a id="box"></a>
-
-`box` · v2 · Primitives · placed inside a geo
-
-A rectangular box centred on the origin, sized per axis and optionally divided into a grid of quads on each face.
-
-This is the usual starting point for a blockout: box out the massing first, then reach for `transform` to place it and `merge` to combine it with others. It generates flat-shaded geometry with hard edges, because each face carries its own corner points -- 24 points for the default 12 triangles, not 8 shared ones.
-
-The segment counts only matter to something downstream that needs the extra points. A plain box needs none, so they default to 1.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | float | `1.0` | 0.001 to 10000 | meters; Size along X, in metres. The box is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
-| `height` | float | `1.0` | 0.001 to 10000 | meters; Size along Y, in metres. The box is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
-| `depth` | float | `1.0` | 0.001 to 10000 | meters; Size along Z, in metres. The box is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
-| `width_segments` | int | `1` | 1 to 512 | How many divisions the X faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
-| `height_segments` | int | `1` | 1 to 512 | How many divisions the Y faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
-| `depth_segments` | int | `1` | 1 to 512 | How many divisions the Z faces are cut into. 1 leaves a flat quad. Raise it only when something downstream needs the extra points to work with -- a deform, a noise displacement, a subdivide -- because every segment multiplies the point count. |
-
-*Bypassed: emits nothing.*
-
-### Brick <a id="brick"></a>
-
-`brick` · v1 · Primitives · placed inside a texture network
-
-A running-bond brick wall: Columns by Rows bricks separated by mortar, with alternate courses shifted by Row Offset.
-
-A ready architectural pattern and a compact test of a texture chain. Feed it into `height_to_normal` for a raised-brick surface, into `levels` for a wear mask, or `mix` it with `noise` to break up the flat colors.
-
-Colors are written without conversion, alpha included. The layout is in normalized coordinates, so a non-square image stretches the bricks; Mortar Width is a fraction of a cell, applied on every side, and Row Offset drives the bond from stacked to running.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `brick_color` | color | `[0.550000011920929,0.25,0.18000000715255737,1.0]` |  | The color of the bricks themselves. Written straight into the texels with no conversion, alpha included, so it lands exactly as the picker shows it. |
-| `mortar_color` | color | `[0.8500000238418579,0.8500000238418579,0.8199999928474426,1.0]` |  | The color of the mortar lines between the bricks. Written straight into the texels with no conversion, alpha included. |
-| `columns` | int | `6` | 1 to 64 | How many bricks span the image horizontally. Independent of Rows, so tall or squat bricks are a matter of the two counts. |
-| `rows` | int | `12` | 1 to 64 | How many brick courses span the image vertically. Independent of Columns; alternate courses shift by Row Offset for the running bond. |
-| `mortar` | float | `0.06` | 0 to 0.5 | The mortar thickness as a fraction of a cell (0 is no mortar, 0.5 leaves no brick). Applied on all four sides of each brick, so the visible brick shrinks as this grows. |
-| `row_offset` | float | `0.5` | 0 to 1 | How far alternate courses shift sideways, as a fraction of a brick: 0.5 is the classic running bond, 0 stacks the bricks in straight columns. |
-
-*Bypassed: emits nothing.*
-
-### Checker <a id="checker"></a>
-
-`checker` · v1 · Primitives · placed inside a texture network
-
-A two-color checkerboard of Tiles X by Tiles Y alternating cells.
-
-The classic UV and scale reference: drop it on a model to read texel density and seams at a glance, or use it as a hard-edged mask and tint source. Two checkers at different tile counts through a `mix` gives a quick plaid.
-
-Colors are written without conversion, alpha included, so what the picker shows is what the texels hold. Tiles map to a normalized grid, so a non-square image or an uneven tile count yields rectangular cells rather than square ones.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `color_a` | color | `[0.10000000149011612,0.10000000149011612,0.10000000149011612,1.0]` |  | The color of the even tiles (the top-left one). Written straight into the texels with no conversion, alpha included, so it lands exactly as the picker shows it. |
-| `color_b` | color | `[0.8999999761581421,0.8999999761581421,0.8999999761581421,1.0]` |  | The color of the odd tiles, alternating with Color A across the board. Written straight into the texels with no conversion, alpha included. |
-| `tiles_x` | int | `8` | 1 to 256 | How many tiles span the image horizontally. Independent of Tiles Y, so an uneven count gives rectangular tiles, and the grid maps to normalized coordinates rather than staying square. |
-| `tiles_y` | int | `8` | 1 to 256 | How many tiles span the image vertically. Independent of Tiles X, so an uneven count gives rectangular tiles. |
-
-*Bypassed: emits nothing.*
-
-### Cone <a id="cone"></a>
-
-`cone` · v2 · Primitives · placed inside a geo
-
-A cone centred on the origin, with its apex at +height/2 and a flat base cap at -height/2. The sloping side is smooth-shaded, and there is no top cap.
-
-Reach for it for spikes, roofs, and trees in a blockout, then `transform` to place it and `merge` to combine it. At low `radial_segments` it is also the pyramid primitive: 4 gives a square pyramid, 3 a tetrahedron.
-
-This is `cylinder` with the top radius pinned to 0, sharing one generator so the tip is handled in exactly one place. That means the apex is not a single welded point: the tip row keeps one coincident vertex per column so each column holds its own UV, and the degenerate half of each tip quad is skipped. The default is 100 points for 64 triangles, against the cylinder's 134 for 128.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `radius` | float | `0.5` | 0.001 to 10000 | meters; Radius of the base ring, at -height/2, in metres. The apex sits directly above the centre of that ring on the Y axis, so this sets how wide the cone flares rather than where it points. |
-| `height` | float | `1.0` | 0.001 to 10000 | meters; Distance from base to apex along Y, in metres. The cone is centred on the origin, so raising it moves both ends apart: the apex to +height/2 and the base to -height/2, not the apex alone. |
-| `radial_segments` | int | `32` | 3 to 512 | Facets around the base circumference. At 32 it reads as a smooth cone; drop it to 4 for a square pyramid or to the minimum of 3 for a tetrahedron, which is what the `pyramid` alias is about. |
-| `height_segments` | int | `1` | 1 to 512 | How many rows the sloping side is cut into between apex and base. The silhouette is unchanged, because the side is straight either way, so raise it only for a downstream deform that needs the extra points to work with. |
-
-*Bypassed: emits nothing.*
-
-### Constant <a id="constant"></a>
-
-`constant` · v1 · Primitives · placed inside a texture network
-
-A solid image: every texel is the Color param, at the given size.
-
-The workhorse fill of a texture network. Reach for it as the base layer under a `mix`, as a flat map into `pack_orm`, or as a solid tint to multiply an imported image against. Two constants and a `mix` is the shortest path to a mask.
-
-The color is not converted on the way in, so what the picker shows is what the texels hold. Alpha survives every adjust node untouched (`blur` is the one exception, it filters alpha too), but only `mix` in Over mode ever reads it.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `color` | color | `[0.5,0.5,0.5,1.0]` |  | The fill, RGBA. It is written straight into the stored 8-bit texels with no color conversion, so it lands exactly as the picker shows it. The alpha lane is real: 1 is opaque, and lowering it only changes what `mix` in Over mode does with the image. |
-
-*Bypassed: emits nothing.*
-
-### Cylinder <a id="cylinder"></a>
-
-`cylinder` · v2 · Primitives · placed inside a geo
-
-A cylinder running along Y and centred on the origin, with a flat cap at each end and a smooth-shaded torso. The two radii are independent, so the same node covers tapered tubes and truncated cones.
-
-Reach for it for pipes, pillars, and pegs in a blockout, then `transform` to place it and `merge` to combine it with others. For a plain cone prefer `cone`, which is this same generator with the top radius pinned to 0 and one less param to set.
-
-Either radius may be 0, which collapses that ring to a point and omits its cap. Torso normals lean by the slope between the two radii, so a collapsed tip still shades correctly with no special case. The caps never share vertices with the torso, because their normals differ, so the rim is a hard edge and the default comes to 134 points for 128 triangles.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `radius_top` | float | `0.5` | 0 to 10000 | meters; Radius of the top ring, at +height/2, in metres. Set it to 0 and the ring collapses to a point and its cap disappears, turning the cylinder into a cone; set it anywhere between 0 and `radius_bottom` for a truncated cone. |
-| `radius_bottom` | float | `0.5` | 0 to 10000 | meters; Radius of the bottom ring, at -height/2, in metres. 0 collapses it to a point and drops the bottom cap, the same as `radius_top` does at the other end. Both radii at 0 collapses the whole surface onto the Y axis and leaves nothing to see. |
-| `height` | float | `1.0` | 0.001 to 10000 | meters; Length along Y, in metres. The cylinder is centred on the origin, so this extends half either side and the caps sit at +/-height/2, rather than growing up from the base. |
-| `radial_segments` | int | `32` | 3 to 512 | Facets around the circumference. This is what makes the tube read as round: 32 is smooth at ordinary sizes, and the minimum of 3 gives a triangular tube. It prices both caps as well as the torso. |
-| `height_segments` | int | `1` | 1 to 512 | How many rows the torso is cut into between the caps. It never changes the silhouette, because the torso is straight-sided either way. Raise it only when something downstream needs the extra points -- a bend, a noise displacement -- which is why it defaults to 1. |
-
-*Bypassed: emits nothing.*
-
-### Gradient <a id="gradient"></a>
-
-`gradient` · v1 · Primitives · placed inside a texture network
-
-A two-color gradient with a movable centre and four falloff shapes: linear, radial, angular (conic), or diamond.
-
-The richer sibling of `ramp`: reach for it when you need a conic or diamond falloff or an off-centre origin that `ramp`'s fixed horizontal / vertical / radial cannot give. Feed it into `mix` as a base or blend layer, or into `levels` to shape the falloff.
-
-All four channels interpolate, alpha included. Distances are measured in normalized coordinates, so the rings and diamonds become ellipses and rhombi on a non-square image, and the factor is clamped so the corners past the far color sit flat.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `mode` | enum (linear / radial / angular / diamond) | `linear` |  | How the blend factor is measured around the Centre: Linear runs left to right through it, Radial spreads outward from it, Angular sweeps the angle around it (a conic gradient), and Diamond is a rotated square. All four honour Centre. |
-| `color_a` | color | `[0.0,0.0,0.0,1.0]` |  | The color at the start of the gradient: the left edge, the centre, or the start of the angular sweep depending on Mode. All four channels interpolate, so an alpha set here ramps as well. |
-| `color_b` | color | `[1.0,1.0,1.0,1.0]` |  | The color at the end of the gradient: the right edge, the outer limit of the falloff, or the end of the angular sweep. Swap it with From to reverse the gradient. |
-| `center` | vec2 | `[0.5,0.5]` | 0 to 1 | Where the gradient originates, in normalized 0..1 coordinates (0.5, 0.5 is the image centre). Radial, Angular, and Diamond spread from here; Linear uses only its x as the midpoint. |
-
-*Bypassed: emits nothing.*
-
-### Noise <a id="noise"></a>
-
-`noise` · v1 · Primitives · placed inside a texture network
-
-Value noise: a lattice of hashed values, smoothstep-interpolated into a grayscale image. Deterministic, so the same seed and size cook the same pixels in every session and on every machine.
-
-The base of most procedural texture work. Run it through `levels` or `brightness_contrast` to shape its range, `blur` to soften it, or feed it straight to `height_to_normal` for a bumpy surface. Two noise nodes at different scales through a `mix` in Multiply is the cheap way to get detail at two frequencies.
-
-The output is opaque gray: R, G and B carry the same value and alpha is always 1, so this is a scalar field rather than a color. There is no octave or fractal control, just one lattice at one frequency, and nothing wraps that lattice at the image edge, so the result does not tile.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `scale` | float | `8.0` | 1 to 64 | How many noise cells span the image: 8 lays an 8x8 lattice whatever the pixel size. Raise it for finer grain, lower it for broad blobs. The count is the same on both axes, so a non-square image gets stretched cells. |
-| `seed` | int | `0` | 0 to 9999 | Selects the hash lattice. Any change gives a completely different image rather than a shifted one, so scrub it to hunt for a pattern you like. The same seed always cooks the same pixels, which is what lets a saved scene reproduce exactly. |
-
-*Bypassed: emits nothing.*
-
-### Plane <a id="plane"></a>
-
-`plane` · v2 · Primitives · placed inside a geo
-
-A flat rectangle in the XY plane facing +Z, centred on the origin and optionally cut into a grid of quads. It is a single sheet: every normal is +Z, and there is no thickness and no back face.
-
-It is the usual base for anything displaced -- raise the segment counts and feed it to a deform -- and it doubles as a ground plane or a backdrop once `transform` has placed it.
-
-It stands upright, it does not lie flat. The XY/+Z orientation is the spec the other primitives share, so using it as ground means rotating it -90 degrees about X first, to face +Y. It is the cheapest primitive here: 4 points and 2 triangles at the default 1 x 1 segments.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | float | `1.0` | 0.001 to 10000 | meters; Size along X, in metres. The plane is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
-| `height` | float | `1.0` | 0.001 to 10000 | meters; Size along Y, in metres. The plane is centred on the origin, so this extends ±0.5x either side rather than growing in one direction. |
-| `width_segments` | int | `1` | 1 to 1024 | How many divisions the plane is cut into along X. 1 leaves a single flat quad. Unlike the segment counts on `box`, raising this is routine: a plane is usually the input to a displacement or a deform, and those have nothing to move without points. |
-| `height_segments` | int | `1` | 1 to 1024 | How many divisions the plane is cut into along Y. 1 leaves a single flat quad. Unlike the segment counts on `box`, raising this is routine: a plane is usually the input to a displacement or a deform, and those have nothing to move without points. |
-
-*Bypassed: emits nothing.*
-
-### Ramp <a id="ramp"></a>
-
-`ramp` · v1 · Primitives · placed inside a texture network
-
-A two-color gradient across the image: `From` at one end, `To` at the other, linearly interpolated, horizontal, vertical, or radial.
-
-The standard mask and gradient source. Feed it into `mix` as the base or the blend layer, or into `levels` to shape the falloff, which is the usual way to give a linear ramp a knee.
-
-All four channels interpolate, alpha included. Radial measures distance from the image centre in normalized coordinates and doubles it, so it hits `To` at the four edge midpoints and the corners are clamped flat; that same normalization makes the rings ellipses rather than circles on a non-square image.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `direction` | enum (horizontal / vertical / radial) | `horizontal` |  | How the blend factor is measured across the image: Horizontal runs left to right, Vertical top to bottom, Radial outward from the centre. Radial reaches `To` at the four edge midpoints rather than at the corners, so the corners sit clamped at flat `To`. |
-| `color_a` | color | `[0.0,0.0,0.0,1.0]` |  | The color at the start of the gradient: the left edge, the top edge, or the image centre, depending on Direction. All four channels interpolate, so an alpha set here ramps as well. |
-| `color_b` | color | `[1.0,1.0,1.0,1.0]` |  | The color at the end of the gradient: the right edge, the bottom edge, or the outer limit of the radial falloff. Swap it with `From` to reverse the gradient. |
-
-*Bypassed: emits nothing.*
-
-### Sphere <a id="sphere"></a>
-
-`sphere` · v2 · Primitives · placed inside a geo
-
-A UV sphere centred on the origin, built as a latitude/longitude grid with its poles on the Y axis. Its normals are exact -- each one is just the normalized position -- so it shades smooth rather than faceted.
-
-Reach for it for blockout massing and as a general test object: `transform` places it, `merge` combines it with others. Raise the segment counts for a rounder silhouette, drop them for a low-poly look; both change the shape, unlike the segment counts on `box`.
-
-Point count is (width + 1) x (height + 1), which at the default 32 x 16 is 561 points and 960 triangles. The extra column is the UV seam, repeating the first column's positions at u = 1 instead of u = 0, and each pole row holds one coincident vertex per column so every column keeps its own UV. At each pole the degenerate half of every quad is skipped, leaving a triangle fan.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `radius` | float | `0.5` | 0.001 to 10000 | meters; Distance from the centre to the surface, in metres. The sphere is centred on the origin, so the default 0.5 is a 1 m ball and the poles land at (0, +/-radius, 0). |
-| `width_segments` | int | `32` | 3 to 512 | Columns of longitude around the Y axis, so this is how round the sphere reads when you look down at it. The minimum is 3, which leaves a three-sided husk. Each column adds a point to every latitude row, so this is the more expensive of the two counts. |
-| `height_segments` | int | `16` | 2 to 512 | Rows of latitude from pole to pole, so this is how round the profile reads from the side. The minimum is 2, which gives a bipyramid: two cones meeting at the equator. The default 16 against 32 columns keeps the quads roughly square, this axis spanning half a turn against the other's full one. |
-
-*Bypassed: emits nothing.*
-
-### Torus <a id="torus"></a>
-
-`torus` · v2 · Primitives · placed inside a geo
-
-A torus, a donut, centred on the origin and swept around the Z axis so it lies in the XY plane. Normals point radially out of the tube and are exact, so it shades smooth.
-
-Reach for it for rings, tyres, and handles, and as a test object: it curves in two directions and carries a clean UV grid, which makes it an honest check of normals, texture mapping, or a displacement before you commit to real geometry.
-
-The two segment counts are named the opposite way round from most people's first guess. `radial_segments` subdivides the tube's cross-section, how round the tube is; `tubular_segments` subdivides the sweep, how round the ring is. The defaults, 16 and 32, give 561 points and 1024 triangles. Like `plane` it stands upright: the hole faces along Z, not Y.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `radius` | float | `0.5` | 0.001 to 10000 | meters; Distance from the centre of the torus out to the centre of the tube, in metres. It is the ring's radius, not the outer edge: the silhouette reaches radius + tube, so the default 0.5 against a 0.2 tube measures 0.7 from the origin. |
-| `tube` | float | `0.2` | 0.001 to 10000 | meters; Radius of the tube's cross-section, in metres, measured out from the ring. It eats the hole from both sides: the hole's radius is radius - tube, so at tube = radius the hole shuts completely and above that the surface passes through itself. |
-| `radial_segments` | int | `16` | 3 to 1024 | Facets around the tube's cross-section, so this is how round the tube itself is. The minimum of 3 gives a tube of triangular section. This is the cross-section, not the sweep: the sweep is `tubular_segments`. |
-| `tubular_segments` | int | `32` | 3 to 1024 | Facets around the sweep, so this is how round the ring is. The minimum of 3 bends the tube into a triangle. It usually wants to be the higher of the two counts -- the defaults are 32 against 16 -- because the sweep covers the longer distance. |
-
-*Bypassed: emits nothing.*
-
-### Torus Knot <a id="torus_knot"></a>
-
-`torus_knot` · v2 · Primitives · placed inside a geo
-
-A tube swept along a (p, q) torus knot: a closed curve that winds p times around the Z axis while winding q times through the ring's hole. The default (2, 3) is the trefoil.
-
-It is mostly a showpiece and a test object. Its curve turns through every orientation, which makes it the honest check for a shader, a normal map, or a deform -- the kind of thing a box or a sphere would let pass unnoticed.
-
-It is far and away the heaviest primitive here. The defaults, 128 tubular by 32 radial segments, come to 4257 points and 8192 triangles, about eight times the sphere, and both counts reach 2048. They multiply, so trim `radial_segments` before `tubular_segments`: the sweep needs its samples to keep the curve smooth, the cross-section rarely needs all 32.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `radius` | float | `0.5` | 0.001 to 10000 | meters; Scales the whole knot curve, in metres. It is not an outer radius: the curve's distance from the Z axis rides between 0.5x and 1.5x this value as it winds, so the silhouette reaches about 1.5 x radius, plus `tube`. |
-| `tube` | float | `0.2` | 0.001 to 10000 | meters; Radius of the swept tube's cross-section, in metres. Nothing checks the knot for self-clearance, so once this grows large against `radius` neighbouring passes of the curve simply intersect each other. |
-| `p` | int | `2` | 1 to 10 | How many times the curve winds around the Z axis before it closes. With `q` it picks the knot: (2, 3) is the trefoil, (2, 5) the cinquefoil. Keep it coprime with `q` -- a shared factor makes the curve retrace its own path instead of tying a new knot. |
-| `q` | int | `3` | 1 to 10 | How many times the curve winds through the ring's hole before it closes. Raising it against a fixed `p` adds lobes. As with `p`, a factor shared between the two retraces the curve: it is covered gcd(p, q) times, laying that many coincident copies of the tube on the same path. |
-| `tubular_segments` | int | `128` | 3 to 2048 | Samples taken along the knot curve. This is what keeps the curve itself smooth, and it needs to be generous because the curve is long and twists constantly: hence 128 by default, against 32 for the cross-section. |
-| `radial_segments` | int | `32` | 3 to 2048 | Facets around the tube's cross-section, the same meaning it has on `torus`: it makes the tube round, not the curve. When the mesh is too heavy this is usually the cheaper of the two to cut. |
-
-*Bypassed: emits nothing.*
-
-### Voronoi <a id="voronoi"></a>
-
-`voronoi` · v1 · Primitives · placed inside a texture network
-
-Worley / Voronoi cellular noise: one jittered feature point per lattice cell, read back per texel as a distance falloff, a per-cell value, or the cell edges.
-
-A staple of stone, scale, crackle, and organic-cell texturing. Feed the Distance pattern into `levels` for cracked-earth or reptile masks, the Cell ID pattern into `mix` for a random per-cell tint, or the Edges pattern as a wear or grout mask.
-
-The output is opaque grey: R, G and B carry the same value and alpha is 1, so this is a scalar field rather than a color. It is deterministic in the seed and, like `noise`, does not tile at the image edge.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `width` | int | `512` | 16 to 2048 | Pixels across the generated image's width. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `height` | int | `512` | 16 to 2048 | Pixels across the generated image's height. Independent of the other axis, so a non-square image is fine, but the pattern is laid out in normalized coordinates and stretches to fit rather than staying square. The ceiling is 2048, the working resolution the texture context cooks at; these are single-threaded CPU loops, so doubling both dimensions quadruples the pixels a cook touches. |
-| `scale` | float | `8.0` | 0.5 to 64 | How many cells span the image: 8 scatters an 8x8 lattice of feature points whatever the pixel size. Raise it for smaller, denser cells, lower it for a few big ones. The count is the same on both axes, so a non-square image gets stretched cells. |
-| `seed` | int | `0` | 0 to 9999 | Selects where the feature points land inside their cells. Any change rescatters them into a new pattern rather than shifting the old one, and the same seed always cooks the same pixels, so a saved scene reproduces exactly. |
-| `jitter` | float | `1.0` | 0 to 1 | How far each feature point strays from its cell centre: 0 pins every point to the centre for a regular grid, 1 lets it fall anywhere in the cell for a fully irregular pattern. |
-| `metric` | enum (euclidean / manhattan / chebyshev) | `euclidean` |  | The distance measure that decides which feature owns a texel: Euclidean gives round cells, Manhattan diamond-shaped ones, and Chebyshev square ones. It reshapes both the cells and the Distance falloff. |
-| `pattern` | enum (distance / cell_id / edges) | `distance` |  | What each texel stores: Distance is the nearest-feature distance (a cellular falloff, dark at the centres), Cell ID is a flat hashed grey per cell (a random mask), and Edges draws bright lines along the cell boundaries. |
-
-*Bypassed: emits nothing.*
-
 ## Utility
 
 ### Bounds <a id="bounds"></a>
 
-`bounds` · v1 · Utility · placed inside a geo
+`bounds` · v2 · Utility · placed inside a geo
 
-Emits the input's axis-aligned bounding box as geometry: a solid box spanning the input's extents, or a small marker cube sitting at its centre. It measures the input and replaces it; the box is the output, not an overlay on the original.
+Emits the input's axis-aligned bounding box as geometry: a solid box spanning the input's extents, or a single point primitive sitting at its centre. It measures the input and replaces it; the box is the output, not an overlay on the original.
 
 This is the measuring tape. Tap it off a chain to see how big something actually is, where its centre really sits, or whether two parts occupy the space you think they do -- `merge` the bounds with the model it measured and you can eyeball the fit directly. Bypassing it passes the input through, which makes it cheap to leave wired in as an inspection tap.
 
-The box is axis-aligned in object space, so a diagonally oriented model gets a box much larger than the model itself; that is the AABB being honest, not a bug. Both modes emit solid triangulated boxes, including Center: there are no line or point primitives to draw a truer marker with, so a small cube stands in. An empty input warns and emits nothing rather than boxing the fallback bounds into a confident unit cube around nothing.
+The box is axis-aligned in object space, so a diagonally oriented model gets a box much larger than the model itself; that is the AABB being honest, not a bug. Center mode's point draws at the renderer's uniform on-screen point size and is not pickable in the viewport (select it on the node canvas). An empty input warns and emits nothing rather than boxing the fallback bounds into a confident unit cube around nothing.
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
@@ -1298,8 +1664,7 @@ The box is axis-aligned in object space, so a diagonally oriented model gets a b
 
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
-| `mode` | enum (box / center) | `box` |  | Box emits the bounding box itself, matching the input's extents on every axis. Center discards the size and emits a fixed-size marker cube at the box's centre, for when the pivot is what you are chasing rather than the volume. |
-| `marker_size` | float | `0.1` | 0.001 to 100 | meters; Edge length of the centre marker cube, in metres. It is absolute, not relative to the input, so a marker sized for a doorknob vanishes inside a building. Only read in Center mode. |
+| `mode` | enum (box / center) | `box` |  | Box emits the bounding box itself, matching the input's extents on every axis. Center discards the volume and emits a single point primitive at the box's centre, for when the pivot is what you are chasing rather than the extents. |
 
 *Bypassed: passes `geometry` straight through.*
 
@@ -1329,53 +1694,6 @@ Near Clip and Far Clip currently do nothing -- a pane takes this camera's positi
 | `gizmo_size` | float | `1.0` | 0.1 to 10 | How big the wireframe frustum is drawn, in world metres. Purely cosmetic: it has no effect on what the camera sees or renders. Raise it when the gizmo is lost in a large scene, lower it when it swamps a small one. |
 
 *Bypassed: emits nothing.*
-
-### Export Geometry <a id="geo_export"></a>
-
-`geo_export` · v1 · Utility · placed inside a geo
-
-Writes the geometry reaching it out to a file -- OBJ, STL, PLY, or GLB -- and passes that same geometry on unchanged. The output is the input by refcount, not a copy.
-
-Because it passes through, it taps a chain rather than terminating one: drop it partway down and the nodes after it never notice. That makes it cheap to leave several in a network at the points worth exporting, each with its own format and name, and press whichever you need. Saving is a button, not a side effect of cooking -- the node never writes a file on its own.
-
-Materials do not export. Every writer here takes positions, normals, UVs, and triangles and nothing else, so a textured model exports as bare geometry, silently, in all four formats -- including GLB, which is perfectly capable of carrying them. Material export is a known gap, not a property of the formats. The button exports what the node last cooked, so it reports having nothing to export rather than writing an empty file.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to write out. It also leaves by the output port untouched, so this node taps a chain rather than ending it. Unconnected, there is nothing to export. |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `format` | enum (obj / stl / ply / glb) | `glb` |  | Which writer encodes the file. glTF Binary is the default and keeps the most: one file, positions, normals, and UVs, one node per mesh. OBJ keeps the same attributes as text, one `o` block per mesh. PLY merges every mesh into one vertex/face list, and only writes normals and UVs if every mesh has them. STL is the lossiest: triangles and nothing else, no meshes, no UVs, with facet normals recomputed on the way out. None of the four write materials. |
-| `filename` | text | `export` |  | The base name for the saved file, without an extension -- the chosen format supplies that. Left empty it falls back to 'export'. |
-| `save` | action | `false` |  | Encodes what this node last cooked and hands it to the browser's save dialog. It is a button, not a setting: nothing is stored, and nothing is written until you press it and pick a destination. It exports the current cooked result, so a node that has not cooked yet reports that there is nothing to export rather than writing an empty file. |
-
-*Bypassed: passes `geometry` straight through.*
-
-### Export Image <a id="image_export"></a>
-
-`image_export` · v1 · Utility · placed inside a texture network
-
-Writes the image reaching it out to a PNG or JPEG file, and passes that same image on unchanged. The counterpart to `geo_export`, for texture networks.
-
-It taps a chain rather than terminating one, so it drops in partway down a texture network without disturbing what follows: leave one at each stage worth baking out. Saving is a button, never a side effect of cooking, so a texture network does not litter your disk while you tweak it.
-
-It exports at whatever resolution the chain cooked at, which is the working resolution and not necessarily the one you want on disk -- if you need a specific size, set it upstream. Choosing JPEG discards the alpha channel outright, flattening transparency, which matters when the map you are baking uses it.
-
-| Port | Direction | Type | Notes |
-|---|---|---|---|
-| `image` | in | Image | required; The image to write out. It also leaves by the output port untouched, so this node taps a texture chain rather than ending it. Unconnected, there is nothing to export. |
-| `image` | out | Image | The input image, passed straight through. |
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `format` | enum (png / jpg) | `png` |  | PNG is lossless and keeps the alpha channel: the right default for a map that will drive a material. JPEG is lossy and has no alpha -- transparency is flattened away on write -- so keep it for reference images and previews rather than working textures. |
-| `quality` | int | `90` | 1 to 100 | The JPEG quality factor, 1 to 100: higher is a bigger file with fewer compression artifacts. Only read when Format is JPEG, and hidden otherwise, since PNG has no equivalent knob. |
-| `filename` | text | `texture` |  | The base name for the saved file, without an extension -- the chosen format supplies that. Left empty it falls back to 'export'. |
-| `save` | action | `false` |  | Encodes what this node last cooked and hands it to the browser's save dialog. It is a button, not a setting: nothing is stored, and nothing is written until you press it and pick a destination. It exports the current cooked result, so a node that has not cooked yet reports that there is nothing to export rather than writing an empty file. |
-
-*Bypassed: passes `image` straight through.*
 
 ### Note <a id="note"></a>
 
@@ -1413,25 +1731,6 @@ Nothing about it is inert to the graph, only to the geometry. It is a real node 
 
 *Bypassed: passes `geometry` straight through.*
 
-### Render <a id="render"></a>
-
-`render` · v1 · Utility · placed scene
-
-Holds a render setup: which camera to shoot through and at what resolution. It carries settings and nothing else -- no ports, no cook, no output. Pressing Render jumps the active viewport to the chosen camera and opens the screenshot dialog at this resolution, where you review the frame and choose whether to save it.
-
-It lives at the object level beside the cameras and lights it refers to, and it is how a shot stops being something you re-find by orbiting. Point it at a `camera` node and the same framing comes back every session; keep several around, one per shot, each named for what it captures.
-
-A capture is capped at 4 megapixels. The width and height go up to 4096 each, but anything past the cap is scaled down to fit, preserving aspect -- so asking for 3840x2160 does not get you a 4K frame, and the result tells you the size it really made. The limit is deliberate: larger captures can lose the WebGPU device outright, and there is no recovery from that on the web yet.
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `camera_path` | nodePath | `null` |  | Which camera to render through, picked by path from the cameras in the scene -- a reference, not a wire. Left unset the render comes from the current viewport view, wherever you last orbited it to, which is convenient but not repeatable. Point it at a camera to pin the shot down. |
-| `width` | int | `1920` | 16 to 4096 | Output width in pixels. Together with Height it also fixes the aspect ratio the camera frames at, so changing it changes the composition, not just the file size. |
-| `height` | int | `1080` | 16 to 4096 | Output height in pixels. Note that width times height is capped at 4 megapixels on the way to the GPU: ask for more and the capture is scaled down to fit, keeping the aspect ratio, and reports the size it actually produced. |
-| `render` | action | `false` |  | Jumps the active viewport to the chosen camera and opens the screenshot dialog at this resolution. Nothing is written until you save from there. |
-
-*Bypassed: cannot be bypassed.*
-
 ### Switch <a id="switch"></a>
 
 `switch` · v1 · Utility · placed inside a geo
@@ -1452,4 +1751,32 @@ Selection is positional, and this is the part that surprises people. The index a
 | `index` | int | `0` | 0 to 255 | Which input wire to pass through, counting from 0 in wire order. Past the last connected wire it clamps to that wire and warns rather than emitting nothing. Landing on a wire whose upstream produced no geometry yields empty, never the neighbouring branch. |
 
 *Bypassed: passes `inputs` straight through.*
+
+### Validate <a id="validate"></a>
+
+`validate` · v2 · Utility · placed inside a geo
+
+Runs the Solarxy validation checks over the input and emits what it finds on the `report` output, while the geometry itself passes through on `geometry` completely unchanged. Each toggle turns on a group of related checks rather than a single one.
+
+It is the only node with two outputs, and that is what makes it droppable into the middle of a chain you have already built: wire it between a modeling branch and an output and the result is identical, you just gain the report. Put one after an import to see what the file arrived with; the fixes usually live in `compute_normals` and `uv_project`.
+
+Nothing here repairs anything, so a reported problem stays reported until you add the node that fixes it. Above 250,000 input triangles the checks move off the cook thread onto a background worker, so on heavy geometry the report lands a moment after the geometry does.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry to validate (passed through unchanged). |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+| `report` | out | Report | The issues found: what went wrong, how bad it is, and which mesh it belongs to, one row each. Empty when every enabled check passed. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `normals` | bool | `true` |  | Flags a mesh whose normal count disagrees with its vertex count, and triangles whose stored normals point away from the surface their winding describes (more than about 120 degrees off). Inside-out geometry is the usual cause and `compute_normals` with Flip Orientation is the usual fix. |
+| `uvs` | bool | `true` |  | Flags a UV buffer whose length disagrees with the vertex count. Geometry carrying no UVs at all is not flagged by default: that warning normally depends on the source file format expecting them, and cooked geometry has no source format. Turn on Require UVs to flag it anyway. Use `uv_project` to add UVs. |
+| `require_uvs` | bool | `false` |  | Off by default. When on, flags any mesh with no texture coordinates at all, regardless of source format, so you can ask whether cooked geometry lacks UVs before texturing or exporting it. Leave it off for procedural geometry that is legitimately UV-less. Only has an effect while UVs is on. |
+| `topology` | bool | `true` |  | Flags the structural defects: an empty or non-triangulated index buffer, an index pointing past the end of the vertices, zero-area triangles, edges shared by three or more triangles, and boundary edges. Boundary edges mean an open mesh, which warns here with no way to allow it, so expect them on a plane or a scan. |
+| `materials` | bool | `true` |  | Flags a mesh pointing at a material index its set does not have. `merge` already clears such a reference to none as it concatenates, so in practice this catches imports. |
+| `budget` | bool | `true` |  | Turns the Budget comparison on. It is on by default but silent until Budget itself is above 0, so switching it off only matters once you have set a number. |
+| `triangle_budget` | int | `0` | 0 to 2000000000 | How many triangles this geometry is allowed. 0 means no limit, which is why the check says nothing until you set one. Going over is a warning up to 20 percent above the number and an error beyond that. The count is the whole input set, not per mesh. |
+
+*Bypassed: passes `geometry` straight through.*
 

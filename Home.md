@@ -15,11 +15,11 @@ It is built for **3D artists, game developers, and pipeline engineers** who need
 
 ## Three ways to run it
 
-As of v0.7.0 the same Rust core powers three surfaces:
+The same Rust core powers three surfaces:
 
 - **`solarxy`** - the native GUI viewer (window, PBR rendering, sidebar, inspection overlays).
 - **`solarxy-cli`** - the terminal companion (`analyze` TUI / JSON export, `view` mode that launches the GUI, `--update`).
-- **[Solarxy Web](Solarxy-Web)** - the viewer, validator and review toolset in the browser on WebGPU, plus **node-based parametric modelling** (a public beta). Nothing to install; see [Solarxy Web](Solarxy-Web).
+- **[Solarxy Web](Solarxy-Web)** - the viewer, validator and review toolset in the browser on WebGPU, plus **node-based parametric modelling** with points, polylines and per-point attributes as of v0.8.0 (a public beta). Nothing to install; see [Solarxy Web](Solarxy-Web).
 
 Native install channels (Homebrew Cask, Flathub, winget, MSI) install the desktop binaries side-by-side; CLI-only paths exist for headless servers and CI. See [Installation](Installation).
 

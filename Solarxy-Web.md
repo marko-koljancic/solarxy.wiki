@@ -30,15 +30,18 @@ If it will not run for you, the [desktop app](Installation) does everything the 
 
 Everything the desktop viewer does - PBR rendering, the inspection modes, UV overlap, validation overlays, HDRI/IBL, split viewports, and the [review system](Review-System) - **plus a node graph** for building and modifying geometry parametrically:
 
-- **Parametric primitives and modifiers.** Boxes, spheres, tori and more, fed through transforms, arrays, mirrors, booleans-to-come, materials and UV projection. Every node is non-destructive; change a parameter upstream and everything downstream recooks.
+- **Parametric primitives and modifiers.** Boxes, spheres, tori and more, fed through transforms, arrays, mirrors, materials and UV projection. Every node is non-destructive; change a parameter upstream and everything downstream recooks.
+- **Points, lines and attributes** *(new in 0.8.0)*. Geometry carries named attributes on points and primitives; point clouds and polylines render beside meshes with per-point color end to end. `scatter` sprays points over any surface, `copy_to_points` stamps a template onto them, and the attribute nodes (`create`, `randomize`, `promote`, `copy`, `from_image`) write and move lanes. Inspect every value in the **Attributes pane** spreadsheet, or toggle per-point labels, point numbers and vector arrows right in the viewport.
 - **Typed connections.** Ports are typed and colour-coded; an illegal connection is rejected with feedback, and a lossy one is ringed.
 - **Subflows.** A `geo` container opens its own canvas, so a complex object is one tidy node in the scene.
 - **Imports as nodes.** OBJ, STL, PLY and glTF/GLB load through import nodes and flow into the graph like any other geometry.
 - **Typed contexts** *(new in 0.7.1)*. Beside the geometry graph sit dedicated **material networks** (`matnet`: principled, matcap, toon, unlit surfaces) and **texture networks** (`texnet`: generators, adjustments and composites cooked on the CPU). Materials and textures are referenced by path, not wired across contexts.
 - **Cameras as nodes** *(new in 0.7.1)*. Any pane can look through a camera node - focal length, sensor width and projection are parameters like any other - and a turntable export writes WebM, MP4 or a PNG sequence.
-- **Export as nodes** *(new in 0.7.1)*. `geo_export` writes OBJ, STL, PLY or GLB from any point in a chain; `image_export` writes PNG or JPEG from a texture network. The geometry writers ship geometry only today; material export is on the backlog.
+- **Export as nodes**. `geo_export` writes OBJ, STL, PLY or GLB from any point in a chain; `image_export` writes PNG or JPEG from a texture network. As of 0.8.0 the writers carry materials too: OBJ+MTL as a zip, GLB with the full PBR material table and embedded textures, and vertex colors round-trip through PLY and glTF.
 
 The full catalogue is the [Node Reference](Node-Reference), which is generated from the application itself so it never drifts - and every node documents itself in the app: select it and press `I`.
+
+**The workspace bends to the task.** Six desk presets (Default, Modeling, Review, and 0.8.0's Technical, LookDev and UV / Texturing) arrange the panels per workflow, and you can save your own. A searchable **Tree panel** outlines the whole scene; any panel maximizes with a click or the backtick key; and the viewport answers 3ds Max-style view keys - `T`/`F`/`L`/`B` for the axis views, `P`/`O` for projection, `Z` to fit.
 
 New here? **[Tutorial: Your First Scene](Tutorial-Your-First-Scene)** goes from an empty canvas to an exported object in ten minutes, and **Help → Take the Tour** walks the interface in the app itself.
 
@@ -55,7 +58,7 @@ New here? **[Tutorial: Your First Scene](Tutorial-Your-First-Scene)** goes from 
 
 - **Chrome and Edge are the tested browsers.** Safari and Firefox may work but are less exercised.
 - **Very large imports** (hundreds of MB) load, but responsiveness on them has not been tuned.
-- Some Tier-2 modelling nodes (extrude, boolean, scatter) are not in this release; see the roadmap in [Release Notes](Release-Notes).
+- Some Tier-2 modelling nodes (extrude, boolean) are not in this release; see the roadmap in [Release Notes](Release-Notes).
 
 ## Reporting problems
 
