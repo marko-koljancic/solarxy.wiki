@@ -43,10 +43,12 @@ it all render - then inspect every value in the new **Attributes pane**.
   virtualized so a hundred-thousand-point scatter scrolls smoothly.
 - **Attribute visualization in the viewport** - a strip on the viewport's
   right edge toggles per-point value labels, point numbers, and vector
-  arrows for any attribute, tracking the camera live. **Every point gets a
-  label by default** (up to a 2048-pin budget; denser scenes sample and say
-  so with a quiet "N of M pts" notice), with five curated color ramps and
-  vector scale/normalize controls in the settings popover.
+  arrows for any attribute. **Labels draw on the GPU**: values render as
+  signed-distance-field glyphs straight from the renderer, so **every
+  point gets a label by default** up to a 16,384-label budget (denser
+  scenes sample and say so with a quiet "N of M pts" notice), tracking
+  the camera with zero per-frame CPU cost. Five curated color ramps and
+  vector scale/normalize controls live in the settings popover.
 
 ### A viewport that behaves
 
@@ -61,6 +63,10 @@ it all render - then inspect every value in the new **Attributes pane**.
 - **Max-style view keys** - over the viewport: **T** top, **F** front,
   **L** left, **B** bottom, **P** perspective, **O** orthographic, **Z**
   fit (formerly F). Over the nodes pane, **F** fits the graph in view.
+- **Transform gizmos work in axis views** - the picking ray is now
+  projection-correct, so dragging the in-plane gizmo arrows and planes
+  moves objects in Front, Top, and Left views (and picking and review
+  anchoring are exact under orthographic cameras everywhere).
 - **Camera-correct scene files** - a scene saved in a top or bottom view
   reloads with the exact camera it was saved in.
 
@@ -73,7 +79,9 @@ it all render - then inspect every value in the new **Attributes pane**.
   pane plus the texture viewer). Six presets total, and your own saved
   desks keep working.
 - **A scene Tree panel** - the whole scene as a searchable, collapsible
-  outline with context-colored chips; double-click to reveal or dive.
+  outline with context-colored chips; double-click to reveal or dive. It
+  opens fully expanded, and two quiet header buttons expand or collapse
+  everything at once.
 - **Maximize any panel** - a maximize/restore toggle on every panel group,
   and backtick maximizes the panel under the cursor (Esc restores). Closed
   core panels reopen from the Desks menu, which now checkmarks all of them.
