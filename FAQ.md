@@ -148,4 +148,85 @@ name in **Edit → Preferences… → Interface → Reviewer name**, or add
 `[review].author = "Your Name"` to your `config.toml`. See
 [Review System → Author attribution](Review-System#author-attribution).
 
+## My rect-area light barely lights anything. <a id="area-light-dim"></a>
+
+Almost always the panel is small, far away, or both. An area light is not
+a point light with a size attached: how bright it is at a surface depends
+on how much of that surface's sky the rectangle covers. A 0.3 m panel three
+metres away covers well under one percent of it, so it is genuinely,
+correctly dim.
+
+Make the panel bigger, move it closer, or raise Intensity a long way. A
+softbox one to four metres across, placed within a few metres of the
+subject, behaves the way you would expect. Intensity values that looked
+right on a `point_light` will look far too low here.
+
+Also worth checking: a rect-area light emits from **one face only** unless
+you turn on Two Sided. Unrotated it faces straight down, so anything above
+it is unlit. Turn on Show Helper and the stub on the rectangle points the
+way it emits.
+
+## Why does my expression say the input is not connected? <a id="expression-not-connected"></a>
+
+`npoints()`, `bbox()`, `centroid()` and the other geometry queries read the
+node's **own default geometry input**. On a node with nothing plugged in -
+a `box`, or an unwired modifier - there is no geometry to measure, so the
+expression fails and the node badges rather than quietly answering `0`.
+
+That is deliberate: `0` is a plausible-looking number that would flow on
+into a clamp and produce an object you cannot see, with nothing on screen
+saying why. Wire the node up, or use `ch()` to read a parameter instead,
+which does not need geometry. See [Expressions](Expressions).
+
+## Playback is really slow. Is something broken? <a id="slow-playback"></a>
+
+Probably not. Solarxy advances **one frame per tick** rather than skipping
+to keep up with the wall clock, so a scene that is expensive to cook plays
+slowly instead of dropping frames. You see every frame; it just takes as
+long as the cooking takes.
+
+That is a deliberate trade for a modeling tool: you are watching the
+geometry, not hitting a broadcast deadline, and it is also what makes frame
+90 look identical every time you visit it.
+
+If it is too slow to work with, the fix is upstream of the clock. A wrangle
+warns once it is running over about 50,000 elements, which is usually the
+culprit; fewer scattered points or a lighter program will do it. See
+[Runtime and playback](Runtime-And-Playback).
+
+## Why does my exported bundle show a blank page? <a id="bundle-blank"></a>
+
+The most common cause by far is opening `index.html` straight from your
+file manager. The address bar will say `file://`, and browsers refuse to
+load an ES module or fetch wasm from there. It is a browser security rule,
+not something the bundle can work around.
+
+Serve the folder over HTTP instead. From inside it:
+
+```
+python3 -m http.server 8000
+```
+
+then open `http://localhost:8000`.
+
+If it is served over HTTP and still blank, check the browser: the bundle
+needs WebGPU, so current Chrome or Edge, or Safari 26 and later. The page
+says so when WebGPU is missing rather than showing nothing. See
+[Publishing a scene](Publishing-A-Scene).
+
+## My wrangle says an attribute is not on the incoming geometry. <a id="wrangle-missing-attr"></a>
+
+Reading `@something` that the input does not carry is an error, on purpose,
+for the same reason the geometry queries do not answer `0`: a silent
+default would flow downstream and produce a wrong result with nothing on
+screen explaining it.
+
+Writing is different. Assigning to a lane that does not exist **creates**
+it, at the width of whatever you assigned. So `@heat = 1;` is fine on any
+geometry, while `@heat = @heat + 1;` needs a `@heat` to already be there.
+
+Check the spelling against the **Attributes** pane, which lists exactly
+what is on the geometry at that point in the graph. See
+[Attribute Wrangle](Attribute-Wrangle).
+
 **See also:** [Troubleshooting](Troubleshooting) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Quickstart](Quickstart) · [User Guide](User-Guide)

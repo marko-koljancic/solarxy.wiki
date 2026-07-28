@@ -6,6 +6,188 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
+## v0.8.1 - Expressions, wrangles, playback and publishing (July 2026)
+
+The release where a Solarxy scene stops being a static arrangement of
+settings and starts being something that computes, moves, and can leave the
+editor.
+
+Parameters learn to compute: any numeric parameter can hold a **formula**
+that reads other nodes and measures its own geometry. The **attribute
+wrangle** takes the same language down to the level of a single point. A
+**scene clock** gives both of them something that moves. And **web export**
+puts the result on a URL, so somebody who has never heard of Solarxy can
+watch it in a browser tab.
+
+Those four are one story, which is why they ship together. An expression
+engine without a clock computes only static relationships; a clock with
+nothing to drive is a toy; and both stay invisible to anyone but the author
+until a scene can leave the editor.
+
+Alongside them, `rect_area_light` stops pretending: it shades as a real
+rectangle, so a softbox finally behaves like one.
+
+### Expressions
+
+- **Formulas on any numeric parameter.** Hover a parameter, click the `=`,
+  and type. Arithmetic, comparisons, a ternary, vector components, and
+  around thirty functions (`clamp`, `fit`, `lerp`, `noise`, `rand`,
+  `normalize`, `set`, the trigonometry set, and more). The value it
+  resolves to is shown live beneath the field.
+- **Read other nodes** with `ch("box1/width")`, by relative, sibling,
+  parent or absolute path. **Rename a referenced node and the expressions
+  pointing at it are rewritten**, inside the rename's own undo step.
+  Circular references are refused as you write them, not when they cook.
+- **Measure your geometry** with `npoints()`, `nprims()`, `nmeshes()`,
+  `centroid()` and `bbox("size" | "center" | "xmin" | ...)`, evaluated
+  against whatever is plugged into the node.
+- **Nodes get unique auto-numbered names** (`sphere1`, `sphere2`), because
+  expressions address nodes by name. Names are unique per network; old
+  scenes keep the names they had and are never silently rewritten.
+- `$T`, `$F` and `$FPS` read the scene clock, so an expression can animate.
+
+Full details in **[Expressions](Expressions)**.
+
+### Attribute wrangle
+
+- **A new `attribute_wrangle` node** runs a small
+  program once per point or primitive. `@Cd = set(@P.x + 0.5, @P.y + 0.5,
+  @P.z + 0.5);` colours geometry by position and shows immediately;
+  `@P = @P * (1 + 0.1 * sin(length(@P) * 8 + $T));` ripples a surface as it
+  plays.
+- **The same language as expressions**, not a second one: the same
+  operators, the same thirty-odd functions, `ch()` to read another node,
+  and `npoints()` to measure your own geometry all work inside a program.
+- **The element scope** is `@P`, `@N`, `@Cd`, `@uv`, the `@ptnum` /
+  `@numpt` counters, and any attribute already on the input. A lane that
+  does not exist is created at the width of its first assignment.
+- **Typed locals** (`float`, `vector2`, `vector`, `vector4`) and
+  statements separated by `;`. No `if` and no `for`, deliberately, so a
+  program's cost cannot run away on a cook that shares a thread with the
+  viewport; the `? :` conditional covers branching values.
+- **A parse error names the line and column** and underlines the token it
+  choked on. Arithmetic edges such as dividing by zero are *not* errors, so
+  one bad point cannot blank a scene.
+- **The field is a real editor**: completion for builtins, clock variables
+  and the attribute lanes actually on the incoming geometry; bracket
+  matching and auto-close; `Ctrl/Cmd + /` to comment; `Ctrl/Cmd + F` to
+  find. Word wrap, line numbers and font size are in
+  Preferences > Display.
+- Two nodes now read what a wrangle can write: **`copy_to_points` takes a
+  per-point `pscale`** (multiplying its own Scale, so that parameter stays
+  a global dial), and **`scatter` takes a density attribute** that biases
+  where its points land.
+
+Full details in **[Attribute Wrangle](Attribute-Wrangle)**.
+
+### Playback
+
+- **A scene clock**, with a **playbar** under the viewport: play,
+  pause, stop, step, a frame field, the frame range, fps, and Once / Loop /
+  Ping-pong. `Space`, `,`, `.` and `Home` drive it.
+- **One tick is one frame**, not however many seconds have passed. So `$T`
+  is exactly `$F / $FPS` and **frame 90 always looks the same**, on any
+  machine, however long the cook took. A heavy scene plays slowly rather
+  than dropping frames, which for a modeling tool is the right way round:
+  the clock will not advance while the previous frame is still cooking, so
+  the frame counter never runs ahead of the picture. Scrubbing is not paced
+  this way; drag the playhead and you get the frame you asked for.
+- **Only what reads time recooks.** A scene with no `$T` anywhere costs
+  nothing per frame.
+- **The frame range, fps, loop mode and autoplay save with the scene;
+  whether you were playing does not.** A file always reopens stopped at the
+  start of its range, so it reloads to the same picture every time. Scenes
+  from 0.8.0 and earlier open with the defaults and need no conversion.
+
+Full details in **[Runtime and playback](Runtime-And-Playback)**.
+
+### Publishing a scene
+
+- **File > Export web bundle...** writes a zip that runs your scene on any
+  static host. No install, no account, nothing to configure.
+- **It carries the engine, not a recording**, so an expression-, wrangle-
+  or clock-driven scene keeps computing in the published page.
+- Options for the page: allow autoplay, show playback controls, spin a
+  turntable, set the background. `solarxy-player.json` in the bundle lets
+  you change any of them later without re-exporting.
+- The included `scene.slxy` is an ordinary scene file, so a bundle doubles
+  as a way to hand work to somebody who might want to edit it.
+- About **1.6 MB** compressed. It must be served over HTTP; opening
+  `index.html` from disk will not work, and the page says so.
+
+Full details in **[Publishing a scene](Publishing-A-Scene)**.
+
+### Physically based area lights
+
+- **`rect_area_light` v3** shades through linearly transformed cosines
+  against the rectangle's four corners, instead of approximating it as a
+  point light at its centre. Width and Height now reach the shading: widen
+  the panel and the specular highlight spreads and the terminator softens,
+  make it long and thin for a strip light.
+- **Rotate is back**, and a new **Two Sided** toggle lets the panel emit
+  from both faces. Rotation was removed in v2 precisely because nothing
+  read it; it returns now that something does.
+- The viewport helper draws the same rectangle the shading integrates, so
+  what you see is where the light is.
+- **Still no shadows from area lights.** The exclusive shadow caster stays
+  with the punctual lights, so a rect-area light lights through geometry.
+
+**A note on intensity.** An area light is not a point light with a size.
+Its brightness at a surface depends on how much of the sky the panel covers
+from there, so a small panel far away is genuinely dim and a large one
+close by is genuinely bright. Expect to use different intensity values than
+you would for a `point_light`.
+
+### A place to keep text
+
+- **A Text panel**, from the Desks menu. Somewhere to keep a wrangle
+  program you are reusing, a note to your future self, or a fragment you
+  are still working out, kept inside the scene file rather than in a
+  scratch buffer that closes with the tab. It lists every snippet in the document,
+  whatever network each one lives in.
+- **A snippet is a `text` node** (the registry goes to 76), which is why it
+  saves, undoes, copies and pastes like everything else rather than
+  needing its own machinery. Set a snippet's language to Wrangle for
+  syntax highlighting and completion, or leave it Plain for prose.
+- **Solarxy does not run snippets.** This is storage. To use one, paste it
+  into an `attribute_wrangle` or an expression field.
+
+### Smaller things
+
+- **Point size is a preference.** Rendered points were a fixed 6 px; the
+  size is now yours to set (Preferences > Display), which matters as soon
+  as a scatter and a debug marker are on screen together.
+- **OBJ files carry vertex colours.** The unofficial `v x y z r g b` form
+  that scanners and MeshLab write is now read, decoded the same way PLY's
+  colours are, so the same scan exported to either format imports
+  identically. The import node gains the Vertex Colors toggle PLY has.
+- **The transform gizmo dims an axis pointing at the camera**, the way 3ds
+  Max does. A view-parallel arrow has almost no screen extent, so dragging
+  it is guesswork; the cue says so before you try. Picking is unchanged, so
+  a dimmed axis still works if you want it.
+- **Every dialog is grouped into titled sections**, and every row carries a
+  tooltip explaining what it does. Escape now closes an open tooltip or
+  dropdown rather than the dialog holding it, so asking what a setting
+  means no longer costs you the edits you were making.
+- **Solarxy follows your operating system's theme** on a fresh profile.
+  The choice is called **Device**, and it tracks a light/dark schedule if
+  your OS has one.
+- **The playback strip is called the Playbar.** It was the "Transport Bar",
+  which named the mechanism rather than the thing.
+- **Camera and container nodes read as what they are.** A camera node
+  carries a centred viewfinder bump, a container a folder tab on its left,
+  both on the same body width as the lights beside them. The dashed border
+  that marked an empty container is gone; it flagged a normal state as a
+  problem.
+
+### What this release does not add to the desktop viewer
+
+Nearly all of it is **Solarxy Web only**, and the reason is the same
+throughout: the desktop viewer is not wired to the node engine, so it has
+no parameters to drive, no nodes to wrangle, no clock, and no light nodes
+to author. Desktop does receive the renderer work underneath (its lighting
+now runs in world space), and its output is unchanged.
+
 ## v0.8.0 - The first modeling wave (July 2026)
 
 Points become first-class. Geometry now carries **named attributes** on

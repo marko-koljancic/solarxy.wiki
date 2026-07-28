@@ -49,7 +49,25 @@ anywhere outside a text field.
 | `N` | Toggle the review panel |
 | `?` | Keyboard shortcuts overlay |
 | `Ctrl/⌘+,` | Preferences |
-| `Esc` | Cancel ladder: gizmo drag → note editor → re-anchor → review mode → maximized panel |
+| `Esc` | Cancel ladder: tooltip or dropdown → gizmo drag → note editor → re-anchor → review mode → maximized panel |
+
+**Playback** *(new in 0.8.1 — see [Runtime and playback](Runtime-And-Playback))*
+
+| Key | Action |
+| --- | --- |
+| `Space` | Play / pause the scene clock |
+| `,` / `.` | Step back / forward one frame |
+| `Home` | Stop and rewind to the start of the frame range |
+
+**In a code field** *(the wrangle editor and the Text panel, new in 0.8.1)*
+
+| Key | Action |
+| --- | --- |
+| `Ctrl/⌘+Enter` | Commit the edit without leaving the field |
+| `Esc` | Revert to the last committed value |
+| `Ctrl/⌘+F` | Find |
+| `Ctrl/⌘+/` | Toggle a comment on the selection |
+| `Ctrl/⌘+Z` | Undo within the field, before it is committed |
 
 **Over the node canvas**
 

@@ -6,7 +6,7 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 
 **This page is generated** from the node registry itself (`cargo run -p solarxy-graph --example gen_registry -- markdown`), so it cannot drift from the application. Do not edit it by hand: change the node's descriptor in `crates/solarxy-graph/src/nodes/` and regenerate.
 
-74 node types across 14 categories.
+76 node types across 15 categories.
 
 ## Contents
 
@@ -14,7 +14,10 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 [Brightness / Contrast](#brightness_contrast) · [Gamma](#gamma) · [Hue / Saturation](#hue_saturation) · [Invert](#invert) · [Levels](#levels)
 
 **Attribute**  
-[Attribute Copy](#attribute_copy) · [Attribute Create](#attribute_create) · [Attribute Promote](#attribute_promote) · [Attribute Randomize](#attribute_randomize) · [Attribute from Image](#attribute_from_image) · [Compute Normals](#compute_normals) · [UV Project](#uv_project)
+[Attribute Copy](#attribute_copy) · [Attribute Create](#attribute_create) · [Attribute Promote](#attribute_promote) · [Attribute Randomize](#attribute_randomize) · [Attribute Wrangle](#attribute_wrangle) · [Attribute from Image](#attribute_from_image) · [Compute Normals](#compute_normals) · [UV Project](#uv_project)
+
+**Cameras**  
+[Camera](#camera)
 
 **Composite**  
 [Blur](#blur) · [Height to Normal](#height_to_normal) · [Mix](#mix) · [Pack ORM](#pack_orm) · [Sharpen](#sharpen)
@@ -50,7 +53,7 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 [Displace](#displace) · [Transform](#transform)
 
 **Utility**  
-[Bounds](#bounds) · [Camera](#camera) · [Note](#note) · [Null](#null) · [Switch](#switch) · [Validate](#validate)
+[Bounds](#bounds) · [Note](#note) · [Null](#null) · [Switch](#switch) · [Text](#text) · [Validate](#validate)
 
 ## Adjust
 
@@ -264,6 +267,32 @@ Writing a reserved name with the wrong type is legal but inert (the node warns):
 
 *Bypassed: passes `geometry` straight through.*
 
+### Attribute Wrangle <a id="attribute_wrangle"></a>
+
+`attribute_wrangle` · v1 · Attribute · placed inside a geo
+
+Runs a small program once per point or per primitive, reading and writing attributes by name. This is the general-purpose attribute tool: where `attribute_create` writes a constant and `attribute_randomize` writes noise, a wrangle computes a lane from whatever else is on the geometry.
+
+`@Cd = set(@P.x + 0.5, @P.y + 0.5, @P.z + 0.5);` colours the geometry by position and shows immediately, because `@Cd` is the reserved colour lane the viewport already displays. `@P = set(@P.x, @P.y + sin(@P.x * 4 + $T), @P.z);` ripples the surface, and animates once playback is running.
+
+A parse error names the line and column and badges the node. An arithmetic edge such as division by zero is not an error: it yields the IEEE result, so one bad element cannot blank a scene.
+
+| Port | Direction | Type | Notes |
+|---|---|---|---|
+| `geometry` | in | Geometry | required; The geometry the program runs over. |
+| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `domain` | enum (point / primitive) | `point` |  | Which elements the program runs once for. Points is the usual choice and the only domain that can move geometry, because `@P` is a point attribute. Primitives runs once per triangle, segment or point primitive and reaches the primitive lanes `attribute_promote` writes. |
+| `program` | snippet | `@Cd = set(@P.x + 0.5, @P.y + 0.5, @P.z + 0.5);` |  | Statements separated by `;`, each assigning to an `@attribute` or a local. Reads the same maths the expression language offers: around thirty builtins, `$T` for scene time, `ch("box1/width")` to read another node's parameter, and `npoints()` or `bbox("size")` for the incoming geometry.
+
+The element scope is `@P` (position), `@N` (normal), `@Cd` (colour), `@uv`, plus `@ptnum` / `@numpt` (or `@primnum` / `@numprim`) and any lane on the input. Declare locals with `float`, `vector2`, `vector` or `vector4`.
+
+There is no `if` and no `for`; use the `? :` conditional for a branching value. A lane the input does not carry is created at the width of its first assignment. |
+
+*Bypassed: passes `geometry` straight through.*
+
 ### Attribute from Image <a id="attribute_from_image"></a>
 
 `attribute_from_image` · v1 · Attribute · placed inside a geo
@@ -335,6 +364,35 @@ Three things to expect. Existing UVs are replaced, not merged. The normalization
 | `offset` | vec2 | `[0.0,0.0]` |  | Slides the UVs after Scale, in UV units, so 1 shifts by a full tile. Use it to line a texture up on the surface, not to resize it. |
 
 *Bypassed: passes `geometry` straight through.*
+
+## Cameras
+
+### Camera <a id="camera"></a>
+
+`camera` · v1 · Cameras · placed scene
+
+A camera you can look through, pane by pane: an eye at Position aimed at Target, projecting as perspective, orthographic, or physical (lens).
+
+Author a shot here instead of leaving it in a viewport you will orbit away from. Lock a pane to the camera, frame it, and screenshots and turntable exports through that pane use it. Like the light nodes it is portless and lives in the root graph beside your `geo` containers: the scene builder reads its params directly, so there is no wire to connect and nothing downstream of it.
+
+Near Clip and Far Clip currently do nothing -- a pane takes this camera's position, aim, field of view and projection, but derives its own clip planes from the orbit distance. The lens controls are mutually exclusive by Projection (Field of View for perspective, Focal Length and Sensor Width for physical, Ortho Scale for orthographic), so a control you are looking for and cannot find is usually hidden behind a different Projection. Up is always world Y: there is no roll.
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `position` | vec3 | `[7.0,5.0,7.0]` |  | meters; The eye, in metres: where the camera sits. With Target it fully determines the view -- there is no roll control, because up is always world Y, so a camera authored here can never be dutched. |
+| `target` | vec3 | `[0.0,0.0,0.0]` |  | meters; The point the camera aims at, in metres. Position and Target together give both the aim and the distance, so on a perspective camera moving either one reframes the shot; on an orthographic camera only the aim matters and Ortho Scale does the framing. |
+| `kind` | enum (perspective / orthographic / physical) | `perspective` |  | Which projection the camera uses, and therefore which lens control applies. Perspective takes Field of View directly. Physical (lens) computes that same field of view from Focal Length and Sensor Width, for when you would rather think in millimetres. Orthographic drops perspective altogether and frames by Ortho Scale, keeping parallel lines parallel for an elevation or a technical view. Switching this only hides and shows the controls below; the values you set are kept, so you can flip back and forth without losing a lens. |
+| `fov_y` | float | `45.0` | 1 to 179 | degrees; The VERTICAL angle the camera sees, in degrees. Smaller is tighter and flatter, larger is wider and more distorted at the edges; past about 90 the stretch in the corners gets hard to miss. Perspective only -- a physical camera derives this same number from Focal Length and Sensor Width instead, and an orthographic camera has no field of view at all. |
+| `focal_length` | float | `50.0` | 1 to 2000 | The lens focal length in millimetres, as a photographer means it: 50 normal, 24 wide, 200 a long telephoto. It only means something against a sensor size -- together with Sensor Width it sets the field of view, as fov = 2 * atan(sensor / (2 * focal)), so a LONGER focal length gives a NARROWER view. Physical projection only. See Sensor Width for how that formula differs from a real camera's. |
+| `sensor_width` | float | `36.0` | 1 to 100 | The film-back width in millimetres: 36 is full-frame 35mm, 25 is Super 35, 23.5 is APS-C. A larger sensor at the same Focal Length sees more, which is why the same lens is wide on full-frame and long on a phone. One caveat worth knowing: this value drives the VERTICAL field of view, where a real camera would use its sensor HEIGHT. A 50mm at 36mm here frames about 40 degrees tall; a real full-frame camera, working from its 24mm sensor height, frames about 27. So a physical camera reads wider than the equivalent real lens -- compensate with a longer Focal Length or a smaller Sensor Width. |
+| `ortho_scale` | float | `5.0` | 0.001 to 100000 | meters; Half the visible height, in metres: at the default 5 the camera frames 10 metres top to bottom, and the width follows from the pane's shape. This is the orthographic stand-in for zoom. With no perspective, moving the camera closer changes nothing about the framing, so this is the only way to fit more or less in frame. Orthographic only. |
+| `near` | float | `0.1` | 0.0001 to 100000 | meters; How close a surface may come before it is clipped away, in metres. This control does nothing today: a pane looking through this camera takes its position, aim, field of view and projection, but derives its own near and far planes from the orbit distance and never reads this value. It is resolved and saved with the document; it will not change the image. |
+| `far` | float | `1000.0` | 0.001 to 1000000 | meters; How far a surface may be before it is clipped away, in metres. Like Near Clip, this control does nothing today -- the pane derives its own clip planes from the orbit distance and ignores this value. |
+| `aspect` | float | `1.7777777777777777` | 0.1 to 10 | The framing aspect, width over height. It does not change what the camera sees -- the pane's own shape does that -- it draws the framing gate: a rectangle inset in any pane locked to this camera, marking what a render at this aspect would keep. It also sets the shape of the film back on the camera gizmo. 16/9 by default. |
+| `show_gizmo` | bool | `true` |  | Draw this camera's wireframe frustum in the viewport: the film back at its Aspect, four edges converging on the eye, and a wedge marking which way is up. A pane looking through this camera never draws its own gizmo, the way Blender hides the camera you are inside, so this is about seeing the camera from other panes. |
+| `gizmo_size` | float | `1.0` | 0.1 to 10 | How big the wireframe frustum is drawn, in world metres. Purely cosmetic: it has no effect on what the camera sees or renders. Raise it when the gizmo is lost in a large scene, lower it when it swamps a small one. |
+
+*Bypassed: emits nothing.*
 
 ## Composite
 
@@ -544,7 +602,9 @@ The copies of each template mesh flatten into one concatenated mesh, keeping the
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
 | `orient` | enum (none / normal) | `normal` |  | How each copy turns at its point. Normal rotates the template's up axis onto the point's normal, so copies stand on the surface they were scattered over; points without a normal keep the template orientation. None keeps every copy axis-aligned. |
-| `scale` | float | `1.0` | 0.001 to 1000 | A uniform size factor applied to every copy before it lands. |
+| `scale` | float | `1.0` | 0.001 to 1000 | A uniform size factor applied to every copy before it lands.
+
+If the points carry a `pscale` float attribute, each copy multiplies this by its own point's value, so this stays the global dial while the attribute varies around it. Author one with `attribute_wrangle`: `@pscale = fit(rand(@ptnum), 0, 1, 0.4, 1.6);` gives a scatter of mixed sizes. Points without the lane copy at this size exactly. |
 | `scale_variance` | float | `0.0` | 0 to 0.95 | Per-copy size jitter as a fraction of Scale: 0.2 lets each copy vary twenty percent bigger or smaller, seeded so the variation reproduces exactly. 0 keeps every copy the same size. |
 | `seed` | int | `0` | 0 to 2147483647 | Selects which per-copy size jitter you get when Scale Variance is above zero. The same seed always cooks the same sizes. |
 
@@ -575,7 +635,7 @@ Offset is where the mirror is, not where the copy lands: a box spanning -0.5 to 
 
 ### Scatter <a id="scatter"></a>
 
-`scatter` · v1 · Copy & Instance · placed inside a geo
+`scatter` · v2 · Copy & Instance · placed inside a geo
 
 Sprinkles Count random points over the input's triangle surfaces and outputs them as a point cloud. Placement is area-weighted: a big face receives proportionally more points than a small one, so density stays even no matter how the surface happens to be triangulated, and the same Seed always reproduces the same arrangement.
 
@@ -592,6 +652,9 @@ Only triangles have area, so line and point inputs scatter nothing and the node 
 |---|---|---|---|---|
 | `count` | int | `100` | 1 to 1000000 | How many points to place. The hard ceiling of one million keeps a mistyped count from stalling the cook; past about ten thousand, expect the point display itself to become the cost. |
 | `seed` | int | `0` | 0 to 2147483647 | Selects which random placement you get. Any change gives a completely different arrangement rather than a shifted one, so scrub it to hunt for one you like. The same seed always cooks the same points, which is what lets a saved scene reproduce exactly. |
+| `density` | attributeName | `` |  | A float point attribute that biases WHERE the points land. Empty (the default) scatters by area alone. Named, each triangle is weighted by its area times the mean of the attribute at its three corners, so twice the value gathers roughly twice the points.
+
+Author it with `attribute_wrangle`: `@density = fit(@P.y, 0, 1, 0, 1);` gathers points toward the top of a surface, and `@density = @Cd.r;` follows a texture already on the geometry. Zero means never; negative clamps to zero rather than flipping the weight. |
 
 *Bypassed: passes `geometry` straight through.*
 
@@ -1077,13 +1140,15 @@ With no file staged the node emits no value at all, not a placeholder pixel: a m
 
 ### Import OBJ <a id="import_obj"></a>
 
-`import_obj` · v3 · Import · placed inside a geo
+`import_obj` · v4 · Import · placed inside a geo
 
 Loads a Wavefront OBJ, triangulating as it parses. Materials come from the companion MTL and its textures, resolved by file name against the staged assets rather than the file system.
 
 This heads a chain: import, then `transform` to place the model, `merge` to combine it with others, `bounds` to check where it actually landed. It is also the validator's entry point -- an import validates the raw file as it parses, the same check the desktop viewer runs on load, so both products report the same issues on the same file.
 
 OBJ is a multi-file format and the MTL is not optional-by-accident: stage the `.mtl` and its textures together with the `.obj` (the picker is multi-select, and dropping the containing folder traverses it) or the model arrives with geometry and no materials, no error raised. On the web the parse runs in an import worker off the main thread, so a heavy file does not freeze the canvas.
+
+Per-vertex colours ride the unofficial extended-position form (`v x y z r g b`), which scanners and MeshLab both write. They survive as the per-point colour attribute and display directly; the Vertex Colors toggle drops them at the door. Colours are read as sRGB, matching PLY, so the same scan exported to either format imports the same.
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
@@ -1095,6 +1160,7 @@ OBJ is a multi-file format and the MTL is not optional-by-accident: stage the `.
 | `scale` | float | `1.0` | 0 to 10000 | A uniform multiplier baked into the points at import, about the origin. Use it to reconcile units at the source -- a millimetre CAD export needs 0.001 to land in metres. Unlike a downstream `transform`, this is baked, so everything after it measures the scaled model. |
 | `center_to_origin` | bool | `false` |  | Moves the model so its bounding-box centre sits at the origin. Applied after Scale. Worth turning on for a file authored far from the origin, which otherwise imports off-screen and orbits around nothing. |
 | `preserve_materials` | bool | `true` |  | On keeps the materials the file defines. Off drops every material binding and the material table with them, so the whole model draws in the renderer's neutral default -- the clay look you want when judging form, or when a file's own materials are fighting you. |
+| `vertex_colors` | bool | `true` |  | Keep the file's per-vertex colours (red/green/blue, optional alpha). On, colours import as the per-point colour attribute and display in the viewport; off, they are dropped at import for when a scan's colours are noise rather than signal. |
 
 *Bypassed: emits nothing.*
 
@@ -1283,21 +1349,23 @@ Two limits bite. Only 8 point, spot, directional, and rect-area lights reach the
 
 ### Rect Area Light <a id="rect_area_light"></a>
 
-`rect_area_light` · v2 · Lights · placed scene
+`rect_area_light` · v3 · Lights · placed scene
 
-A rectangular emitter -- the softbox of the light kit -- with a Width and Height, sitting at Translate and facing straight down.
+A rectangular emitter -- the softbox of the light kit -- with a Width and Height, sitting at Translate and facing straight down until you rotate it.
 
-What you would reach for it for: soft key and fill on a product or character shot, the broad specular roll-off that a panel gives and a pinpoint source cannot.
+What you reach for it for: soft key and fill on a product or character shot, and the broad specular roll-off a panel gives that a pinpoint source cannot. Widen it and the highlight spreads and the terminator softens; turn it edge-on and it dims, because you are looking at less of it.
 
-It does not do that yet, and this is the node's central caveat. The renderer approximates it as a plain point light at Translate: Width and Height size the helper rectangle and are carried through to the renderer, but they do not reach the shading at all, so a 10 x 10 panel lights identically to a 0.1 x 0.1 one -- no softer shadows, no broader highlight. Helper Size is ignored too (the rectangle sizes itself from Width and Height), and this light cannot cast shadows at all, having no Cast Shadow param. It still spends one of the 8 direct-light slots. Until a real area-light model lands, a `point_light` is this node with fewer promises.
+The shading integrates over the whole rectangle (linearly transformed cosines), so Width, Height and Rotate all reach the image rather than only the helper. Two caveats remain. It cannot cast shadows -- it has no Cast Shadow param, and the exclusive shadow caster stays with the punctual lights -- so it lights through geometry. And Helper Size is ignored, because the helper rectangle takes its size from Width and Height. It spends one of the 8 direct-light slots like any other.
 
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
-| `translate` | vec3 | `[0.0,0.0,0.0]` |  | meters; The centre of the rectangle, in metres, and the point the approximating point light actually emits from. The rectangle always lies flat and faces straight down: v2 dropped the rotation params because nothing read them, so this is the only way to place the light. |
+| `translate` | vec3 | `[0.0,0.0,0.0]` |  | meters; The centre of the rectangle, in metres. Unrotated, the panel lies flat with its Width along X, its Height along Z, and its emitting face pointing straight down. |
 | `color` | color | `[1.0,1.0,1.0,1.0]` |  | The panel's color, linear RGB, multiplied by Intensity. It multiplies the surface color like any other light. Alpha is ignored. |
 | `intensity` | float | `1.5` | 0 to 1000 | Linear multiplier on this light's contribution. 0 turns it off without removing it from the scene, which is the quick way to A/B a light you want to keep. The scale is arbitrary rather than photometric -- there are no lumens or watts behind it -- so match lights against each other by eye, not against real-world figures. |
-| `width` | float | `10.0` | 0.1 to 1000 | meters; One edge length of the emitting rectangle, in metres. Today it only sizes the helper rectangle: the shading treats this light as a point at Translate and ignores the extent entirely, so changing this will not soften a shadow or widen a highlight. It is resolved and saved with the document, ready for a real area-light model. |
-| `height` | float | `10.0` | 0.1 to 1000 | meters; The other edge length of the emitting rectangle, in metres. Like Width, it currently only sizes the helper rectangle and has no effect on the shading. |
+| `width` | float | `10.0` | 0.1 to 1000 | meters; One edge length of the emitting rectangle, in metres, along the panel's local X. It reaches the shading: a wider panel spreads the specular highlight and softens the terminator, and emits more total light, because a bigger emitter is a brighter one at the same intensity. |
+| `height` | float | `10.0` | 0.1 to 1000 | meters; The other edge length of the emitting rectangle, in metres, along the panel's local Z. Setting it far from Width gives the long thin source a strip light makes, which stretches a highlight along one axis only. |
+| `rotate` | vec3 | `[0.0,0.0,0.0]` |  | degrees; Euler angles in degrees, composed in XYZ order, turning the panel away from face-down. Rotating about Y is the one that matters for a square panel; for a rectangular one it also decides which way the long edge runs, which is the difference between a strip light lying down and standing up. |
+| `two_sided` | bool | `false` |  | Emit from the back face as well as the front. Off, the panel lights only what it faces and anything behind it is untouched, which is what a real softbox does. On, it behaves like a floating pane of light, which is useful for filling a room from a plane in its middle without placing two lights. |
 | `visible` | bool | `true` |  | Whether this light is in the scene at all. Off removes its contribution and hides its helper, and releases its slot in the 8-light budget for the next light that wants one. |
 | `show_helper` | bool | `false` |  | Draw the emitting rectangle at Translate, sized by Width and Height, with a short stub along its normal so the emitting side is unambiguous. Worth turning on: it is the only place Width and Height have any visible effect at all. |
 | `helper_size` | float | `1.0` | 0.1 to 10 | This control does nothing on a rect-area light. The helper rectangle takes its size from Width and Height instead. |
@@ -1668,36 +1736,9 @@ The box is axis-aligned in object space, so a diagonally oriented model gets a b
 
 *Bypassed: passes `geometry` straight through.*
 
-### Camera <a id="camera"></a>
-
-`camera` · v1 · Utility · placed scene
-
-A camera you can look through, pane by pane: an eye at Position aimed at Target, projecting as perspective, orthographic, or physical (lens).
-
-Author a shot here instead of leaving it in a viewport you will orbit away from. Lock a pane to the camera, frame it, and screenshots and turntable exports through that pane use it. Like the light nodes it is portless and lives in the root graph beside your `geo` containers: the scene builder reads its params directly, so there is no wire to connect and nothing downstream of it.
-
-Near Clip and Far Clip currently do nothing -- a pane takes this camera's position, aim, field of view and projection, but derives its own clip planes from the orbit distance. The lens controls are mutually exclusive by Projection (Field of View for perspective, Focal Length and Sensor Width for physical, Ortho Scale for orthographic), so a control you are looking for and cannot find is usually hidden behind a different Projection. Up is always world Y: there is no roll.
-
-| Parameter | Type | Default | Range | Notes |
-|---|---|---|---|---|
-| `position` | vec3 | `[7.0,5.0,7.0]` |  | meters; The eye, in metres: where the camera sits. With Target it fully determines the view -- there is no roll control, because up is always world Y, so a camera authored here can never be dutched. |
-| `target` | vec3 | `[0.0,0.0,0.0]` |  | meters; The point the camera aims at, in metres. Position and Target together give both the aim and the distance, so on a perspective camera moving either one reframes the shot; on an orthographic camera only the aim matters and Ortho Scale does the framing. |
-| `kind` | enum (perspective / orthographic / physical) | `perspective` |  | Which projection the camera uses, and therefore which lens control applies. Perspective takes Field of View directly. Physical (lens) computes that same field of view from Focal Length and Sensor Width, for when you would rather think in millimetres. Orthographic drops perspective altogether and frames by Ortho Scale, keeping parallel lines parallel for an elevation or a technical view. Switching this only hides and shows the controls below; the values you set are kept, so you can flip back and forth without losing a lens. |
-| `fov_y` | float | `45.0` | 1 to 179 | degrees; The VERTICAL angle the camera sees, in degrees. Smaller is tighter and flatter, larger is wider and more distorted at the edges; past about 90 the stretch in the corners gets hard to miss. Perspective only -- a physical camera derives this same number from Focal Length and Sensor Width instead, and an orthographic camera has no field of view at all. |
-| `focal_length` | float | `50.0` | 1 to 2000 | The lens focal length in millimetres, as a photographer means it: 50 normal, 24 wide, 200 a long telephoto. It only means something against a sensor size -- together with Sensor Width it sets the field of view, as fov = 2 * atan(sensor / (2 * focal)), so a LONGER focal length gives a NARROWER view. Physical projection only. See Sensor Width for how that formula differs from a real camera's. |
-| `sensor_width` | float | `36.0` | 1 to 100 | The film-back width in millimetres: 36 is full-frame 35mm, 25 is Super 35, 23.5 is APS-C. A larger sensor at the same Focal Length sees more, which is why the same lens is wide on full-frame and long on a phone. One caveat worth knowing: this value drives the VERTICAL field of view, where a real camera would use its sensor HEIGHT. A 50mm at 36mm here frames about 40 degrees tall; a real full-frame camera, working from its 24mm sensor height, frames about 27. So a physical camera reads wider than the equivalent real lens -- compensate with a longer Focal Length or a smaller Sensor Width. |
-| `ortho_scale` | float | `5.0` | 0.001 to 100000 | meters; Half the visible height, in metres: at the default 5 the camera frames 10 metres top to bottom, and the width follows from the pane's shape. This is the orthographic stand-in for zoom. With no perspective, moving the camera closer changes nothing about the framing, so this is the only way to fit more or less in frame. Orthographic only. |
-| `near` | float | `0.1` | 0.0001 to 100000 | meters; How close a surface may come before it is clipped away, in metres. This control does nothing today: a pane looking through this camera takes its position, aim, field of view and projection, but derives its own near and far planes from the orbit distance and never reads this value. It is resolved and saved with the document; it will not change the image. |
-| `far` | float | `1000.0` | 0.001 to 1000000 | meters; How far a surface may be before it is clipped away, in metres. Like Near Clip, this control does nothing today -- the pane derives its own clip planes from the orbit distance and ignores this value. |
-| `aspect` | float | `1.7777777777777777` | 0.1 to 10 | The framing aspect, width over height. It does not change what the camera sees -- the pane's own shape does that -- it draws the framing gate: a rectangle inset in any pane locked to this camera, marking what a render at this aspect would keep. It also sets the shape of the film back on the camera gizmo. 16/9 by default. |
-| `show_gizmo` | bool | `true` |  | Draw this camera's wireframe frustum in the viewport: the film back at its Aspect, four edges converging on the eye, and a wedge marking which way is up. A pane looking through this camera never draws its own gizmo, the way Blender hides the camera you are inside, so this is about seeing the camera from other panes. |
-| `gizmo_size` | float | `1.0` | 0.1 to 10 | How big the wireframe frustum is drawn, in world metres. Purely cosmetic: it has no effect on what the camera sees or renders. Raise it when the gizmo is lost in a large scene, lower it when it swamps a small one. |
-
-*Bypassed: emits nothing.*
-
 ### Note <a id="note"></a>
 
-`note` · v1 · Utility · placed scene or inside a geo or inside a material network or inside a texture network
+`note` · v2 · Utility · placed scene or inside a geo or inside a material network or inside a texture network
 
 A sticky note on the canvas. It has no ports, does not cook, and produces nothing -- it exists to be read by whoever opens the file next, including you in six months.
 
@@ -1711,6 +1752,7 @@ It cannot be bypassed, since there is nothing to switch off, and it is the singl
 | `color` | color | `[0.9919999837875366,0.9020000100135803,0.5410000085830688,1.0]` |  | The sticky's fill colour, amber by default. The note's corner swatch cycles a set of pastels; this field takes any colour. Nothing but the canvas reads it, so it is free to carry whatever convention you like -- one colour for TODOs, another for warnings to the next person in the file. |
 | `width` | float | `160.0` | 120 to 800 | The sticky's width on the canvas, in canvas units, which are screen pixels at 100% zoom. Usually set by dragging the note's corner rather than typed here. Text wraps to it. |
 | `height` | float | `80.0` | 60 to 600 | The sticky's height on the canvas, in the same units as Width, and likewise usually dragged rather than typed. It does not grow to fit: text longer than the box is clipped, so size the note to its contents. |
+| `text_size` | enum (small / medium / large) | `small` |  | The note text's size on the canvas. Small keeps annotations quieter than the node labels around them and is the default; Medium matches the pre-0.8.0 look; Large is for the one heading a network deserves. Notes saved before this option exists open as Small, the new default. |
 
 *Bypassed: cannot be bypassed.*
 
@@ -1751,6 +1793,25 @@ Selection is positional, and this is the part that surprises people. The index a
 | `index` | int | `0` | 0 to 255 | Which input wire to pass through, counting from 0 in wire order. Past the last connected wire it clamps to that wire and warns rather than emitting nothing. Landing on a wire whose upstream produced no geometry yields empty, never the neighbouring branch. |
 
 *Bypassed: passes `inputs` straight through.*
+
+### Text <a id="text"></a>
+
+`text` · v1 · Utility · placed scene or inside a geo or inside a material network or inside a texture network
+
+A named snippet of text or code, stored in the scene.
+
+Somewhere to keep a wrangle program you are reusing, a note to your future self, or a fragment you are still working out. The Text panel lists every snippet in the document and gives them a full editor; this node is where one actually lives.
+
+It computes nothing and has no ports. Solarxy does not run snippets: to use one, paste it into an `attribute_wrangle` or an expression field.
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `body` | snippet | `` |  | The snippet itself. Edited in the Text panel or here; either way it is one parameter on one node, so it saves with the scene and undoes in a single step. |
+| `language` | enum (plain / wrangle) | `plain` |  | How the editor presents the snippet. **Wrangle** turns on syntax highlighting, completions and bracket handling; **Plain** leaves the text alone, which is what notes and to-do lists want.
+
+Presentation only. Solarxy does not run a snippet from here: a wrangle snippet is something you paste into an `attribute_wrangle`, and this node stores it rather than executing it. |
+
+*Bypassed: cannot be bypassed.*
 
 ### Validate <a id="validate"></a>
 

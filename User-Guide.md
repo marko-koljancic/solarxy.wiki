@@ -58,6 +58,10 @@ Format-specific notes:
 | Five-minute walkthrough from install to first review marker | [Quickstart](Quickstart) |
 | The GUI chrome - menus, panels, dock, layouts, preferences | [Interface](Interface) |
 | Looking at the model - shading, UV, lighting, post-processing, camera | [Inspection](Inspection) |
+| Driving one parameter from another with a formula (web) | [Expressions](Expressions) |
+| Computing per-point attributes with a small program (web) | [Attribute Wrangle](Attribute-Wrangle) |
+| The scene clock, the playbar, and animating with `$T` (web) | [Runtime and playback](Runtime-And-Playback) |
+| Publishing a scene as a self-contained web page | [Publishing a scene](Publishing-A-Scene) |
 | Annotation system and the sidecar anchor contract | [Review System](Review-System) |
 | The nine validation checks - what trips them and how to fix | [Validation Reference](Validation-Reference) |
 | Batch validation, GitHub Actions / GitLab / Jenkins / Perforce recipes | [CI/CD Integration](CI-CD-Integration) |

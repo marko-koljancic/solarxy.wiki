@@ -8,6 +8,10 @@
 **Solarxy Web**
 - [Solarxy Web](Solarxy-Web)
 - [Your first scene](Tutorial-Your-First-Scene)
+- [Expressions](Expressions)
+- [Attribute Wrangle](Attribute-Wrangle)
+- [Runtime and playback](Runtime-And-Playback)
+- [Publishing a scene](Publishing-A-Scene)
 - [Node Reference](Node-Reference)
 
 **Tutorials**
