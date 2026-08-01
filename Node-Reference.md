@@ -369,7 +369,7 @@ Three things to expect. Existing UVs are replaced, not merged. The normalization
 
 ### Camera <a id="camera"></a>
 
-`camera` · v1 · Cameras · placed scene
+`camera` · v2 · Cameras · placed scene
 
 A camera you can look through, pane by pane: an eye at Position aimed at Target, projecting as perspective, orthographic, or physical (lens).
 
@@ -391,6 +391,15 @@ Near Clip and Far Clip currently do nothing -- a pane takes this camera's positi
 | `aspect` | float | `1.7777777777777777` | 0.1 to 10 | The framing aspect, width over height. It does not change what the camera sees -- the pane's own shape does that -- it draws the framing gate: a rectangle inset in any pane locked to this camera, marking what a render at this aspect would keep. It also sets the shape of the film back on the camera gizmo. 16/9 by default. |
 | `show_gizmo` | bool | `true` |  | Draw this camera's wireframe frustum in the viewport: the film back at its Aspect, four edges converging on the eye, and a wedge marking which way is up. A pane looking through this camera never draws its own gizmo, the way Blender hides the camera you are inside, so this is about seeing the camera from other panes. |
 | `gizmo_size` | float | `1.0` | 0.1 to 10 | How big the wireframe frustum is drawn, in world metres. Purely cosmetic: it has no effect on what the camera sees or renders. Raise it when the gizmo is lost in a large scene, lower it when it swamps a small one. |
+| `exposure` | float | `1.0` | 0.01 to 64 | Linear multiplier on the whole image before tone mapping, so 2 is one stop brighter and 0.5 one stop darker. This is the first control to reach for when a render is broadly too dark or too bright, ahead of touching light intensities, because it moves the exposure of the shot rather than the lighting of the scene. |
+| `tone` | enum (inherit / none / linear / reinhard / aces) | `inherit` |  | How high dynamic range is brought down to what a screen can show. Inherit leaves the pane's own choice alone, which is the default so that adding a camera never silently restyles a scene. Set it to None when the Pre-Tonemap LUT below carries a full tone transform such as ACES or AgX, because applying both would tone map the image twice. |
+| `lift` | vec3 | `[0.0,0.0,0.0]` | -1 to 1 | Raises or lowers the darkest part of the image, per channel, after tone mapping. Positive values lift the blacks towards grey for a faded or filmic base; negative values crush them. Because it is an addition rather than a multiplication it moves the shadows far more than the highlights, which is what separates it from Gain. |
+| `gamma` | vec3 | `[1.0,1.0,1.0]` | 0.01 to 10 | Bends the midtones per channel without moving black or white: above 1 brightens them, below 1 darkens them. This is the control for an image whose ends are right and whose middle is not, and the one to reach for when a colour cast sits in the midtones rather than across the whole frame. 1 is neutral. |
+| `gain` | vec3 | `[1.0,1.0,1.0]` | 0 to 10 | Multiplies each channel, which moves the highlights most and leaves black at black. Use it to set the white point or to warm and cool an image by pushing the red and blue channels apart. 1 is neutral on every channel. |
+| `lut_a` | assetRef | `` |  | A `.cube` table applied BEFORE tone mapping, on log-encoded scene light. This is the slot for a full tone transform such as ACES or AgX, which replaces the tone mapper rather than decorating it, so set Tone Map to None when you load one here. An ordinary look LUT belongs in the slot below and will look wrong in this one. |
+| `lut_a_strength` | float | `1.0` | 0 to 1 | How far to blend towards the pre-tonemap table, from 0 for none of it to 1 for all of it. Mostly useful for checking what the table is doing by sliding it off and on; a tone transform is usually wanted at full strength. |
+| `lut_b` | assetRef | `` |  | A `.cube` table applied AFTER tone mapping, on the finished image. This is the slot for the look LUTs people already own from a grading suite, which are authored against a display-referred picture. A tone transform belongs in the slot above and will look wrong in this one. |
+| `lut_b_strength` | float | `1.0` | 0 to 1 | How far to blend towards the look table, from 0 for none of it to 1 for all of it. Unlike the pre-tonemap slot this one is routinely dialled back: a look at half strength is a common way to keep its character without its full contrast. |
 
 *Bypassed: emits nothing.*
 
@@ -1284,7 +1293,7 @@ It costs no light slot: ambient and hemisphere lights fold into the ambient term
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
 | `color` | color | `[1.0,1.0,1.0,1.0]` |  | The fill color, linear RGB, multiplied by Intensity and added to every surface equally. It multiplies the surface color like any other light. Keep it dim and slightly tinted -- a bright neutral ambient is what makes a render look washed out and unlit. Alpha is ignored. |
-| `intensity` | float | `0.5` | 0 to 1000 | Linear multiplier on this light's contribution. 0 turns it off without removing it from the scene, which is the quick way to A/B a light you want to keep. The scale is arbitrary rather than photometric -- there are no lumens or watts behind it -- so match lights against each other by eye, not against real-world figures. |
+| `intensity` | float | `0.5` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `visible` | bool | `true` |  | Whether this light is in the scene at all. Off removes its contribution and hides its helper, and releases its slot in the 8-light budget for the next light that wants one. |
 | `show_helper` | bool | `false` |  | This control does nothing on an ambient light. An ambient light has no position and no direction, so there is no shape to draw and no place to draw it; the viewport shows nothing however this is set. |
 | `helper_size` | float | `1.0` | 0.1 to 10 | This control does nothing on an ambient light: there is no helper to size. |
@@ -1293,7 +1302,7 @@ It costs no light slot: ambient and hemisphere lights fold into the ambient term
 
 ### Directional Light <a id="directional_light"></a>
 
-`directional_light` · v1 · Lights · placed scene
+`directional_light` · v2 · Lights · placed scene
 
 A parallel light, like the sun: every ray travels the same direction, so nothing is nearer to it and nothing falls off with distance. Only the direction from Position to Target matters.
 
@@ -1306,7 +1315,7 @@ Its Position lights nothing. The shading uses only the Position-to-Target direct
 | `position` | vec3 | `[10.0,10.0,5.0]` |  | meters; Where the helper arrow is drawn, in metres, and the tail of the aiming vector. The shading ignores it: rays are parallel, so only the direction toward Target counts, and the shadow frustum fits itself to the scene rather than to this point. Move it to park the helper somewhere readable; the lighting will not change. |
 | `target` | vec3 | `[0.0,0.0,0.0]` |  | meters; The point the light aims at, in metres. Only the direction from Position to Target is used, so the distance between them is irrelevant -- this is a rotation control wearing XYZ clothes. If Target and Position coincide the light falls back to pointing straight down. |
 | `color` | color | `[1.0,1.0,1.0,1.0]` |  | The light's color, linear RGB. It multiplies the surface color, so a saturated light cannot put back a hue the surface does not reflect. Alpha is ignored. A slightly warm sun against a cool `hemisphere_light` fill is the cheapest believable daylight there is. |
-| `intensity` | float | `1.5` | 0 to 1000 | Linear multiplier on this light's contribution. 0 turns it off without removing it from the scene, which is the quick way to A/B a light you want to keep. The scale is arbitrary rather than photometric -- there are no lumens or watts behind it -- so match lights against each other by eye, not against real-world figures. |
+| `intensity` | float | `4.5` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `cast_shadow` | bool | `true` |  | Whether this light renders the shadow map. Exactly one light in the scene may cast at a time: switching this on here switches it off on every other light, as a single undo step. Switching it off here leaves the scene with no shadows until you grant it to another light. |
 | `map_size` | enum (512 / 1024 / 2048) | `2048` |  | The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
 | `bias` | float | `0.0001` | -0.01 to 0.01 | Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
@@ -1349,7 +1358,7 @@ It costs no light slot -- ambient and hemisphere lights fold into the ambient te
 |---|---|---|---|---|
 | `sky_color` | color | `[1.0,1.0,1.0,1.0]` |  | Linear RGB reaching surfaces that face up; multiplied by Intensity. This is the dominant half in practice, because most of what you light -- floors, shoulders, the tops of things -- faces up. Alpha is ignored. |
 | `ground_color` | color | `[0.2669999897480011,0.2669999897480011,0.2669999897480011,1.0]` |  | Linear RGB reaching surfaces that face down; multiplied by Intensity. Read it as bounce off the floor, and tint it toward whatever the floor is made of. Setting it equal to Sky Color makes this light exactly an `ambient_light`. Alpha is ignored. |
-| `intensity` | float | `1.0` | 0 to 1000 | Linear multiplier on this light's contribution. 0 turns it off without removing it from the scene, which is the quick way to A/B a light you want to keep. The scale is arbitrary rather than photometric -- there are no lumens or watts behind it -- so match lights against each other by eye, not against real-world figures. |
+| `intensity` | float | `1.0` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `visible` | bool | `true` |  | Whether this light is in the scene at all. Off removes its contribution and hides its helper, and releases its slot in the 8-light budget for the next light that wants one. |
 | `show_helper` | bool | `false` |  | Draw a wireframe dome, in Sky Color, at the WORLD ORIGIN -- a hemisphere light has no position, so the dome cannot follow your scene. It is an indicator that the light exists, not a picture of where it is. |
 | `helper_size` | float | `1.0` | 0.1 to 10 | How big the helper dome is drawn, in world metres. Purely cosmetic -- it has no effect on the light. |
@@ -1358,7 +1367,7 @@ It costs no light slot -- ambient and hemisphere lights fold into the ambient te
 
 ### Point Light <a id="point_light"></a>
 
-`point_light` · v1 · Lights · placed scene
+`point_light` · v2 · Lights · placed scene
 
 An omnidirectional light: it emits from Position equally in every direction, dimming with distance according to Range and Decay.
 
@@ -1370,7 +1379,7 @@ Two limits bite. Only 8 point, spot, directional, and rect-area lights reach the
 |---|---|---|---|---|
 | `position` | vec3 | `[10.0,10.0,5.0]` |  | meters; Where the light sits, in metres. Everything radiates from here: Range and Decay measure their distance from this point, and the helper sphere is drawn around it. |
 | `color` | color | `[1.0,1.0,1.0,1.0]` |  | The light's color, linear RGB. It multiplies the surface color, so a saturated light cannot put back a hue the surface does not reflect. Alpha is ignored. Tint this rather than Intensity when you want warmth, not brightness. |
-| `intensity` | float | `1.5` | 0 to 1000 | Linear multiplier on this light's contribution. 0 turns it off without removing it from the scene, which is the quick way to A/B a light you want to keep. The scale is arbitrary rather than photometric -- there are no lumens or watts behind it -- so match lights against each other by eye, not against real-world figures. |
+| `intensity` | float | `4.5` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `range` | float | `0.0` | 0 to 100000 | meters; Distance at which the light's contribution reaches zero, in metres. 0, the default, means no cutoff at all: the light carries infinitely far and only Decay dims it. Above 0 the falloff is windowed so brightness arrives at exactly zero on the Range sphere, which is how you stop a lamp from lighting the far side of a set. Range and Decay are independent; both apply when both are set. |
 | `decay` | float | `2.0` | 0 to 10 | Falloff exponent: brightness is divided by the distance raised to this power. The default 2 is physical inverse-square. 0 disables decay outright, so the light is equally bright at any distance -- handy for a flat fill, wrong for anything meant to read as a real source. Values between 0 and 2 give the gentler falloff that is often easier to light with than the physical answer. |
 | `cast_shadow` | bool | `true` |  | Whether this light renders the shadow map. Exactly one light in the scene may cast at a time: switching this on here switches it off on every other light, as a single undo step. Switching it off here leaves the scene with no shadows until you grant it to another light. |
@@ -1384,7 +1393,7 @@ Two limits bite. Only 8 point, spot, directional, and rect-area lights reach the
 
 ### Rect Area Light <a id="rect_area_light"></a>
 
-`rect_area_light` · v3 · Lights · placed scene
+`rect_area_light` · v4 · Lights · placed scene
 
 A rectangular emitter -- the softbox of the light kit -- with a Width and Height, sitting at Translate and facing straight down until you rotate it.
 
@@ -1396,7 +1405,7 @@ The shading integrates over the whole rectangle (linearly transformed cosines), 
 |---|---|---|---|---|
 | `translate` | vec3 | `[0.0,0.0,0.0]` |  | meters; The centre of the rectangle, in metres. Unrotated, the panel lies flat with its Width along X, its Height along Z, and its emitting face pointing straight down. |
 | `color` | color | `[1.0,1.0,1.0,1.0]` |  | The panel's color, linear RGB, multiplied by Intensity. It multiplies the surface color like any other light. Alpha is ignored. |
-| `intensity` | float | `1.5` | 0 to 1000 | Linear multiplier on this light's contribution. 0 turns it off without removing it from the scene, which is the quick way to A/B a light you want to keep. The scale is arbitrary rather than photometric -- there are no lumens or watts behind it -- so match lights against each other by eye, not against real-world figures. |
+| `intensity` | float | `4.5` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `width` | float | `10.0` | 0.1 to 1000 | meters; One edge length of the emitting rectangle, in metres, along the panel's local X. It reaches the shading: a wider panel spreads the specular highlight and softens the terminator, and emits more total light, because a bigger emitter is a brighter one at the same intensity. |
 | `height` | float | `10.0` | 0.1 to 1000 | meters; The other edge length of the emitting rectangle, in metres, along the panel's local Z. Setting it far from Width gives the long thin source a strip light makes, which stretches a highlight along one axis only. |
 | `rotate` | vec3 | `[0.0,0.0,0.0]` |  | degrees; Euler angles in degrees, composed in XYZ order, turning the panel away from face-down. Rotating about Y is the one that matters for a square panel; for a rectangular one it also decides which way the long edge runs, which is the difference between a strip light lying down and standing up. |
@@ -1409,7 +1418,7 @@ The shading integrates over the whole rectangle (linearly transformed cosines), 
 
 ### Spot Light <a id="spot_light"></a>
 
-`spot_light` · v1 · Lights · placed scene
+`spot_light` · v2 · Lights · placed scene
 
 A cone of light from Position toward Target: full intensity in the middle, nothing past the outer Angle, and a Penumbra that controls how abruptly it gets there.
 
@@ -1422,7 +1431,7 @@ Penumbra defaults to 0, which gives a razor-hard cone edge -- the classic tell o
 | `position` | vec3 | `[10.0,10.0,5.0]` |  | meters; The apex of the cone, in metres: where the light sits and emits from. Range and Decay measure distance from this point, and the helper cone is drawn from it toward Target. |
 | `target` | vec3 | `[0.0,0.0,0.0]` |  | meters; The point the cone aims at, in metres. Only the direction from Position is used, so moving Target further away aims the light without lengthening its reach -- that is Range. If Target and Position coincide the light points straight down. |
 | `color` | color | `[1.0,1.0,1.0,1.0]` |  | The light's color, linear RGB. It multiplies the surface color, so a saturated light cannot put back a hue the surface does not reflect. Alpha is ignored. |
-| `intensity` | float | `1.5` | 0 to 1000 | Linear multiplier on this light's contribution. 0 turns it off without removing it from the scene, which is the quick way to A/B a light you want to keep. The scale is arbitrary rather than photometric -- there are no lumens or watts behind it -- so match lights against each other by eye, not against real-world figures. |
+| `intensity` | float | `4.5` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `range` | float | `0.0` | 0 to 100000 | meters; Distance at which the light's contribution reaches zero, in metres. 0, the default, means no cutoff at all: the light carries infinitely far and only Decay dims it. Above 0 the falloff is windowed so brightness arrives at exactly zero on the Range sphere, which is how you stop a lamp from lighting the far side of a set. Range and Decay are independent; both apply when both are set. |
 | `decay` | float | `2.0` | 0 to 10 | Falloff exponent: brightness is divided by the distance raised to this power. The default 2 is physical inverse-square. 0 disables decay outright, so the light is equally bright at any distance -- handy for a flat fill, wrong for anything meant to read as a real source. Values between 0 and 2 give the gentler falloff that is often easier to light with than the physical answer. |
 | `angle` | float | `45.0` | 1 to 89 | degrees; Half-angle of the cone's outer edge, in degrees: the full spread is twice this, so the default 45 is a 90-degree cone. Nothing outside the angle receives any light. It also sets the width of the helper cone. |
