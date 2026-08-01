@@ -6,7 +6,7 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 
 **This page is generated** from the node registry itself (`cargo run -p solarxy-graph --example gen_registry -- markdown`), so it cannot drift from the application. Do not edit it by hand: change the node's descriptor in `crates/solarxy-graph/src/nodes/` and regenerate.
 
-76 node types across 15 categories.
+77 node types across 15 categories.
 
 ## Contents
 
@@ -41,7 +41,7 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 [Import Image](#import_image) · [Import OBJ](#import_obj) · [Import PLY](#import_ply) · [Import STL](#import_stl) · [Import glTF](#import_gltf) · [Texture Reference](#tex_ref)
 
 **Lights**  
-[Ambient Light](#ambient_light) · [Directional Light](#directional_light) · [Hemisphere Light](#hemisphere_light) · [Point Light](#point_light) · [Rect Area Light](#rect_area_light) · [Spot Light](#spot_light)
+[Ambient Light](#ambient_light) · [Directional Light](#directional_light) · [Environment](#environment) · [Hemisphere Light](#hemisphere_light) · [Point Light](#point_light) · [Rect Area Light](#rect_area_light) · [Spot Light](#spot_light)
 
 **Shaders**  
 [MatCap](#matcap) · [Material](#material) · [Mix Material](#mix_material) · [Principled](#principled) · [Toon](#toon) · [Unlit](#unlit)
@@ -559,9 +559,11 @@ The reference is a path, not a wire. This node has no ports at all, so nothing c
 
 ### Array <a id="array"></a>
 
-`array` · v1 · Copy & Instance · placed inside a geo
+`array` · v2 · Copy & Instance · placed inside a geo
 
-Duplicates the input Count times, counting the original, either stepping each copy linearly along an offset or revolving it about an axis. Every copy is a real baked transform of the input concatenated as though you had merged them yourself, and identical materials collapse to one table entry rather than one per copy.
+Duplicates the input Count times, counting the original, either stepping each copy linearly along an offset or revolving it about an axis.
+
+Copy Mode decides what a copy is. Instance, the default, keeps the input once and carries a placement matrix per copy, so a long fence costs one post. Bake makes every copy a real baked transform of the input, concatenated as though you had merged them yourself, with identical materials collapsing to one table entry rather than one per copy.
 
 It replaces the branch you would otherwise wire by hand: a `transform` and a `merge` for every copy. Put it after whatever makes the single unit, a primitive or a small assembly you have already merged, and then change one number instead of rewiring.
 
@@ -574,24 +576,31 @@ Count includes the original, so 1 is a no-op rather than one extra copy. The rad
 
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
-| `mode` | enum (linear / radial) | `linear` |  | How the copies are placed. Linear steps each one along a fixed offset, for fence posts and stair treads. Radial revolves them about an axis, for spokes and bolt circles, and turns each copy to follow the revolution. The mode decides which of the parameters below apply; the rest hide. |
+| `mode` | enum (linear / radial) | `linear` |  | How the copies are placed. Linear steps each one along a fixed offset, for fence posts and stair treads. Radial revolves them about an axis, for spokes and bolt circles, and turns each copy to follow the revolution. The mode decides which of the placement parameters below apply; the rest hide. |
 | `count` | int | `3` | 1 to 512 | How many copies in total, counting the original. 1 is a no-op. |
 | `offset` | vec3 | `[1.0,0.0,0.0]` |  | meters; The step between copies: copy i is offset by i times this. |
 | `axis` | enum (x / y / z) | `y` |  | The axis the copies revolve about. |
 | `radius` | float | `0.0` | 0 to 10000 | meters; How far each copy sits from the axis before it revolves. |
 | `sweep` | float | `360.0` | -360 to 360 | degrees; The total angle the copies span. Each copy steps by sweep/count, so a full 360 tiles evenly without doubling up at the seam. |
+| `copy_mode` | enum (instance / bake) | `instance` |  | Whether the copies are real geometry or placements of one prototype.
+
+Instance keeps the input once and carries a transform per copy. Ten thousand copies of a five-thousand-triangle rock cost five thousand triangles rather than fifty million, so the copy count stops being the number you budget against.
+
+What it costs is what the rest of the graph can see. Downstream nodes are handed the prototype and the placements, never the individual copies, so there is no per-copy attribute edit, no boolean against one copy, and no deleting the third one from the left: those copies do not exist as geometry. This is the difference between copying and instancing rather than a fast path and a slow one.
+
+Bake makes every copy real, which is what you choose when the copies have to be edited afterwards. It is no harder to author, and it answers a different question rather than an outdated one. |
 
 *Bypassed: passes `geometry` straight through.*
 
 ### Copy to Points <a id="copy_to_points"></a>
 
-`copy_to_points` · v1 · Copy & Instance · placed inside a geo
+`copy_to_points` · v2 · Copy & Instance · placed inside a geo
 
 Stamps the Template input onto every point of the Points input: scatter a surface, wire the cloud in here, and a forest, a crowd, or a debris field is one node instead of a hand-wired branch per copy. Every vertex of the points input is a target whatever its topology, so mesh vertices work as well as scattered clouds.
 
 Orient turns each copy's up axis onto its point's normal (what scatter writes), so copies stand on the surface rather than all facing the same way; Scale sizes every copy and Scale Variance adds seeded per-copy jitter for a natural, unrepeated look.
 
-The copies of each template mesh flatten into one concatenated mesh, keeping the viewport responsive at thousands of copies, and the template's materials ride along shared, not duplicated. A copy count whose output would exceed the eight-million primitive ceiling fails the cook with a clear message before anything is allocated.
+Copy Mode decides what a copy is. Instance, the default, keeps the template once and carries a transform per point, so ten thousand cones cost one cone. Bake makes every copy real geometry you can edit downstream, flattening the copies of each template mesh into one concatenated mesh so even thousands of them stay a handful of draw objects. Either way the template's materials ride along shared rather than duplicated, and a copy count whose output would exceed the eight-million primitive ceiling fails the cook before anything is allocated, with a message naming the running mode and the way out.
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
@@ -607,6 +616,13 @@ The copies of each template mesh flatten into one concatenated mesh, keeping the
 If the points carry a `pscale` float attribute, each copy multiplies this by its own point's value, so this stays the global dial while the attribute varies around it. Author one with `attribute_wrangle`: `@pscale = fit(rand(@ptnum), 0, 1, 0.4, 1.6);` gives a scatter of mixed sizes. Points without the lane copy at this size exactly. |
 | `scale_variance` | float | `0.0` | 0 to 0.95 | Per-copy size jitter as a fraction of Scale: 0.2 lets each copy vary twenty percent bigger or smaller, seeded so the variation reproduces exactly. 0 keeps every copy the same size. |
 | `seed` | int | `0` | 0 to 2147483647 | Selects which per-copy size jitter you get when Scale Variance is above zero. The same seed always cooks the same sizes. |
+| `copy_mode` | enum (instance / bake) | `instance` |  | Whether the copies are real geometry or placements of one prototype.
+
+Instance keeps the input once and carries a transform per copy. Ten thousand copies of a five-thousand-triangle rock cost five thousand triangles rather than fifty million, so the copy count stops being the number you budget against.
+
+What it costs is what the rest of the graph can see. Downstream nodes are handed the prototype and the placements, never the individual copies, so there is no per-copy attribute edit, no boolean against one copy, and no deleting the third one from the left: those copies do not exist as geometry. This is the difference between copying and instancing rather than a fast path and a slow one.
+
+Bake makes every copy real, which is what you choose when the copies have to be edited afterwards. It is no harder to author, and it answers a different question rather than an outdated one. |
 
 *Bypassed: passes `points` straight through.*
 
@@ -1300,6 +1316,25 @@ Its Position lights nothing. The shading uses only the Position-to-Target direct
 
 *Bypassed: emits nothing.*
 
+### Environment <a id="environment"></a>
+
+`environment` · v1 · Lights · placed scene
+
+Makes the lighting environment part of the scene rather than part of the application, so the HDRI you light with is saved in the file and comes back when you reopen it.
+
+Drop it in the root graph beside your `geo` containers. It takes no wires: the scene builder reads it straight off the node, the same way it reads the light and camera nodes. Point it at a `.hdr` or `.exr`, then use Rotation to place the highlights and Intensity to balance the environment against your lights.
+
+There is exactly one environment, so if a graph holds more than one of these the first in document order wins and the rest are ignored. An environment set here also takes precedence over one loaded through the viewport's own HDRI control, which stays available for scenes that have no environment node.
+
+| Parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| `hdri` | assetRef | `` |  | The high-dynamic-range image that lights the scene: a Radiance `.hdr` or an `OpenEXR` `.exr`. It supplies both the ambient light and the reflections, so loading one changes the look of every material at once. Identity is the bytes' SHA-256 rather than the path, so a saved scene embeds a copy and still opens once the original file is gone. With no file staged the node asserts no environment at all, which leaves whatever background and procedural sky the viewport already had rather than going black. |
+| `rotation` | float | `0.0` |  | Spins the environment around the vertical axis, in degrees. Moves the visible sky and the lighting it casts together, so it is how you place a highlight without moving a light. |
+| `intensity` | float | `1.0` |  | Scales how much light the environment casts, leaving the visible sky alone. Use it to keep a backdrop readable while dialling the key it throws up or down. 1 is the image as it was authored. |
+| `background` | enum (keep / hdri_sky) | `keep` |  | Whether the environment also claims the backdrop. **Keep** lights from the HDRI but leaves each viewport's own background alone, which is what you want for a product shot on white. **HDRI Sky** draws the image itself behind the scene. Solid and gradient backdrops stay per-viewport, so this never fights the background control on the pane toolbar. |
+
+*Bypassed: emits nothing.*
+
 ### Hemisphere Light <a id="hemisphere_light"></a>
 
 `hemisphere_light` · v1 · Lights · placed scene
@@ -1427,7 +1462,7 @@ The matcap image IS the base-color texture role; no separate matcap slot exists 
 
 ### Material <a id="material"></a>
 
-`material` · v2 · Shaders · placed inside a geo
+`material` · v3 · Shaders · placed inside a geo
 
 Assigns one material to the meshes of the input geometry. The material is either built INLINE from this node's own factors and map ports, or taken by REFERENCE from a `matnet` elsewhere in the scene.
 
@@ -1454,7 +1489,27 @@ Drop it at the tail of a geo network, after the modelling and the UV work: it on
 | `metallic` | float | `0.0` | 0 to 1 | overridden when `metallic_roughness_map` is connected; How metallic the surface is. 0 is a dielectric: coloured diffuse plus an uncoloured specular highlight. 1 is bare metal: no diffuse at all, and the reflection takes the base colour. Values in between are not physical -- reach for them for a worn or corroded edge, not as a dial for shininess (that is Roughness). |
 | `roughness` | float | `0.5` | 0 to 1 | overridden when `metallic_roughness_map` is connected; Microsurface scatter, which sets how wide the specular lobe is: 0 is a mirror, 1 is fully diffuse. The shader clamps the low end to 0.04, so a perfect mirror is not reachable and highlights never collapse into a single aliased pixel. |
 | `emissive` | color | `[0.0,0.0,0.0,1.0]` |  | overridden when `emissive_map` is connected; Light the surface emits on its own, added on top of the lit result, so an emissive surface stays visible in shadow. Black (the default) is no emission. It lights nothing else: there is no emissive bounce, so a glowing panel does not brighten the wall behind it. |
+| `emissive_strength` | float | `1.0` | 0 to 100 | Multiplies Emissive, so emission can exceed the unit range a colour can express. 1 is no change. Reach for it when a surface should read as a light source rather than as a bright material: past about 1 the tone mapper starts rolling it off, which is what makes it bloom rather than clip. |
 | `material_name` | text | `` |  | What the material is called wherever it is listed. It has no effect on the shading. Empty falls back to `material`. The geo-side `material` node keeps this visible in Reference mode but ignores it there: a referenced network's material carries its own name. |
+| `clearcoat` | float | `0.0` | 0 to 1 | A thin glossy layer over the surface, the lacquer on a car panel or the varnish on wood. 0 is no coat. The coat adds its own reflection and dims what is under it by whatever it reflects away, so a coated surface reads slightly darker as well as shinier. It is an analytic approximation in the interactive viewport rather than a simulated layer. |
+| `clearcoat_roughness` | float | `0.0` | 0 to 1 | How polished the coat is, independent of the surface beneath it. This is the point of a separate coat: a rough, worn base under a mirror-smooth lacquer is a combination one roughness value cannot express. |
+| `sheen_color` | color | `[0.0,0.0,0.0,1.0]` |  | The colour of the soft retroreflective rim that fabric has, brightest where the surface turns away from you. Black, the default, is no sheen, which is why this one starts at black rather than white. Velvet, satin and brushed cloth are what it is for. It is an analytic approximation in the interactive viewport. |
+| `sheen_roughness` | float | `0.0` | 0 to 1 | How wide the sheen band is. Low keeps it a tight rim at the silhouette; high spreads it across the whole surface for a dusty, powdery look. |
+| `iridescence` | float | `0.0` | 0 to 1 | Thin-film interference: the shifting colours of a soap bubble, an oil slick or anodized metal. 0 is none. The hue depends on viewing angle and on the film's thickness, so it moves as the camera moves, which is the whole effect. It is an analytic approximation in the interactive viewport. |
+| `iridescence_ior` | float | `1.3` | 1 to 3 | Index of refraction of the film itself, not of the surface under it. It sets how strongly the film bends light and so how saturated the interference colours are. |
+| `iridescence_thickness_min` | float | `100.0` | 0 to 2000 | The low end of the film thickness range, in nanometres. It only matters once a thickness map varies the film across the surface; with no map the maximum is used everywhere. |
+| `iridescence_thickness_max` | float | `400.0` | 0 to 2000 | The high end of the film thickness range, in nanometres, and the thickness used everywhere when no thickness map is present. This is the dial that chooses which colours appear: a few hundred nanometres is where visible light interferes, and sweeping it walks the whole rainbow. |
+| `specular_intensity` | float | `1.0` | 0 to 1 | Scales the reflectance a dielectric has when you look straight at it, the value IOR derives. 1 leaves it alone. Lower it to dull a surface's reflections without making it rougher, which roughness alone cannot do. It has no effect on metals, whose reflectance is the base colour. |
+| `specular_color` | color | `[1.0,1.0,1.0,1.0]` |  | Tints that same head-on reflectance. White is untinted and is what almost every real dielectric wants; this exists for the ones that do not, and for matching a reference that was authored with it. |
+| `anisotropy` | float | `0.0` | 0 to 1 | Stretches the specular highlight along one direction instead of leaving it round: brushed metal, hair, the bottom of a saucepan. 0 is isotropic. It follows the surface's tangents, so it needs UVs to point anywhere meaningful. |
+| `anisotropy_rotation` | float | `0.0` | -360 to 360 | degrees; Turns the stretch direction within the surface, for when the brushing runs across the UVs rather than along them. |
+| `transmission` | float | `0.0` | 0 to 1 | How much light passes through the surface instead of scattering back off it: glass, water, a thin plastic. 0 is opaque. This is not the same as alpha, which makes a surface partly absent; transmission keeps the surface and its reflections and lets light through it.
+
+In the interactive viewport it refracts the environment, not the objects behind the surface. Glass reads correctly against an environment and shows nothing of what is behind it. |
+| `ior` | float | `1.5` | 1 to 3 | Index of refraction: how strongly the material bends light, and with it how much reflects at a glancing angle. 1.5 is window glass and the default every surface used before this was exposed. Water is about 1.33, diamond about 2.42. It drives reflectance whether or not the surface transmits. |
+| `thickness` | float | `0.0` | 0 to 1000 | How far light travels through the interior, in world units. 0 means the surface is thin-walled, a bubble or a pane with no volume behind it. It only matters alongside Attenuation Distance, which is what turns distance travelled into colour. |
+| `attenuation_color` | color | `[1.0,1.0,1.0,1.0]` |  | The colour light becomes after travelling Attenuation Distance through the interior. White is no tint. This is why thick green glass is green at its edge and clear at its face: the colour is a property of the distance travelled, not of the surface. |
+| `attenuation_distance` | float | `0.0` | 0 to 1000 | The distance over which light reaches Attenuation Color. Shorter absorbs faster, so a small value tints even thin glass strongly. 0 disables absorption entirely and is the default, which is why a transmissive surface starts out water-clear. |
 
 *Bypassed: passes `geometry` straight through.*
 
@@ -1483,7 +1538,7 @@ Put plainly: a sweep from 0 to 1 is smooth in the factors and discontinuous at 0
 
 ### Principled <a id="principled"></a>
 
-`principled` · v1 · Shaders · placed inside a material network
+`principled` · v2 · Shaders · placed inside a material network
 
 The physically-based metallic-roughness surface: base colour, metallic, roughness and emissive as factors, each with an optional texture map port that takes its channel over.
 
@@ -1506,7 +1561,27 @@ The factor-and-map pairing is a hand-off, not a blend: connecting a map sets its
 | `metallic` | float | `0.0` | 0 to 1 | overridden when `metallic_roughness_map` is connected; How metallic the surface is. 0 is a dielectric: coloured diffuse plus an uncoloured specular highlight. 1 is bare metal: no diffuse at all, and the reflection takes the base colour. Values in between are not physical -- reach for them for a worn or corroded edge, not as a dial for shininess (that is Roughness). |
 | `roughness` | float | `0.5` | 0 to 1 | overridden when `metallic_roughness_map` is connected; Microsurface scatter, which sets how wide the specular lobe is: 0 is a mirror, 1 is fully diffuse. The shader clamps the low end to 0.04, so a perfect mirror is not reachable and highlights never collapse into a single aliased pixel. |
 | `emissive` | color | `[0.0,0.0,0.0,1.0]` |  | overridden when `emissive_map` is connected; Light the surface emits on its own, added on top of the lit result, so an emissive surface stays visible in shadow. Black (the default) is no emission. It lights nothing else: there is no emissive bounce, so a glowing panel does not brighten the wall behind it. |
+| `emissive_strength` | float | `1.0` | 0 to 100 | Multiplies Emissive, so emission can exceed the unit range a colour can express. 1 is no change. Reach for it when a surface should read as a light source rather than as a bright material: past about 1 the tone mapper starts rolling it off, which is what makes it bloom rather than clip. |
 | `material_name` | text | `` |  | What the material is called wherever it is listed. It has no effect on the shading. Empty falls back to `material`. The geo-side `material` node keeps this visible in Reference mode but ignores it there: a referenced network's material carries its own name. |
+| `clearcoat` | float | `0.0` | 0 to 1 | A thin glossy layer over the surface, the lacquer on a car panel or the varnish on wood. 0 is no coat. The coat adds its own reflection and dims what is under it by whatever it reflects away, so a coated surface reads slightly darker as well as shinier. It is an analytic approximation in the interactive viewport rather than a simulated layer. |
+| `clearcoat_roughness` | float | `0.0` | 0 to 1 | How polished the coat is, independent of the surface beneath it. This is the point of a separate coat: a rough, worn base under a mirror-smooth lacquer is a combination one roughness value cannot express. |
+| `sheen_color` | color | `[0.0,0.0,0.0,1.0]` |  | The colour of the soft retroreflective rim that fabric has, brightest where the surface turns away from you. Black, the default, is no sheen, which is why this one starts at black rather than white. Velvet, satin and brushed cloth are what it is for. It is an analytic approximation in the interactive viewport. |
+| `sheen_roughness` | float | `0.0` | 0 to 1 | How wide the sheen band is. Low keeps it a tight rim at the silhouette; high spreads it across the whole surface for a dusty, powdery look. |
+| `iridescence` | float | `0.0` | 0 to 1 | Thin-film interference: the shifting colours of a soap bubble, an oil slick or anodized metal. 0 is none. The hue depends on viewing angle and on the film's thickness, so it moves as the camera moves, which is the whole effect. It is an analytic approximation in the interactive viewport. |
+| `iridescence_ior` | float | `1.3` | 1 to 3 | Index of refraction of the film itself, not of the surface under it. It sets how strongly the film bends light and so how saturated the interference colours are. |
+| `iridescence_thickness_min` | float | `100.0` | 0 to 2000 | The low end of the film thickness range, in nanometres. It only matters once a thickness map varies the film across the surface; with no map the maximum is used everywhere. |
+| `iridescence_thickness_max` | float | `400.0` | 0 to 2000 | The high end of the film thickness range, in nanometres, and the thickness used everywhere when no thickness map is present. This is the dial that chooses which colours appear: a few hundred nanometres is where visible light interferes, and sweeping it walks the whole rainbow. |
+| `specular_intensity` | float | `1.0` | 0 to 1 | Scales the reflectance a dielectric has when you look straight at it, the value IOR derives. 1 leaves it alone. Lower it to dull a surface's reflections without making it rougher, which roughness alone cannot do. It has no effect on metals, whose reflectance is the base colour. |
+| `specular_color` | color | `[1.0,1.0,1.0,1.0]` |  | Tints that same head-on reflectance. White is untinted and is what almost every real dielectric wants; this exists for the ones that do not, and for matching a reference that was authored with it. |
+| `anisotropy` | float | `0.0` | 0 to 1 | Stretches the specular highlight along one direction instead of leaving it round: brushed metal, hair, the bottom of a saucepan. 0 is isotropic. It follows the surface's tangents, so it needs UVs to point anywhere meaningful. |
+| `anisotropy_rotation` | float | `0.0` | -360 to 360 | degrees; Turns the stretch direction within the surface, for when the brushing runs across the UVs rather than along them. |
+| `transmission` | float | `0.0` | 0 to 1 | How much light passes through the surface instead of scattering back off it: glass, water, a thin plastic. 0 is opaque. This is not the same as alpha, which makes a surface partly absent; transmission keeps the surface and its reflections and lets light through it.
+
+In the interactive viewport it refracts the environment, not the objects behind the surface. Glass reads correctly against an environment and shows nothing of what is behind it. |
+| `ior` | float | `1.5` | 1 to 3 | Index of refraction: how strongly the material bends light, and with it how much reflects at a glancing angle. 1.5 is window glass and the default every surface used before this was exposed. Water is about 1.33, diamond about 2.42. It drives reflectance whether or not the surface transmits. |
+| `thickness` | float | `0.0` | 0 to 1000 | How far light travels through the interior, in world units. 0 means the surface is thin-walled, a bubble or a pane with no volume behind it. It only matters alongside Attenuation Distance, which is what turns distance travelled into colour. |
+| `attenuation_color` | color | `[1.0,1.0,1.0,1.0]` |  | The colour light becomes after travelling Attenuation Distance through the interior. White is no tint. This is why thick green glass is green at its edge and clear at its face: the colour is a property of the distance travelled, not of the surface. |
+| `attenuation_distance` | float | `0.0` | 0 to 1000 | The distance over which light reaches Attenuation Color. Shorter absorbs faster, so a small value tints even thin glass strongly. 0 disables absorption entirely and is the default, which is why a transmissive surface starts out water-clear. |
 
 *Bypassed: emits nothing.*
 
