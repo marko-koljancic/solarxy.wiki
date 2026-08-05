@@ -6,6 +6,195 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
+## v0.8.2 - Rendering foundations (August 2026)
+
+Five things the renderer got wrong, closed together. Imported materials lost
+their glass and their coatings. The HDRI you lit with did not save with your
+scene. A scatter of ten thousand objects allocated ten thousand real copies.
+There was no colour grading at all. And light intensity was, by its own
+documentation, arbitrary.
+
+Alongside them, the analyze surface in the terminal stops being a scrolling
+document and becomes a dashboard, and the desktop application learns to open
+a scene authored on the web.
+
+### Principled surfaces keep what they carry
+
+- **Transmission, clearcoat, sheen, iridescence, specular and anisotropy**
+  are real parameters on the Principled surface now. Glass is glass, a car
+  panel has lacquer over the paint, and velvet has the soft rim that makes
+  it velvet.
+- **They survive import.** A `.glb` authored with `KHR_materials_transmission`,
+  `_clearcoat`, `_sheen`, `_iridescence` or `_anisotropy` used to arrive as a
+  flat opaque surface. Nine `KHR_materials_*` extensions are now read on
+  import and written on export, so a vendor file arrives intact and leaves
+  intact.
+- **Transmission comes with a volume.** IOR, Thickness, Attenuation Colour and
+  Attenuation Distance, which is why thick green glass is green at its edge
+  and clear at its face.
+- **What the viewport approximates, it says so.** Clearcoat, sheen and
+  iridescence are analytic approximations rather than simulated layers, and
+  transmission refracts the environment rather than the objects behind the
+  surface. Both are stated in the parameter help.
+- **No texture map slots for these properties**, and that is a browser limit
+  rather than a deferral: the twelve extension texture slots need seven
+  bindings and the shading pass has six left of the sixteen browsers
+  guarantee. The maps still round-trip through import and export; they are
+  simply not shaded or editable.
+
+New page: [Principled Materials](Principled-Materials).
+
+### Your lighting environment saves with the scene
+
+- **An `environment` node**, dropped in the root graph beside your `geo`
+  containers. Point it at a `.hdr` or an `.exr` and the environment is part
+  of the document rather than part of the session. Close the tab, reopen the
+  `.slxy`, and the lighting is still there.
+- **Rotation and Intensity.** Rotation moves the visible sky and the light it
+  casts together, which is how you place a highlight without moving a light.
+  Intensity scales what it casts and leaves the sky alone.
+- **Backdrop is a choice.** Keep lights from the HDRI and leaves each
+  viewport's own background alone, for a product shot on white. HDRI Sky
+  draws the image behind the scene.
+- **The image travels with the file.** Identity is the hash of the bytes, so a
+  saved scene embeds a copy and still opens once the original has moved.
+- `.hdr` and `.exr` decoding moved out of the renderer, so they are ordinary
+  inputs now rather than something only the lighting path could read.
+
+New page: [Scene Environment](Scene-Environment).
+
+### Scatters stop allocating
+
+- **Copy Mode on `copy_to_points` and `array`.** Instance keeps the input once
+  and carries a transform per copy, so ten thousand copies of a
+  five-thousand-triangle rock cost five thousand triangles rather than fifty
+  million. The renderer has had the instancing vertex layout since the
+  beginning and had never used it.
+- **Instance is the new default**, and it is a semantic choice rather than a
+  fast path: downstream nodes see one prototype plus N placements, so there
+  is no per-copy edit, no boolean against one copy, and no deleting the third
+  one from the left. Bake is not deprecated and is not harder to author; it
+  is what you pick when the copies have to be edited.
+- **A node that needs real triangles bakes and says so.** Seventeen of them do,
+  with a warning naming how many placements they baked, so the cost never
+  arrives silently. `merge` and `subdivide` carry placements through, which
+  means subdividing the prototype subdivides every copy for the cost of one.
+- **Validation and export both do the right thing.** Validation bakes for the
+  analysis only and passes the geometry through still instanced; export bakes
+  on the way out, because a file has no notion of a placement list.
+
+New page: [Bake Versus Instance](Bake-Versus-Instance).
+
+### A camera carries a look
+
+- **Lift, gamma and gain**, per channel, joining the exposure and tone map
+  that were already there.
+- **Two LUT slots, and they are not interchangeable.** The Pre-Tonemap slot
+  takes a full tone transform such as ACES or AgX, applied to log-encoded
+  scene light before tone mapping; set Tone Map to None when you load one
+  there. The Look slot takes the display-referred look LUTs people already
+  own from a grading suite. Each has its own strength.
+- **`.cube` only** this release. A `.3dl` or a PNG-strip LUT gets an error
+  rather than a conversion.
+- **The look belongs to the camera**, not to the viewport, so it travels with
+  the shot: point another pane at the same camera and it grades the same way.
+  A pane not looking through a camera keeps its own exposure and tone map from
+  Display > Look... and has no LUT slots.
+
+New page: [Colour Grading](Colour-Grading).
+
+### Light intensity means something
+
+- **The shader stopped multiplying every light by a hidden constant.**
+  Intensity is now linear and consistent: doubling the number doubles the
+  light, and two lights an octave apart in the number are an octave apart on
+  screen. A glTF light imported from another tool arrives at the brightness
+  it was authored at rather than three times too bright.
+- **Consistent, not calibrated.** There are still no lumens or watts behind
+  the number. What changed is that a value authored anywhere else means the
+  same thing here, because nothing is scaled behind your back on the way to
+  the shader.
+- **Existing documents are migrated**, so a scene authored before this renders
+  identically after it. Four light types are rescaled; ambient and hemisphere
+  are not, because they fold into the ambient term and never entered the
+  per-light path the multiplier lived in.
+
+### The analyze surface is a workspace
+
+`solarxy-cli --mode analyze` used to open four flat tabs you could read one at
+a time. It now opens a tiled terminal workspace: several panels visible at
+once, arranged the way you want them.
+
+- **Ten panel types and three presets**, with free arrangement, splitting,
+  resizing and maximize, and the arrangement restored on the next run.
+- **Facts the analyzer used to compute and throw away** now reach both the
+  workspace and the plain text report: the triangle budget and asset
+  category, real mesh names instead of `Mesh [2]`, the kind behind every
+  validation issue, and degenerate face counts.
+- **Two braille plots**, a model silhouette and a UV occupancy map, drawn from
+  data already in memory, with a block-character fallback where braille is
+  not available.
+- **Four colour tiers and two glyph tiers**, so the rendering degrades to
+  whatever the terminal can actually do. Colour never carries meaning alone:
+  every severity has a glyph and a word.
+- **Themes are files.** Four ship, user themes load from a directory, and a
+  theme failing the contrast floor is rejected by name.
+- **A help overlay and a footer strip**, both generated from one keymap table,
+  so what is documented and what is bound cannot disagree.
+- Four long-standing defects went with the old shell: scroll maths that could
+  not reach the bottom of a wrapped report, every label rendering green, a
+  resize noticed only on the next keypress, and twelve bindings of which six
+  were shown.
+
+New page: [Terminal Workspace](Terminal-Workspace).
+
+### Scenes open on the desktop
+
+- **File > Open on a `.slxy`.** The desktop application opens a scene authored
+  in Solarxy Web, cooks it, and renders it identically: same geometry, same
+  materials, same lighting.
+- **A read-only Node Tree panel**, the only place on the desktop you can see
+  what produced the geometry in the viewport. Twisty to expand, double-click
+  to dive, breadcrumb back out, the same gestures the web shell uses.
+- **Properties and Outliner are sourced from the scene**, including an
+  Instances row when something is placed more than once.
+- **Viewing and inspection, not editing.** No node canvas, no parameter edits,
+  and no saving a scene. Author on the web, review on the desktop. The
+  desktop node canvas is a later release.
+
+New page: [Opening Scenes On The Desktop](Opening-Scenes-On-The-Desktop).
+
+### Smaller things
+
+- **Deleting a node no longer leaks its object into the renderer.** The scene
+  contract had the operations for removal from the beginning and the engine
+  never emitted them, so a deleted node's GPU object stayed resident and drawn,
+  invisible only because nothing referenced it.
+- **The desktop renders correctly with no file loaded**, which was previously
+  impossible.
+- **The eight-million primitive ceiling names the mode you are in.** A scatter
+  refused in Bake often places happily as instances, and the error now says so
+  instead of advising fewer objects.
+
+### Breaking changes
+
+- **Escape no longer quits the analyze surface.** The old tabbed shell quit on
+  Escape as well as on `q`. The workspace gives Escape a meaning of its own,
+  closing an overlay, clearing a filter, leaving arrange mode, or restoring
+  from maximized, and it never quits. Pressing it with nothing left to go back
+  to prints a one-line hint pointing at `q`. **That hint is a bridge for
+  readers arriving from v0.8.1 and will be removed in a later release.**
+- **`copy_to_points` and `array` default to Instance for new nodes.** Every
+  node in a document saved before this release is pinned to Bake by the
+  migration, explicitly rather than by inheriting the new default, so an old
+  scene opens exactly as it did. Bake was not a preference those nodes
+  expressed; it was the behaviour their authors built the rest of the graph
+  around.
+- **Light intensity values are rescaled by migration.** Scenes saved before
+  this release render identically. A value you typed by hand into a tool
+  outside Solarxy, or copied from a v0.8.1 screenshot, will not: the numbers
+  mean something different now.
+
 ## v0.8.1 - Expressions, wrangles, playback and publishing (July 2026)
 
 The release where a Solarxy scene stops being a static arrangement of

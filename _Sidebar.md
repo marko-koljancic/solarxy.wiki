@@ -11,6 +11,10 @@
 - [Expressions](Expressions)
 - [Attribute Wrangle](Attribute-Wrangle)
 - [Runtime and playback](Runtime-And-Playback)
+- [Principled materials](Principled-Materials)
+- [Scene environment](Scene-Environment)
+- [Colour grading](Colour-Grading)
+- [Bake versus instance](Bake-Versus-Instance)
 - [Publishing a scene](Publishing-A-Scene)
 - [Node Reference](Node-Reference)
 
@@ -23,6 +27,7 @@
 **Using Solarxy**
 - [User Guide](User-Guide)
 - [Interface](Interface)
+- [Opening scenes on the desktop](Opening-Scenes-On-The-Desktop)
 - [Inspection](Inspection)
 - [Review System](Review-System)
 - [Keyboard Shortcuts](Keyboard-Shortcuts)

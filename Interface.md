@@ -15,7 +15,7 @@ wireframe, mesh visibility, lighting, post-processing - see
 - [Dockable layout](#dockable-layout)
 - [Status bar](#status-bar)
 - [Viewport layouts (split view)](#viewport-layouts-split-view)
-- [Loading models and HDRIs](#loading-models-and-hdris)
+- [Loading scenes, models and HDRIs](#loading-scenes-models-and-hdris)
 - [Console, toasts, and modals](#console-toasts-and-modals)
 - [Preferences](#preferences)
 
@@ -25,13 +25,13 @@ The menu bar has eight top-level menus. Toggle the whole bar with `F10`.
 
 | Menu | Contents |
 | --- | --- |
-| **File** | Open Model… (`Ctrl/⌘+O`), Import HDRI… (`Ctrl/⌘+Shift+O`), Recent Files, Close Model, Quit. |
+| **File** | Open… (`Ctrl/⌘+O`) for scenes and models alike, Import HDRI… (`Ctrl/⌘+Shift+O`), Recent Files, Close, Quit. |
 | **Edit** | Preferences… (`Ctrl/⌘+,`), **Save View Settings as Default** - persists the current display / rendering / lighting state as the launch default. |
 | **Render** | Shading, Inspection, and Material Override submenus; Tone Mapping; Bloom and SSAO toggles; a Lighting submenu (IBL Mode, Lock Lights); Background; Save Screenshot… (`C`). |
 | **Review** | Review Mode (`Shift+R`), Show Markers, Save Review Notes (`Ctrl/⌘+S`). The menu label turns amber (`● Review`) while review mode is active. See [Review System](Review-System). |
 | **View** | Projection, Turntable, Link Cameras (in split view); a Show submenu (Grid, Axis Gizmo, Local Axes, Validation Overlay, Normals, UV Overlay, Bounds, Wireframe Weight); Show All Meshes. |
 | **Layout** | Single (`F1`), Split Vertical (`F2`), Split Horizontal (`F3`), Quad (`F4`), Three-Left-Big (`F5`); Save Layout, Restore Saved Layout, Reset Layout to Default. |
-| **Window** | Panel-visibility toggles - Viewport (`Ctrl/⌘+1`), Sidebar (`Tab`), Outliner, Properties, Review Panel, Material Inspector, Console (`` ` ``), Status Bar, Menu Bar (`F10`). |
+| **Window** | Panel-visibility toggles - Viewport (`Ctrl/⌘+1`), Sidebar (`Tab`), Outliner, Node Tree, Properties, Review Panel, Material Inspector, Console (`` ` ``), Status Bar, Menu Bar (`F10`). |
 | **Help** | Solarxy Wiki, Keyboard Shortcuts (`?`), Check for Updates…, About Solarxy. |
 
 Per-pane controls in the **Render** and **View** menus (Shading, Inspection,
@@ -103,13 +103,14 @@ The viewport and every panel live as tabs in a single dockable workspace.
 **Drag a tab by its title** to dock it against a different edge, split a region,
 stack it with another tab, or tear it out into a floating window.
 
-Seven tabs:
+Eight tabs:
 
 | Tab | Contents |
 | --- | --- |
 | **Viewport** | The 3D scene. Special: it never floats and is transparent so the wgpu surface shows through. It can be closed and reopened from `Window → Viewport` (`Ctrl/⌘+1`). |
 | **Sidebar** | The collapsible-groups panel described above. |
 | **Outliner** | Mesh and Material lists - per-row hide toggles, right-click actions, click a row to frame it. |
+| **Node Tree** | A read-only outline of an open scene's graph - see [Opening Scenes On The Desktop](Opening-Scenes-On-The-Desktop). Shares the Outliner's leaf, because the two answer the same question about different sources. |
 | **Properties** | Model, HDRI, and Validation sections. Clicking a validation row flies the active camera to the affected mesh. |
 | **Review Panel** | The annotation browser - see [Review System](Review-System). |
 | **Material Inspector** | View-only per-material PBR introspection - see [Inspection → Material Inspector](Inspection#material-inspector). Shows a placeholder until a model is loaded. |
@@ -167,14 +168,16 @@ the camera.
 
 ![Three-Left-Big layout](img/solarxy-layout-three-left-big.png)
 
-## Loading models and HDRIs
+## Loading scenes, models and HDRIs
 
 Four ways to load:
 
-1. **Drag and drop** onto the window - models (`.obj`, `.stl`, `.ply`, `.gltf`,
-   `.glb`) and HDRIs (`.hdr`, `.exr`) both work.
-2. **File menu** - Open Model… (`Ctrl/⌘+O`) or Import HDRI… (`Ctrl/⌘+Shift+O`),
-   via a native file picker.
+1. **Drag and drop** onto the window - scenes (`.slxy`), models (`.obj`, `.stl`,
+   `.ply`, `.gltf`, `.glb`) and HDRIs (`.hdr`, `.exr`) all work; the extension
+   decides which path it takes.
+2. **File menu** - Open… (`Ctrl/⌘+O`) or Import HDRI… (`Ctrl/⌘+Shift+O`),
+   via a native file picker. The Open dialog's first filter lists scenes and
+   models together, because when you press Open you know what you have.
 3. **Recent Files** - `File → Recent Files` lists the 10 most recent; the stored
    history is capped by `ui.max_recent_files` (default 20).
 4. **CLI flag** - `solarxy -m path/to/model.obj` opens the file at launch.
