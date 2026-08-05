@@ -16,7 +16,7 @@
 Solarxy ships as **two independent binaries**:
 
 - `solarxy` - GUI viewer (window, PBR rendering, sidebar, inspection).
-- `solarxy-cli` - terminal companion (analyze / TUI report, update orchestration, GUI launcher).
+- `solarxy-cli` - terminal companion (analyze workspace and reports, update orchestration, GUI launcher).
 
 Most users want both. The native channels below install both side-by-side. CLI-only paths are listed separately.
 

@@ -19,7 +19,7 @@ Solarxy ships as two independent binaries since v0.5.0:
 | Binary | Role | Window? |
 | --- | --- | --- |
 | `solarxy` | GUI viewer - PBR rendering, inspection, split viewport | Yes - opens a wgpu window |
-| `solarxy-cli` | Terminal companion - model analysis (TUI / JSON), batch validation, update orchestration, GUI launcher | No (a TUI in `--mode analyze`) |
+| `solarxy-cli` | Terminal companion - model analysis (workspace / text / JSON), batch validation, update orchestration, GUI launcher | No (a [terminal workspace](Terminal-Workspace) in `--mode analyze`) |
 
 `solarxy-cli --mode view` execs the sibling `solarxy` binary if it lives in the
 same directory (the winget, Cask, and Flathub bundles install both side by
@@ -57,6 +57,8 @@ solarxy-cli [OPTIONS]
 | `-M, --mode <MODE>` | Operation mode: `view` or `analyze` | `view` | - |
 | `-f, --format <FORMAT>` | Output format: `text` or `json` | `text` | `analyze` only |
 | `-o, --output <PATH>` | Write the report to a file. `-` is a stdout synonym. | - | `analyze` / batch validation |
+| `--tui-theme <NAME>` | Terminal theme for the analyze workspace. Applies at 256-colour and truecolor terminals only. See [Terminal Workspace](Terminal-Workspace#themes) | (from `tui.toml`, else `solarxy-amber`) | `analyze` only |
+| `--list-tui-themes` | List every terminal theme this build can find, with a swatch of each and the directory your own themes are read from | - | - |
 | `--about` | Print version, repository, and license | - | - |
 | `--update` | Self-update, or print the right package-manager command - see [Self-update](#self-update) | - | - |
 | `--help` | Print help | - | - |
@@ -65,6 +67,57 @@ solarxy-cli [OPTIONS]
 > **Removed in v0.5.0:** `--mode preferences` and `--mode docs`. Preferences
 > moved to the GUI `Edit → Preferences…` dialog (`Ctrl/⌘+,`); documentation
 > moved to this wiki.
+
+**`-M analyze` with no `-o` and no `-f json` opens the
+[Terminal Workspace](Terminal-Workspace)** when stdout is a terminal and it is large enough.
+Redirect or pipe the output, or pass `-f text`, and you get the plain text report instead.
+
+#### The plain text report
+
+`-f text` is append-only across releases: every line keeps its shape and position, and new facts
+are added rather than interleaved, so a script matching `Total Triangles` keeps working.
+
+```
+MODEL OVERVIEW
+
+Model Name:       frog.obj
+Mesh Count:       1
+Material Count:   1
+Total Vertices:   179,376
+Total Indices:    179,376
+Total Triangles:  59,792
+Source Format:    obj
+File Size:        11,773,317 bytes
+Asset Category:   Default
+Triangle Budget:  30,000
+
+Bounding Box:
+  Min:        [-1.000, 0.000, -0.899]
+  Max:        [1.000, 1.366, 0.899]
+  Size:       [2.000, 1.366, 1.798]
+  Center:     [0.000, 0.683, 0.000]
+  Diagonal:   3.017
+
+
+MESH DETAILS
+
+Mesh [0]:
+  Vertices:        179,376
+  Indices:         179,376
+  Triangles:       59,792
+  Normals:         179,376 ✓
+  Texture Coords:  179,376 ✓
+  Material:        None
+  Name:            unnamed_object
+  Degenerate Faces: 0
+```
+
+`Source Format`, `File Size`, `Asset Category`, `Triangle Budget`, `Name` and `Degenerate Faces`
+are new in v0.8.2. The analyzer computed all six before and discarded them.
+
+> **The JSON report does not carry these six.** `-f json` is deliberately unchanged and pinned by
+> test, so a parser written against it keeps working. Bringing it to parity needs a
+> `schema_version` bump and is scheduled for a later release.
 
 ### Batch validation
 
@@ -133,6 +186,32 @@ For the full algorithm, the discovery flowchart, and `format_version`
 handling, see
 [Configuration -> Discovery order](Configuration#discovery-order).
 
+### Environment variables
+
+| Variable | Values | Does |
+| --- | --- | --- |
+| `SOLARXY_CONFIG` | A path | Points at a `solarxy.toml`, second in the [discovery ladder](#configuration-discovery) |
+| `SOLARXY_COLOR` | `mono`, `16`, `256`, `truecolor` | Forces the analyze workspace's colour tier ahead of every other signal |
+| `SOLARXY_ASCII` | `0`, `1` | Forces Unicode or ASCII glyphs in the analyze workspace |
+| `SOLARXY_MOUSE` | `1`, `true`, `yes` | Enables wheel scrolling in the analyze workspace. Off by default |
+| `NO_COLOR` | Any value | Honoured: the analyze workspace renders monochrome |
+| `RUST_LOG` | A tracing filter, e.g. `solarxy=debug` | Log verbosity for both binaries |
+
+`SOLARXY_COLOR` and `SOLARXY_ASCII` are escape hatches for a terminal the detection gets wrong,
+not tuning knobs. `SOLARXY_COLOR` wins outright, before `NO_COLOR`, `TERM` and `COLORTERM` are
+consulted at all.
+
+```bash
+# Force the full palette on a terminal that under-reports its capabilities
+SOLARXY_COLOR=truecolor solarxy-cli --mode analyze -m dragon.glb
+
+# Box drawing and braille off, for a terminal or font without them
+SOLARXY_ASCII=1 solarxy-cli --mode analyze -m dragon.glb
+```
+
+See [Terminal Workspace](Terminal-Workspace#what-your-terminal-can-do) for what each tier
+changes.
+
 ### Self-update
 
 `solarxy-cli --update` behaves differently depending on how the CLI was
@@ -160,8 +239,14 @@ solarxy -m model.obj
 solarxy --verbose -m model.obj
 solarxy --log-level solarxy=debug,wgpu_hal=warn -m model.obj
 
-# Analyze a model in the interactive terminal report (TUI)
+# Analyze a model in the terminal workspace
 solarxy-cli --mode analyze -m dragon.glb
+
+# The same, in a light-terminal theme
+solarxy-cli --mode analyze -m dragon.glb --tui-theme solarxy-paper
+
+# List the terminal themes this build can find
+solarxy-cli --list-tui-themes
 
 # Export a text report to a file
 solarxy-cli --mode analyze -m dragon.glb -o report.txt

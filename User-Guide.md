@@ -6,7 +6,7 @@
 > dedicated pages: **[Interface](Interface)** covers the chrome (menu bar,
 > panels, dock, layouts, preferences); **[Inspection](Inspection)** covers what
 > you do to look at the model (shading, UV, lighting, post-processing, mesh
-> visibility, camera). For the analyze TUI and every CLI flag, see
+> visibility, camera). For the analyze workspace and every CLI flag, see
 > **[CLI Reference](CLI-Reference)**.
 
 - [Two binaries](#two-binaries)
@@ -20,7 +20,7 @@ Since v0.5.0, Solarxy ships as two independent binaries:
 | Binary | What it does |
 | --- | --- |
 | `solarxy` | The GUI viewer - a wgpu-rendered 3D window with PBR shading, dockable panels, split viewport, and inspection overlays. |
-| `solarxy-cli` | The terminal companion - model `analyze` (TUI report + JSON export), batch validation, `view` mode (which launches the GUI), and `--update`. |
+| `solarxy-cli` | The terminal companion - model `analyze` (the [terminal workspace](Terminal-Workspace), plus text and JSON reports), batch validation, `view` mode (which launches the GUI), and `--update`. |
 
 Native install channels (Homebrew Cask, Flathub, winget) install **both**
 side-by-side; CLI-only paths exist for headless servers and CI. See

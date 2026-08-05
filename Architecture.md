@@ -47,7 +47,7 @@ shell; they are marked *new in v0.7.0* below.
 | [`solarxy-renderer`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-renderer) | All wgpu state - pipelines, bind groups, shaders, IBL, SSAO, bloom, shadow, composite, camera, the multi-object `SceneObjects` path, per-frame draw orchestration. winit/egui-decoupled; compiles to wasm32. |
 | [`solarxy-app`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-app) | winit + egui application shell (desktop). Owns `State`, input routing, sidebar, menu bar, dock, console. |
 | `solarxy-web` *(new in v0.7.0)* | The `wasm-bindgen` boundary + WebGPU host (cdylib). Hosts the canvas, drives the frame loop, and serializes Commands and Events between the Rust core (`solarxy-graph` + `solarxy-renderer`) and the React frontend. |
-| [`solarxy-cli`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-cli) | clap-driven CLI + ratatui Analyze TUI + the analyzer + the optional self-updater. |
+| [`solarxy-cli`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-cli) | clap-driven CLI + the ratatui analyze workspace + the analyzer + the optional self-updater. |
 | [`solarxy-validate`](https://github.com/marko-koljancic/solarxy/tree/v0.6.0/crates/solarxy-validate) | Batch validation orchestration + CI pipeline adapters (GitHub Actions, generic-JSON). Library API consumed by `solarxy-cli` and by external vendors. |
 
 The `web/` frontend (Vite + React 19 + `@xyflow/react` + zustand) is a
@@ -105,7 +105,7 @@ flowchart BT
     validate[solarxy-validate<br/>batch + CI adapters]:::mid
     app[solarxy-app<br/>winit + egui shell]:::mid
     web[solarxy-web<br/>wasm-bindgen + WebGPU host]:::top
-    cli[solarxy-cli<br/>clap + TUI + updater]:::top
+    cli[solarxy-cli<br/>clap + workspace + updater]:::top
     root[solarxy root<br/>GUI entrypoint]:::top
 
     formats --> core

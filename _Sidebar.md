@@ -29,6 +29,7 @@
 
 **Reference**
 - [CLI Reference](CLI-Reference)
+- [Terminal Workspace](Terminal-Workspace)
 - [Node Reference](Node-Reference)
 - [Configuration](Configuration)
 - [Validation Reference](Validation-Reference)

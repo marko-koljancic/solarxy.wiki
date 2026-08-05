@@ -13,7 +13,7 @@
 - [Review](#review)
 - [Lighting & Post-Processing](#lighting--post-processing)
 - [UV Map mode](#uv-map-mode)
-- [Analyze TUI](#analyze-tui)
+- [Analyze terminal workspace](#analyze-terminal-workspace)
 
 This page mirrors the in-app Keyboard Shortcuts overlay (`?`) and additionally
 documents a few bindings the overlay doesn't list (the `W` view-mode cycle, the
@@ -283,19 +283,31 @@ repurposed:
 
 Mouse drag and scroll pan and zoom the UV-space camera.
 
-## Analyze TUI
+## Analyze terminal workspace
 
-`solarxy-cli --mode analyze -m <model>` opens a four-tab terminal report.
+`solarxy-cli --mode analyze -m <model>` opens a tiled terminal workspace. Its keys are documented
+where the panels and modes they act on are explained, on
+**[Terminal Workspace](Terminal-Workspace#keys)**.
+
+The short version:
 
 | Key | Action |
 | --- | --- |
-| `Tab` / `Shift+Tab` | Next / previous tab |
-| `1` / `2` / `3` / `4` | Jump to a tab (Overview / Meshes / Materials / Validation) |
-| `j` / `k`, ↓ / ↑ | Scroll one line |
-| `g` / `G` | Top / bottom |
-| `PgDn` / `PgUp` | Scroll 20 lines |
-| `e` | Export a text report (prompts for a filename) |
-| `J` | Export a JSON report (prompts for a filename) |
-| `q` / `Esc` | Quit |
+| `1` - `9` | Focus a panel by the address in its corner |
+| `↑` `↓`, `j` `k` | Move the selection in the focused panel |
+| `Enter` | Maximize the focused panel, or open the row |
+| `/` | Filter the focused panel |
+| `p` | Cycle preset |
+| `Ctrl+w` | Enter arrange mode: split, close, resize, add |
+| `?` | Help overlay |
+| `q` | Quit |
 
-**See also:** [User Guide](User-Guide) · [CLI Reference](CLI-Reference) · [Review System](Review-System)
+**`Esc` no longer quits.** It means back: it closes an overlay, clears a filter, leaves arrange
+mode, then restores from maximized. `q` is the only key that quits. Through v0.8.1 the four-tab
+report quit on both.
+
+The in-app help (`?`) and the strip along the bottom are both generated from the same table the
+keys are dispatched from, so they can never disagree with each other. If they disagree with this
+page, they are right.
+
+**See also:** [Terminal Workspace](Terminal-Workspace) · [User Guide](User-Guide) · [CLI Reference](CLI-Reference) · [Review System](Review-System)

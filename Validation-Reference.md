@@ -4,7 +4,7 @@
 
 The nine validation checks Solarxy runs against every loaded model, the
 severity each can raise, what trips it, and how to surface results in the
-GUI, the analyze TUI, and CI. For the `solarxy.toml` schema that toggles and
+GUI, the terminal workspace, and CI. For the `solarxy.toml` schema that toggles and
 tunes these checks, see [Configuration](Configuration). For the CI pipeline
 recipes that publish findings to GitHub Actions / GitLab / Jenkins /
 Perforce, see [CI/CD Integration](CI-CD-Integration).
@@ -13,7 +13,7 @@ Perforce, see [CI/CD Integration](CI-CD-Integration).
 - [Severity and thresholds](#severity-and-thresholds)
 - [Where the results appear](#where-the-results-appear)
 - [The in-viewport validation overlay](#the-in-viewport-validation-overlay)
-- [The Analyze TUI's Validation tab](#the-analyze-tuis-validation-tab)
+- [The terminal workspace's validation panel](#the-terminal-workspaces-validation-panel)
 - [Per-check reference](#per-check-reference)
   - [normal_mismatch](#normal_mismatch)
   - [flipped_normals](#flipped_normals)
@@ -108,7 +108,7 @@ The same `ValidationReport` data drives three surfaces:
 - **The GUI** - `Shift+V` paints colour-coded issue highlights on the mesh,
   and the **Properties** panel's Validation section lists each issue (click
   a row to fly the active camera to it).
-- **The Analyze TUI** - the Validation tab.
+- **The terminal workspace** - the `validation` and `health` panels.
 - **CI** - batch validation publishes findings to PR annotations, JUnit
   reports, SARIF, or plain JSON via the `--adapter` and `--adapter-format`
   flags. See [CI/CD Integration](CI-CD-Integration).
@@ -134,38 +134,43 @@ are thinner and need extra contrast.
 
 The `triangle_budget` check has Model scope (not Mesh or Edge), so it does
 not paint the overlay. The finding still appears in the Properties panel's
-Validation section and in the Analyze TUI.
+Validation section and in the terminal workspace.
 
 The overlay renders inside the MSAA main pass, so it antialiases like the
 rest of the geometry. It respects mesh visibility - hide a mesh in the
 Outliner and its overlay vanishes with it.
 
-## The Analyze TUI's Validation tab
+## The terminal workspace's validation panel
 
-`solarxy-cli --mode analyze -m model.glb` opens a four-tab TUI. The fourth
-tab lists every validation issue with severity tag, scope, and message.
-Navigate with:
+`solarxy-cli --mode analyze -m model.glb` opens the
+[Terminal Workspace](Terminal-Workspace). Two of its panels are about validation.
+
+**`validation`** lists every issue **grouped by kind** rather than flat. A model with four
+hundred boundary edges is one foldable group, not four hundred rows you scroll past to find the
+one non-manifold edge underneath. Each group heading carries its severity glyph, its name and its
+count; each row under it carries the scope (mesh `N`, or an edge within mesh `N`) and the
+message.
+
+**`health`** turns the same data into counts and a bar per kind that occurred, so the shape of
+the problem is readable before you focus anything.
 
 | Key | Action |
 | --- | --- |
-| `Tab` / `Shift+Tab` | Cycle tabs |
-| `1`-`4` | Jump to a tab directly |
-| `j` / `k`, ↓ / ↑ | Scroll one line |
-| `g` / `G` | Top / bottom |
-| `PgDn` / `PgUp` | Scroll 20 lines |
-| `e` | Export a text report (prompts for a filename) |
-| `J` | Export a JSON report (prompts for a filename) |
-| `q` / `Esc` | Quit |
+| `↑` `↓`, `j` `k` | Move the selection |
+| `Enter` | Fold or unfold the group under the cursor |
+| `j` on a row | Jump the mesh table to the mesh that issue is about |
+| `/` | Filter to matching issues |
+| `g` `G` | First row, last row |
+| `e` | Export the report |
 
-Each row shows the severity tag, the scope (Mesh `N`, or Edge in Mesh `N`),
-and a descriptive message.
+The `validation` preset (press `p` until you reach it) gives the panel most of the screen with
+`health` and `textures` beside it.
 
-To compose the GUI and TUI views: load the model in `solarxy`, toggle the
-in-viewport overlay with `Shift+V`, and read the Properties panel's
-Validation section for the same finding list. Clicking a row in the
-Properties panel flies the active camera to the affected mesh.
+To compose the GUI and terminal views: load the model in `solarxy`, toggle the in-viewport
+overlay with `Shift+V`, and read the Properties panel's Validation section for the same finding
+list. Clicking a row there flies the active camera to the affected mesh.
 
-![The Analyze TUI's Validation tab](img/validation-tui-tab.png)
+![The terminal workspace's validation panel](img/validation-tui-tab.png)
 
 ## Per-check reference
 
@@ -258,7 +263,7 @@ CI.
 
 **Overlay appearance:** None. The check has Model scope, so it does not
 paint the in-viewport overlay. The finding appears in the Properties
-panel's Validation section and in the Analyze TUI.
+panel's Validation section and in the terminal workspace.
 
 ### `allow_open_mesh`
 

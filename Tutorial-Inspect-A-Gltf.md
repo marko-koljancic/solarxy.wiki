@@ -5,8 +5,8 @@
 You're an artist who just received a glTF asset from a vendor and you need to
 QA it before passing it down your real-time pipeline. This tutorial walks you
 through the full inspection toolkit - every shading and inspection mode, the
-wireframe overlay, mesh isolation from the Outliner, and the Analyze TUI for
-the structural validation report.
+wireframe overlay, mesh isolation from the Outliner, and the terminal
+workspace for the structural validation report.
 
 By the end you'll know which inspection mode to reach for given a specific
 concern (Material ID for "did the vendor's material assignment survive
@@ -150,9 +150,21 @@ text / JSON report, drop to `solarxy-cli`:
 solarxy-cli --mode analyze -m DamagedHelmet.glb
 ```
 
-This opens a four-tab TUI: Overview, Meshes, Materials, Validation. `Tab` and
-`Shift+Tab` step between tabs; `1`-`4` jumps directly. Press `e` to export a
-text report, `J` for JSON, `q` to quit.
+This opens the [Terminal Workspace](Terminal-Workspace): several panels at once
+rather than tabs read one at a time. Press `1`-`9` to focus a panel by the
+address in its corner, `/` to filter the focused one, `Enter` to maximize it
+and `Esc` to come back, `e` to export, `?` for the full key list, and `q` to
+quit.
+
+Two panels earn their place on a delivery check. **`validation`** groups issues
+by kind rather than listing them flat, and `Enter` on a group folds it while
+`j` on a row jumps the mesh table to the mesh the issue is about. **`uv`** draws
+the UV layout and gives you coverage, overlap and wasted area, which are the
+three numbers this check actually turns on and none of which the GUI reports as
+a figure.
+
+If your terminal is narrower than 100 columns or shorter than 30 rows, Solarxy
+says so and prints the plain text report instead.
 
 For a non-interactive run (CI or piping to `jq`):
 
@@ -175,8 +187,8 @@ By the end of the inspection pass you should have:
 - Confirmed materials map cleanly (Material ID).
 - Confirmed UVs are unique and texel density is even (UV Map + Texel Density).
 - Confirmed no unexpected overdraw or hidden layers (Overdraw + Depth).
-- Zero or accounted-for validation findings in the Analyze TUI's Validation
-  tab.
+- Zero or accounted-for validation findings in the terminal workspace's
+  `validation` panel.
 
 If any finding turned up, fix it in your DCC and re-export. If the asset
 deliberately uses open meshes (e.g. card-based foliage), set

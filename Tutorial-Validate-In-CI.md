@@ -86,7 +86,7 @@ flowchart TD
     Start --> Mode{--mode?}
     Mode -->|view default| GUI[Launch solarxy GUI<br/>--paths ignored]:::gui
     Mode -->|analyze| Paths{--paths<br/>present?}
-    Paths -->|no| Single[Single-file analyzer<br/>TUI or JSON]:::analyze
+    Paths -->|no| Single[Single-file analyzer<br/>workspace, text or JSON]:::analyze
     Paths -->|yes| Batch[Batch validator<br/>via solarxy-validate]:::batch
     Batch --> FailOn{--fail-on}
     FailOn -->|error default| E1[Exit nonzero<br/>on errors]:::exit
@@ -123,9 +123,9 @@ and use `-m`:
 solarxy-cli --mode analyze -m assets/prop_barrel_01.glb
 ```
 
-This opens the four-tab Analyze TUI.
+This opens the [Terminal Workspace](Terminal-Workspace). Press `p` until you reach the `validation` preset for the largest view of the findings, and `q` to quit.
 
-![The local Analyze TUI showing findings](img/tutorial-analyze-tui.png)
+![The terminal workspace showing findings](img/tutorial-analyze-tui.png)
 
 ## Step 3: Add the GitHub Actions workflow
 

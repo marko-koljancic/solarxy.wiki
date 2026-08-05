@@ -9,7 +9,7 @@
 
 ## What is Solarxy?
 
-Solarxy is a fast 3D model viewer and validator for **OBJ, STL, PLY, and glTF/GLB** files. It renders with physically-based shading, ships a rich inspection toolkit (normals, UV checker, texel density, material ID, validation overlay), and includes a terminal-based analyze mode that produces JSON reports you can drop into CI.
+Solarxy is a fast 3D model viewer and validator for **OBJ, STL, PLY, and glTF/GLB** files. It renders with physically-based shading, ships a rich inspection toolkit (normals, UV checker, texel density, material ID, validation overlay), and includes a terminal analyze workspace that also produces JSON reports you can drop into CI.
 
 It is built for **3D artists, game developers, and pipeline engineers** who need a quick, reliable way to preview assets and catch problems before they reach production.
 
@@ -18,7 +18,7 @@ It is built for **3D artists, game developers, and pipeline engineers** who need
 The same Rust core powers three surfaces:
 
 - **`solarxy`** - the native GUI viewer (window, PBR rendering, sidebar, inspection overlays).
-- **`solarxy-cli`** - the terminal companion (`analyze` TUI / JSON export, `view` mode that launches the GUI, `--update`).
+- **`solarxy-cli`** - the terminal companion (the `analyze` [workspace](Terminal-Workspace) plus text and JSON export, `view` mode that launches the GUI, `--update`).
 - **[Solarxy Web](Solarxy-Web)** - the viewer, validator and review toolset in the browser on WebGPU, plus **node-based parametric modelling** with points, polylines and per-point attributes as of v0.8.0 (a public beta). Nothing to install; see [Solarxy Web](Solarxy-Web).
 
 Native install channels (Homebrew Cask, Flathub, winget, MSI) install the desktop binaries side-by-side; CLI-only paths exist for headless servers and CI. See [Installation](Installation).
@@ -35,7 +35,7 @@ Native install channels (Homebrew Cask, Flathub, winget, MSI) install the deskto
 - **Split viewport** - compare 3D and UV space side-by-side, with per-pane cameras and modes
 - **Validation overlay** - color-coded 3D visualization of model issues
 - **CI integration** - `solarxy-cli --mode analyze --paths '**/*.glb' --adapter github-actions` for asset-gate workflows; JUnit XML, SARIF, and Code Scanning compatible
-- **Analyze mode** - interactive TUI plus text and JSON reports for automation
+- **Analyze mode** - a [tiled terminal workspace](Terminal-Workspace) plus text and JSON reports for automation
 - **Preferences** - TOML config with a five-tab in-app dialog (Startup / Appearance / View / Interface / Updater); per-project policy via `solarxy.toml`
 - **In-app console** - tracing-backed log viewer with filter and search
 - **Status bar** - filename, validation counts, review badge, frame time, and GPU backend at a glance
@@ -73,7 +73,7 @@ solarxy-cli --mode analyze -m model.glb -f json       # Or pipe JSON into your t
 | [Solarxy Web](Solarxy-Web) | The browser app: WebGPU requirements, node modeling, saving your work |
 | [Node Reference](Node-Reference) | Every node type, its ports and parameters (generated from the registry) |
 | [Installation](Installation) | Install paths per platform, first-launch caveats, system requirements |
-| [User Guide](User-Guide) | The complete GUI viewer and analyze-TUI reference |
+| [User Guide](User-Guide) | The complete GUI viewer reference |
 | [Review System](Review-System) | Annotation workflow, the Review Panel, and the anchor-stability contract |
 | [Keyboard Shortcuts](Keyboard-Shortcuts) | Cheat sheet plus per-mode reference (or press `?` in the GUI) |
 | [CLI Reference](CLI-Reference) | Every flag for `solarxy` and `solarxy-cli` |

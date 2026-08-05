@@ -35,7 +35,7 @@ gates.
 
 It is read by:
 
-- `solarxy-cli --mode analyze` (single-file analysis and the interactive TUI)
+- `solarxy-cli --mode analyze` (single-file analysis and the terminal workspace)
 - `solarxy-cli --mode analyze --paths …` (batch validation - see [CI/CD Integration](CI-CD-Integration))
 - The GUI's validation overlay (`Shift+V`) and the Properties panel's Validation section
 
