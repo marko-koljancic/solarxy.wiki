@@ -164,14 +164,74 @@ New page: [Terminal Workspace](Terminal-Workspace).
 
 New page: [Opening Scenes On The Desktop](Opening-Scenes-On-The-Desktop).
 
+### One scene that shows everything
+
+- **The Orrery joins the sample scenes.** A miniature solar system composing
+  the whole toolset: planets orbiting on clock expressions, one control
+  number steering a planet and its guide ring together through a cross-node
+  reference, an instanced asteroid belt of four hundred rocks whose copy
+  seed is a geometry query, procedural bands and a generated normal map
+  shading the gas giant through two texture networks and two map slots, a
+  blended two-surface material on the rocky planet, an emissive sun, a
+  wrangle painting the guide rings by distance, and a switch that flips the
+  whole scene to a wireframe schematic mid-loop from an expression on its
+  index. Ten teaching notes explain it in place: File, then Sample Scenes,
+  then The Orrery.
+
 ### Smaller things
 
+- **A geometry that produces nothing no longer stops the viewport.** Adding
+  an import node before picking a file gave it no geometry to draw, and
+  that empty result crashed the renderer rather than drawing nothing:
+  the viewport went black and stayed there until you reloaded. Every way
+  of arriving at an empty result is covered, including a copy onto a point
+  cloud that came out empty. Introduced by this release's instancing work
+  and fixed before it shipped, so no earlier version is affected.
+- **Turning an expression off no longer throws it away.** The `=` badge
+  beside a parameter now switches between the expression and the value and
+  remembers the expression, so switching back brings it out exactly as you
+  wrote it. Removing an expression is the field's own clear button, which
+  is the only control that discards. The remembered text lasts for the
+  session, not across a reload.
+- **Ambient occlusion and bloom reach the browser.** The web host never
+  enabled either post effect, so the AO Preview inspection mode rendered
+  solid white on every model and emissive surfaces never glowed. Both now
+  boot enabled, matching the desktop defaults, and Preferences, Display
+  carries a toggle for each.
+- **A slow first cook can no longer wedge a scene that uses texture or
+  material references.** An interrupted cook pass could evaluate a
+  reference before the network it points at had finished cooking, and the
+  resulting error never cleared. References now wait their turn.
+- **Dropdown menus escape their panels.** A dropdown near the bottom of the
+  Properties panel used to clip into the panel's scroll area and force a
+  scroll to reach its options; every dropdown now opens through a shared
+  layer that flips upward at the window edge.
+- **Parameter sliders read as sliders again.** A stylesheet accident in
+  0.8.1 collapsed the slider track behind a full-width number field,
+  leaving the drag thumb floating as a lone misaligned dot; the track is
+  back and the thumb sits centred on it. Dragging still previews live and
+  commits one undo step on release.
+- **The per-pane Look dialog earned its layout**: exposure and tone mapping
+  grouped, the grade as an aligned grid with labelled R, G and B columns,
+  and no dead space. Its name stays Look, because the lookup-table slots
+  deliberately live on the camera node, where a table saves with the scene.
+- **The roadmap page's phone navigation belongs to the bar now**, speaking
+  the same typographic language as the desktop links instead of sitting on
+  the page as a bolted-on pill.
 - **Deleting a node no longer leaks its object into the renderer.** The scene
   contract had the operations for removal from the beginning and the engine
   never emitted them, so a deleted node's GPU object stayed resident and drawn,
   invisible only because nothing referenced it.
 - **The desktop renders correctly with no file loaded**, which was previously
   impossible.
+- **The node canvas sits on one geometric contract.** Every node occupies the
+  same layout box, so wires, handles and auto-layout align across silhouettes.
+  The root-graph nodes (networks, cameras, lights) render as one rounded pill
+  told apart by colour, glyph and name; glyphs draw directly on the body; and
+  the visibility toggle moved from a floating corner button onto the node's
+  right-hand hover wing, a hidden node dimming and keeping a hollow dot.
+- **The validation report is deterministic.** The same build validating the
+  same file now names the same issues in the same order.
 - **The eight-million primitive ceiling names the mode you are in.** A scatter
   refused in Bake often places happily as instances, and the error now says so
   instead of advising fewer objects.
