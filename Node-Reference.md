@@ -369,7 +369,7 @@ Three things to expect. Existing UVs are replaced, not merged. The normalization
 
 ### Camera <a id="camera"></a>
 
-`camera` · v2 · Cameras · placed scene
+`camera` · v3 · Cameras · placed scene
 
 A camera you can look through, pane by pane: an eye at Position aimed at Target, projecting as perspective, orthographic, or physical (lens).
 
@@ -386,6 +386,21 @@ Near Clip and Far Clip currently do nothing -- a pane takes this camera's positi
 | `focal_length` | float | `50.0` | 1 to 2000 | The lens focal length in millimetres, as a photographer means it: 50 normal, 24 wide, 200 a long telephoto. It only means something against a sensor size -- together with Sensor Width it sets the field of view, as fov = 2 * atan(sensor / (2 * focal)), so a LONGER focal length gives a NARROWER view. Physical projection only. See Sensor Width for how that formula differs from a real camera's. |
 | `sensor_width` | float | `36.0` | 1 to 100 | The film-back width in millimetres: 36 is full-frame 35mm, 25 is Super 35, 23.5 is APS-C. A larger sensor at the same Focal Length sees more, which is why the same lens is wide on full-frame and long on a phone. One caveat worth knowing: this value drives the VERTICAL field of view, where a real camera would use its sensor HEIGHT. A 50mm at 36mm here frames about 40 degrees tall; a real full-frame camera, working from its 24mm sensor height, frames about 27. So a physical camera reads wider than the equivalent real lens -- compensate with a longer Focal Length or a smaller Sensor Width. |
 | `ortho_scale` | float | `5.0` | 0.001 to 100000 | meters; Half the visible height, in metres: at the default 5 the camera frames 10 metres top to bottom, and the width follows from the pane's shape. This is the orthographic stand-in for zoom. With no perspective, moving the camera closer changes nothing about the framing, so this is the only way to fit more or less in frame. Orthographic only. |
+| `f_stop` | float | `0.0` | 0 to 128 | How wide the aperture opens, as a photographer's f-number: the focal length divided by the opening's diameter. Smaller is wider, so f/1.4 throws almost everything out of focus and f/16 holds nearly all of it sharp.
+
+0, the default, is a pinhole: everything is sharp at every distance, which is what a computer-generated image does unless told otherwise and what every camera made before this control existed still does. Set anything above 0 and Focus Distance starts to matter.
+
+On a physical camera the f-number works against Focal Length directly. On a perspective camera there is no focal length to work against, so one is derived back out of Field of View against the same 36mm the Sensor Width control describes, which is what makes the same f-number mean the same blur on both.
+
+Read by rendered output only: the interactive viewport draws through a pinhole whatever this says, because a rasterizer has one sample per pixel and no aperture to integrate over. |
+| `focus_distance` | float | `0.0` | 0 to 100000 | meters; How far in front of the camera is sharp, in metres. Everything nearer or further blurs, and how fast it blurs is F-Stop's job.
+
+0, the default, focuses on Target, so aiming the camera also focuses it and opening the aperture does something sensible immediately. Set a number to override that and focus on a fixed distance instead, which is what you want when the subject is not what the camera is pointed at.
+
+It does nothing while F-Stop is 0, because a pinhole has nothing to focus. |
+| `aperture_blades` | int | `0` | 0 to 16 | How many blades the iris has, which is the shape an out-of-focus highlight takes: 6 blades give hexagonal bokeh, 8 octagonal. 0, the default, is a perfectly circular opening, which no real lens has and every one approaches wide open. Values of 1 and 2 are treated as circular, there being no polygon with fewer than three sides.
+
+It does nothing while F-Stop is 0: a pinhole has no opening to shape. |
 | `near` | float | `0.1` | 0.0001 to 100000 | meters; How close a surface may come before it is clipped away, in metres. This control does nothing today: a pane looking through this camera takes its position, aim, field of view and projection, but derives its own near and far planes from the orbit distance and never reads this value. It is resolved and saved with the document; it will not change the image. |
 | `far` | float | `1000.0` | 0.001 to 1000000 | meters; How far a surface may be before it is clipped away, in metres. Like Near Clip, this control does nothing today -- the pane derives its own clip planes from the orbit distance and ignores this value. |
 | `aspect` | float | `1.7777777777777777` | 0.1 to 10 | The framing aspect, width over height. It does not change what the camera sees -- the pane's own shape does that -- it draws the framing gate: a rectangle inset in any pane locked to this camera, marking what a render at this aspect would keep. It also sets the shape of the film back on the camera gizmo. 16/9 by default. |
@@ -1367,13 +1382,13 @@ It costs no light slot -- ambient and hemisphere lights fold into the ambient te
 
 ### Point Light <a id="point_light"></a>
 
-`point_light` · v2 · Lights · placed scene
+`point_light` · v3 · Lights · placed scene
 
 An omnidirectional light: it emits from Position equally in every direction, dimming with distance according to Range and Decay.
 
 The workhorse for a local source -- a bulb, a candle, a muzzle flash. Drop it in the root graph beside your `geo` containers; it takes no wires, because the scene builder reads its params straight off the node rather than passing a light down a chain. Reach for `directional_light` when you want a sun instead, or `spot_light` when you want the same falloff inside a cone.
 
-Two limits bite. Only 8 point, spot, directional, and rect-area lights reach the shader: the first 8 in document order win and the rest are dropped with no warning anywhere, so a scene that quietly stops responding to new lights is probably at the cap (ambient and hemisphere lights are free, and an invisible light gives its slot back). And shadow casting is exclusive -- switching Cast Shadow on here switches it off on every other light, in one undo step.
+Two limits bite. It spends one of the 8 direct-light slots the interactive viewport binds, and past 8 the first 8 in document order win with the rest dropped silently, so a scene that quietly stops responding to new lights is probably at that cap (ambient and hemisphere lights are free, and an invisible light gives its slot back). That ceiling is the viewport's, not the scene's -- rendered output reads every light. And shadow casting is exclusive: switching Cast Shadow on here switches it off on every other light, in one undo step.
 
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
@@ -1382,6 +1397,9 @@ Two limits bite. Only 8 point, spot, directional, and rect-area lights reach the
 | `intensity` | float | `4.5` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `range` | float | `0.0` | 0 to 100000 | meters; Distance at which the light's contribution reaches zero, in metres. 0, the default, means no cutoff at all: the light carries infinitely far and only Decay dims it. Above 0 the falloff is windowed so brightness arrives at exactly zero on the Range sphere, which is how you stop a lamp from lighting the far side of a set. Range and Decay are independent; both apply when both are set. |
 | `decay` | float | `2.0` | 0 to 10 | Falloff exponent: brightness is divided by the distance raised to this power. The default 2 is physical inverse-square. 0 disables decay outright, so the light is equally bright at any distance -- handy for a flat fill, wrong for anything meant to read as a real source. Values between 0 and 2 give the gentler falloff that is often easier to light with than the physical answer. |
+| `radius` | float | `0.0` | 0 to 1000 | meters; How big the emitter is, in metres. 0, the default, is a mathematical point, which casts a shadow with a perfectly hard edge -- the giveaway that a light is not a real object. Give it a size and the shadow gains a penumbra that widens with distance from the surface, the way a real lamp's does, because part of the emitter is visible where the rest is hidden.
+
+This is read by rendered output only; the interactive viewport draws hard-edged shadows whatever you set here. That is not an oversight to be fixed later: a shadow map answers one visibility question from one place, and blurring it would soften a contact shadow as much as a distant one. |
 | `cast_shadow` | bool | `true` |  | Whether this light renders the shadow map. Exactly one light in the scene may cast at a time: switching this on here switches it off on every other light, as a single undo step. Switching it off here leaves the scene with no shadows until you grant it to another light. |
 | `map_size` | enum (512 / 1024 / 2048) | `1024` |  | The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
 | `bias` | float | `-0.0001` | -0.01 to 0.01 | Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
@@ -1418,7 +1436,7 @@ The shading integrates over the whole rectangle (linearly transformed cosines), 
 
 ### Spot Light <a id="spot_light"></a>
 
-`spot_light` · v2 · Lights · placed scene
+`spot_light` · v3 · Lights · placed scene
 
 A cone of light from Position toward Target: full intensity in the middle, nothing past the outer Angle, and a Penumbra that controls how abruptly it gets there.
 
@@ -1436,6 +1454,9 @@ Penumbra defaults to 0, which gives a razor-hard cone edge -- the classic tell o
 | `decay` | float | `2.0` | 0 to 10 | Falloff exponent: brightness is divided by the distance raised to this power. The default 2 is physical inverse-square. 0 disables decay outright, so the light is equally bright at any distance -- handy for a flat fill, wrong for anything meant to read as a real source. Values between 0 and 2 give the gentler falloff that is often easier to light with than the physical answer. |
 | `angle` | float | `45.0` | 1 to 89 | degrees; Half-angle of the cone's outer edge, in degrees: the full spread is twice this, so the default 45 is a 90-degree cone. Nothing outside the angle receives any light. It also sets the width of the helper cone. |
 | `penumbra` | float | `0.0` | 0 to 1 | normalized; How soft the cone edge is, 0 to 1. 0, the default, is a hard edge: full intensity right up to Angle, then nothing. Raising it shrinks the full-intensity inner cone toward the centre -- the inner half-angle is Angle * (1 - Penumbra) -- and fades across the gap, so 1 spreads the falloff over the whole cone and leaves no flat core at all. |
+| `radius` | float | `0.0` | 0 to 1000 | meters; How big the emitter is, in metres. 0, the default, is a mathematical point, which casts a shadow with a perfectly hard edge -- the giveaway that a light is not a real object. Give it a size and the shadow gains a penumbra that widens with distance from the surface, the way a real lamp's does, because part of the emitter is visible where the rest is hidden.
+
+This is read by rendered output only; the interactive viewport draws hard-edged shadows whatever you set here. That is not an oversight to be fixed later: a shadow map answers one visibility question from one place, and blurring it would soften a contact shadow as much as a distant one. |
 | `cast_shadow` | bool | `true` |  | Whether this light renders the shadow map. Exactly one light in the scene may cast at a time: switching this on here switches it off on every other light, as a single undo step. Switching it off here leaves the scene with no shadows until you grant it to another light. |
 | `map_size` | enum (512 / 1024 / 2048) | `1024` |  | The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
 | `bias` | float | `-0.0001` | -0.01 to 0.01 | Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
