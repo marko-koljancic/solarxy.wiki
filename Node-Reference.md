@@ -750,20 +750,39 @@ It exports at whatever resolution the chain cooked at, which is the working reso
 
 ### Render <a id="render"></a>
 
-`render` · v1 · Export · placed scene
+`render` · v2 · Export · placed scene
 
-Holds a render setup: which camera to shoot through and at what resolution. It carries settings and nothing else -- no ports, no cook, no output. Pressing Render jumps the active viewport to the chosen camera and opens the screenshot dialog at this resolution, where you review the frame and choose whether to save it.
+Holds a render setup: which camera to shoot through, at what resolution, with which renderer and how much patience. It carries settings and nothing else -- no ports, no cook, no output. Pressing Render Still renders it and opens a dialog showing it arrive, where you review the frame and choose whether to save it.
 
 It lives at the object level beside the cameras and lights it refers to, and it is how a shot stops being something you re-find by orbiting. Point it at a `camera` node and the same framing comes back every session; keep several around, one per shot, each named for what it captures.
 
-A capture is capped at 4 megapixels. The width and height go up to 4096 each, but anything past the cap is scaled down to fit, preserving aspect -- so asking for 3840x2160 does not get you a 4K frame, and the result tells you the size it really made. The limit is deliberate: larger captures can lose the WebGPU device outright, and there is no recovery from that on the web yet.
+Up to 8192 pixels an edge. Anything larger than a browser draws in one pass is rendered in tiles and assembled, so the size you ask for is the size you get -- what changes with resolution is how long it takes, not whether it works.
+
+Depth of field belongs to the camera, not here: aperture, focus distance and blade count live on the `camera` node this points at, so the same lens applies wherever that camera is used.
 
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
 | `camera_path` | nodePath | `null` |  | Which camera to render through, picked by path from the cameras in the scene -- a reference, not a wire. Left unset the render comes from the current viewport view, wherever you last orbited it to, which is convenient but not repeatable. Point it at a camera to pin the shot down. |
-| `width` | int | `1920` | 16 to 4096 | Output width in pixels. Together with Height it also fixes the aspect ratio the camera frames at, so changing it changes the composition, not just the file size. |
-| `height` | int | `1080` | 16 to 4096 | Output height in pixels. Note that width times height is capped at 4 megapixels on the way to the GPU: ask for more and the capture is scaled down to fit, keeping the aspect ratio, and reports the size it actually produced. |
-| `render` | action | `false` |  | Jumps the active viewport to the chosen camera and opens the screenshot dialog at this resolution. Nothing is written until you save from there. |
+| `width` | int | `1920` | 16 to 8192 | Output width in pixels. Together with Height it also fixes the aspect ratio the camera frames at, so changing it changes the composition, not just the file size. |
+| `height` | int | `1080` | 16 to 8192 | Output height in pixels. Large renders are drawn in tiles, each inside the four-megapixel budget a browser reliably survives, and assembled afterwards -- so the size you ask for is the size you get, however long it takes. |
+| `engine` | enum (raster / traced) | `raster` |  | Which renderer draws the still. Rasterized is the viewport's own renderer: fast, and its shadows, ambient occlusion and reflections are approximations. Path traced follows light through the scene instead, so shadows, bounced colour and soft reflections come out of the same calculation rather than being added on top -- and it takes as long as it takes.
+
+A traced still shows what the tracer integrates: the environment where a ray leaves the scene, and no grid, gizmo or overlay. It is a photograph of the scene rather than a screenshot of the viewport. |
+| `quality` | enum (draft / good / high / reference) | `good` |  | How many samples each pixel averages, and so how much grain is left. Four times the samples is half the noise, not a quarter, which is why the steps are wide: Draft to Good is a visible improvement and Draft to Reference is sixty-four times the wait.
+
+Path traced only. A rasterized still draws each pixel once. |
+| `bounces` | int | `6` | 1 to 32 | How many times light may scatter before a path is given up on. Higher opens up interiors and deep folds, where most of the light arrives after several bounces; an exterior on a bright day is usually finished by four.
+
+Path traced only. |
+| `transmissive_bounces` | int | `4` | 0 to 32 | How many of the bounces above may additionally pass through transmissive surfaces. Counted separately so a pane of glass does not spend a whole path's budget getting through it: a window is two surfaces, a tumbler is four, and running out ends the path rather than turning the glass opaque.
+
+Path traced only. |
+| `denoise` | bool | `false` |  | Smooths the remaining grain, steered by what each pixel's surface looks like so material boundaries survive.
+
+Off by default, and that is the right default for a finished still: at a high sample count there is little grain left to remove and a filter can only take detail away. Turn it on for a Draft, where the grain is the thing standing between you and seeing the shot. |
+| `render` | action | `false` |  | Renders the still and opens a dialog showing it arrive, tile by tile, with a running count and a cancel. Nothing is written until you save from there.
+
+The viewport is left where it is. The shot comes from the camera above, not from what you happen to be looking at, so pressing this never moves your view. |
 
 *Bypassed: cannot be bypassed.*
 
