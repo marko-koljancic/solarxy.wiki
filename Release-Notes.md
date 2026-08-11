@@ -1,6 +1,6 @@
 ← [Home](Home)
 
-All releases are available on the [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) page. Pre-built artifacts cover Windows (x86_64), macOS (Apple Silicon + Intel), and Linux (x86_64). Native install channels - Flathub, Homebrew Cask, winget, MSI, AppImage, shell / PowerShell installers - are listed in [Installation](Installation).
+All releases are available on the [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) page. Pre-built artifacts cover Windows (x86_64), macOS (Apple Silicon + Intel), and Linux (x86_64). Native install channels - Homebrew Cask, winget, MSI, AppImage, shell / PowerShell installers - are listed in [Installation](Installation).
 
 To get notified of new releases, click **Watch → Custom → Releases** on the [repository](https://github.com/marko-koljancic/solarxy).
 
@@ -819,7 +819,7 @@ Native channels per platform. cargo-dist 0.31.0 generates the CI; a custom `nati
 | Platform | GUI | CLI |
 | --- | --- | --- |
 | macOS (Apple Silicon + Intel) | Homebrew Cask `koljam/solarxy/solarxy`, DMG | Homebrew formula `koljam/solarxy/solarxy-cli`, shell installer, portable `.zip` |
-| Linux (x86_64) | Flathub `dev.koljam.solarxy`, AppImage | Homebrew formula, shell installer, portable `.zip` |
+| Linux (x86_64) | AppImage | Homebrew formula, shell installer, portable `.zip` |
 | Windows | MSI (winget submission deferred to 0.5.1) | PowerShell installer, portable `.zip` |
 
 `solarxy-cli --update` detects the install source (`solarxy_core::install_source::detect`) and either self-updates via `axoupdater` (shell / PowerShell installer) or prints the correct package-manager command (`brew upgrade …`, `flatpak update dev.koljam.solarxy`).

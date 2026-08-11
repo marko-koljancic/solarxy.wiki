@@ -21,7 +21,7 @@ The same Rust core powers three surfaces:
 - **`solarxy-cli`** - the terminal companion (the `analyze` [workspace](Terminal-Workspace) plus text and JSON export, `view` mode that launches the GUI, `--update`).
 - **[Solarxy Web](Solarxy-Web)** - the viewer, validator and review toolset in the browser on WebGPU, plus **node-based parametric modelling** with points, polylines and per-point attributes as of v0.8.0 (a public beta). Nothing to install; see [Solarxy Web](Solarxy-Web).
 
-Native install channels (Homebrew Cask, Flathub, winget, MSI) install the desktop binaries side-by-side; CLI-only paths exist for headless servers and CI. See [Installation](Installation).
+Native install channels (Homebrew Cask, winget, MSI) install the desktop binaries side-by-side; CLI-only paths exist for headless servers and CI. See [Installation](Installation).
 
 ## Key features
 
@@ -40,7 +40,7 @@ Native install channels (Homebrew Cask, Flathub, winget, MSI) install the deskto
 - **In-app console** - tracing-backed log viewer with filter and search
 - **Status bar** - filename, validation counts, review badge, frame time, and GPU backend at a glance
 - **Dark and Light themes** - one palette across the desktop app, the web app and the terminal UI: flat neutral dark with amber accents, or the warm cream Light shared with solarxy.koljam.com, Lilex-bundled
-- **Cross-platform** - Flathub, Homebrew Cask, winget, MSI, AppImage, shell + PowerShell installers
+- **Cross-platform** - Homebrew Cask, winget, MSI, AppImage, shell + PowerShell installers
 
 ## Quick start
 
@@ -49,7 +49,7 @@ The fastest path is the browser: open **[solarxy.koljam.com](https://solarxy.kol
 ```bash
 # 1. Install the GUI for your platform - see Installation
 brew install --cask koljam/solarxy/solarxy        # macOS
-flatpak install flathub dev.koljam.solarxy        # Linux
+# Linux: download the AppImage from the releases page
 winget install Koljam.Solarxy                     # Windows
 
 # 2. Or build from source

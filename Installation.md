@@ -28,7 +28,7 @@ Most users want both. The native channels below install both side-by-side. CLI-o
 | Platform | Command | What you get |
 | --- | --- | --- |
 | **macOS (any arch)** | `brew install --cask koljam/solarxy/solarxy` | GUI + CLI. Auto-clears Gatekeeper quarantine. |
-| **Linux (any distro)** | `flatpak install flathub dev.koljam.solarxy` | GUI via Flathub. Auto-updates through GNOME Software / KDE Discover. |
+| **Linux (any distro)** | AppImage from [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) | GUI as a portable AppImage. A Flathub submission is in progress; until it is accepted there is no Flatpak channel. |
 | **Windows** | `winget install Koljam.Solarxy` | MSI install of GUI; adds Start Menu entry and PATH. (Per-build ProductCode is extracted from the signed MSI on each stable tag and submitted to `microsoft/winget-pkgs` by `.github/workflows/winget-release.yml`.) |
 
 Each handles updates natively - no separate self-update step.

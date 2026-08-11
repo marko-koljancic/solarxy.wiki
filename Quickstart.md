@@ -35,7 +35,7 @@ Pick the channel for your OS. The full matrix lives at
 | OS | Channel | Command |
 | --- | --- | --- |
 | macOS | Homebrew Cask | `brew install --cask marko-koljancic/solarxy/solarxy` |
-| Linux | Flathub | `flatpak install flathub dev.koljam.solarxy` |
+| Linux | AppImage | download from [GitHub Releases](https://github.com/marko-koljancic/solarxy/releases) |
 | Windows | winget | `winget install Koljam.Solarxy` |
 
 Direct downloads (DMG / MSI / AppImage) live on the

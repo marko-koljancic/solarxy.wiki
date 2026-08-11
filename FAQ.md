@@ -136,8 +136,7 @@ expect that on Windows; `solarxy-cli` follows the CLI convention. See
 Not in v0.6.0. The native bundle pipeline ships x86_64 AppImages because
 the upstream `appimagetool` arm64 binary is not yet stable for the
 toolchain. aarch64 support is on the roadmap for v0.7.0+. For Linux arm64
-today, build from source or use the Flathub package (which has its own
-arm64 path). See [Installation](Installation).
+today, build from source. See [Installation](Installation).
 
 ## Why are my annotations anonymous? <a id="annotations-anonymous"></a>
 

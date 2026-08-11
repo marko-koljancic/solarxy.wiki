@@ -22,7 +22,7 @@ Since v0.5.0, Solarxy ships as two independent binaries:
 | `solarxy` | The GUI viewer - a wgpu-rendered 3D window with PBR shading, dockable panels, split viewport, and inspection overlays. |
 | `solarxy-cli` | The terminal companion - model `analyze` (the [terminal workspace](Terminal-Workspace), plus text and JSON reports), batch validation, `view` mode (which launches the GUI), and `--update`. |
 
-Native install channels (Homebrew Cask, Flathub, winget) install **both**
+Native install channels (Homebrew Cask, winget) install **both**
 side-by-side; CLI-only paths exist for headless servers and CI. See
 [Installation](Installation) for the full matrix and [CLI Reference](CLI-Reference)
 for every flag.

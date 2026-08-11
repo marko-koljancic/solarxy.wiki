@@ -22,8 +22,7 @@ Solarxy ships as two independent binaries since v0.5.0:
 | `solarxy-cli` | Terminal companion - model analysis (workspace / text / JSON), batch validation, update orchestration, GUI launcher | No (a [terminal workspace](Terminal-Workspace) in `--mode analyze`) |
 
 `solarxy-cli --mode view` execs the sibling `solarxy` binary if it lives in the
-same directory (the winget, Cask, and Flathub bundles install both side by
-side). On a CLI-only install it prints platform-specific GUI install hints
+same directory (the winget and Cask bundles install both side by side). On a CLI-only install it prints platform-specific GUI install hints
 instead.
 
 ## `solarxy`: GUI viewer
@@ -115,9 +114,14 @@ Mesh [0]:
 `Source Format`, `File Size`, `Asset Category`, `Triangle Budget`, `Name` and `Degenerate Faces`
 are new in v0.8.2. The analyzer computed all six before and discarded them.
 
-> **The JSON report does not carry these six.** `-f json` is deliberately unchanged and pinned by
-> test, so a parser written against it keeps working. Bringing it to parity needs a
-> `schema_version` bump and is scheduled for a later release.
+> **The JSON report carries all six as of v0.9.0** (`schema_version: 2`): `source_format`,
+> `file_size_bytes`, `asset_category` and `triangle_budget` at the top level, `name` and
+> `degenerate_faces` per mesh, and `dimensions` (an object with `width` and `height`, `null`
+> when the resolution is not knowable) per texture entry. The v0.8.2 report deliberately held
+> these back at `schema_version: 1` so a parser could not change shape underneath its
+> consumers; version 1's key set is a strict subset of version 2, so a tolerant parser keeps
+> working and a strict one should key on `schema_version`. The key set is pinned by test at
+> both versions.
 
 ### Batch validation
 
