@@ -6,6 +6,103 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
+## v0.9.0 - Path-traced rendering (August 2026)
+
+Solarxy grows a second renderer. The viewport draws each pixel once and
+approximates where the light came from; the new one follows light through the
+scene and lets it bounce. Colour bleeds off a red wall onto a white floor, a
+small light casts a shadow with a soft edge, a mirror reflects the room rather
+than the sky, and glass bends what is behind it.
+
+The command line becomes a first-class render surface at the same time, with
+exit codes a build system can branch on, so a render can be a step in a
+pipeline rather than something a person does.
+
+### A second renderer
+
+- **Global illumination.** Light that has bounced off something else before
+  reaching a surface is computed rather than approximated. This is what
+  produces colour bleeding, and it is the difference the Cornell Box sample
+  exists to show.
+- **Soft shadows with the right shape.** A shadow's softness comes from the
+  size of the light that cast it. Reach for a **rect area light**: it is the
+  one kind the tracer both intersects and importance-samples, which is what
+  makes its shadow soft instead of noisy.
+- **Depth of field, traced rather than faked.** Set a camera's F-Stop above
+  zero and the aperture is integrated over properly. A Focus Distance of zero
+  means the camera focuses on whatever it is aimed at, so aiming a camera also
+  focuses it.
+- **An unbounded light count.** The viewport binds eight; a traced render reads
+  every light in the scene.
+- **An edge-aware denoiser**, steering by the albedo and normal recorded while
+  tracing, so it removes noise without smearing across the edge between two
+  surfaces. On by default for the viewport preview, off by default for a still.
+- **A traced viewport preview.** Any pane can show the tracer from its Display
+  menu. It converges while the pane is still and starts over when the camera
+  moves.
+
+### Rendering a still
+
+- **From the browser**, press Render on a `render` node. The image arrives in
+  tiles, the panes never move, and Escape cancels the render rather than
+  closing the dialog.
+- **Save it as PNG or as 32-bit float EXR**, in either the scene-linear or the
+  display-referred space, the same two the command line offers with the same
+  default. The format is chosen before the render starts, because it decides
+  what the renderer reads back.
+- **From the desktop**, Render then Path Trace Still, on a loaded model.
+- See [Rendering a still](Rendering-A-Still) for the workflow and
+  [Path-traced rendering](Path-Traced-Rendering) for what the renderer is doing.
+
+### The command line renders
+
+- **`solarxy-cli render scene.slxy --out shot.png`**, and everything the render
+  needs comes from the scene's own `render` node. Flags override it one value
+  at a time.
+- **Exit codes are meaningful**: 0 success, 1 usage, 2 input, 3 the scene, 4 no
+  GPU, 5 device, 6 interrupted, 7 output. A flag that cannot take effect is
+  refused rather than ignored.
+- **Standard output is data.** Progress goes to standard error, so the image
+  can go down a pipe and `--json` can be read by the next step.
+- **Auxiliary passes** with `--aov albedo,normal,depth`, written beside the
+  image as 32-bit float EXR.
+- **Watch it converge** with `--tui` for a terminal dashboard, or `--watch` for
+  a window.
+- Full reference: [Render Command](Render-Command).
+
+### A licence change
+
+**From this release Solarxy is licensed under GPL-3.0-or-later.** Releases
+through v0.8.2 were published under the MIT licence and stay MIT for anyone
+holding them: that grant cannot be withdrawn, so this is a boundary rather than
+a retroactive change.
+
+An additional permission under section 7 of the GPL authorises distributing the
+combined work with the graph-layout library the node canvas loads and with the
+fonts the desktop and web builds carry, so no feature was removed to reach
+licence compatibility. The permission is stated in the README and in
+`THIRD-PARTY-NOTICES.md`, which also carries the notices for the MIT-licensed
+work the renderer ports.
+
+### Also in this release
+
+- **A Cornell Box sample**, from File then Sample Scenes, with note nodes
+  explaining why the light is an area light and why the preview and the still
+  differ.
+- **Bloom and occlusion strength controls** on both shells, and a denoise
+  control for the traced preview.
+- **A render tells you what it left out.** The tracer intersects triangles, so
+  points and poly-lines are skipped, and it now says so when the render starts
+  rather than leaving you to notice.
+
+### Known limits
+
+Read [Rendering limitations](Rendering-Limitations) before a big shot. In
+short: points and poly-lines are not traced, glass is an approximation,
+emissive materials do not act as lights, float stills from the browser are
+capped at 16 megapixels, and the practical scene ceiling is a few million
+triangles.
+
 ## v0.8.2 - Rendering foundations (August 2026)
 
 Five things the renderer got wrong, closed together. Imported materials lost
