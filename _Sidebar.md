@@ -15,6 +15,7 @@
 - [Scene environment](Scene-Environment)
 - [Colour grading](Colour-Grading)
 - [Bake versus instance](Bake-Versus-Instance)
+- [Rendering a still](Rendering-A-Still)
 - [Publishing a scene](Publishing-A-Scene)
 - [Node Reference](Node-Reference)
 
@@ -32,8 +33,14 @@
 - [Review System](Review-System)
 - [Keyboard Shortcuts](Keyboard-Shortcuts)
 
+**Rendering**
+- [Path-traced rendering](Path-Traced-Rendering)
+- [Rendering a still](Rendering-A-Still)
+- [Rendering limitations](Rendering-Limitations)
+
 **Reference**
 - [CLI Reference](CLI-Reference)
+- [Render Command](Render-Command)
 - [Terminal Workspace](Terminal-Workspace)
 - [Node Reference](Node-Reference)
 - [Configuration](Configuration)

@@ -1,0 +1,109 @@
+← [Home](Home)
+
+What the path tracer does not do, stated plainly. Every entry here is a deliberate boundary
+with a reason, not a defect waiting to be filed, and knowing where the edges are is worth more
+than discovering them halfway through a shot.
+
+For what it does do, see [Path-traced rendering](Path-Traced-Rendering).
+
+## Table of contents
+
+- [Points and poly-lines are not traced](#points-and-poly-lines-are-not-traced)
+- [Glass is an approximation](#glass-is-an-approximation)
+- [Emissive materials are not lights](#emissive-materials-are-not-lights)
+- [The practical scene ceiling](#the-practical-scene-ceiling)
+- [The denoiser has no depth guide](#the-denoiser-has-no-depth-guide)
+- [Area lights are not geometry](#area-lights-are-not-geometry)
+- [The browser's own limits](#the-browsers-own-limits)
+- [No animation from the command line](#no-animation-from-the-command-line)
+
+## Points and poly-lines are not traced
+
+The tracer intersects triangles. A scene containing point clouds or poly-lines renders its
+triangles correctly and omits the rest.
+
+**It says so rather than leaving you to notice.** A traced render tells you what it dropped, at
+the moment it starts rather than when it finishes, because that is while you can still do
+something about it: the browser and the desktop raise a warning, and a headless render puts it
+in its warnings and in its `--json` report.
+
+```
+the path tracer skipped 2 point clouds and 1 poly-line object because it
+intersects triangles only; render with the rasterizer if they are the subject
+```
+
+Rasterize the scene instead if the points are the subject. The viewport draws them properly.
+
+## Glass is an approximation
+
+Transmissive surfaces refract and carry light through, which is already far beyond what the
+viewport does. What they do not do is behave like a physically correct dielectric in every
+case: the density that decides how a rough transmissive surface scatters is an approximation,
+so heavily frosted glass is plausible rather than exact.
+
+Clear glass, the common case, is good. Thick coloured glass and rough transmission are where
+you should expect a look rather than an answer.
+
+**The viewport and the tracer disagree most about this material**, more than about any other.
+The viewport refracts the environment image only, so glass shows you the sky; the tracer
+carries light through to whatever is actually behind. Judge glass from a render.
+
+## Emissive materials are not lights
+
+A material with an emissive colour glows: it is visible, and a ray that happens to hit it
+picks up its light. What it does not do is participate in light sampling, so the renderer
+never deliberately traces toward it.
+
+In practice a glowing surface lights its surroundings only by chance, which converges very
+slowly and looks like noise concentrated near the glow. **Use a light for light.** A rect area
+light is the right tool for a glowing panel, and the Cornell Box sample says so in a note node
+for exactly this reason.
+
+## The practical scene ceiling
+
+A few million triangles. The limit is memory rather than speed: vertex attributes dominate,
+and a scene beyond roughly that size will not fit in a browser tab's budget.
+
+The command line reaches further than the browser does, having a whole machine's memory rather
+than a tab's, but the same shape of limit applies.
+
+## The denoiser has no depth guide
+
+The filter steers by albedo and normal but not by depth, and it cannot have one: the hardware
+grants four storage textures per shader stage and the accumulator's ping-ponged pairs spend
+all four.
+
+Where it shows: two surfaces that share a colour and a facing direction across a depth
+discontinuity, such as a floor seen past the edge of a table above it. The filter reaches
+across the edge there where a depth guide would have stopped it.
+
+Turn denoising off and raise samples if a shot lands on that case.
+
+## Area lights are not geometry
+
+A rect area light emits and importance-samples beautifully, and it is invisible to everything
+else: it receives no bounce light and it occludes nothing. A ray passes through the panel as
+if it were not there.
+
+For most shots this is invisible. In a closed box lit by a ceiling panel, a purist would
+notice that the panel itself is not lit from below and casts no shadow of its own.
+
+## The browser's own limits
+
+- **Float stills are capped at 16 megapixels.** The eight-bit path keeps the full range. A
+  float image is held in the tab's memory before it is encoded, at roughly ten times the cost
+  per pixel, and a stated limit beats an allocation failure that takes the tab with it. Render
+  larger floats from the command line, which has no such cap.
+- **Auxiliary passes are command-line only.** Albedo, normal and depth are written beside the
+  image by `solarxy-cli render --aov`. The browser saves the beauty only, because handing
+  several files out of one dialog is a design question that has not been answered yet.
+- **The desktop has neither**, and has no node graph either. See
+  [Opening scenes on the desktop](Opening-Scenes-On-The-Desktop).
+
+## No animation from the command line
+
+The render command renders one frame. There is no frame range and no turntable sequence,
+because that needs a time concept the command line can advance and the runtime clock has only
+recently settled.
+
+The browser can export a turntable; see [Publishing a scene](Publishing-A-Scene).

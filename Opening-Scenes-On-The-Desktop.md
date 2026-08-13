@@ -85,6 +85,12 @@ Stated plainly, because the boundary matters more than the feature list:
   web, review on the desktop.
 - **No review annotations on a scene.** In-scene review is a web-shell feature. The desktop's
   Review panel is for the file-model workflow described in [Review System](Review-System).
+- **No float rendering.** The desktop's **Render → Path Trace Still…** renders the loaded model
+  and saves eight-bit only. EXR is the browser's and the command line's; see
+  [Rendering a still](Rendering-A-Still).
+- **No authored shot.** Because there is no node canvas, a desktop render has no materials you
+  assigned, no lights you placed and no camera beyond the viewport's own. It renders the model
+  as loaded.
 
 The desktop node canvas is a later release. This one gives the desktop the engine, not an editor.
 
@@ -102,3 +108,5 @@ model's material list, and a scene does not have one.
 - [Solarxy Web](Solarxy-Web) for authoring the scenes this page opens.
 - [Interface](Interface) for the desktop shell's panels, docking and preferences.
 - [Inspection](Inspection) for the view modes that work on an open scene.
+- [Path-traced rendering](Path-Traced-Rendering) for what the desktop's still render is doing, and
+  which surface to reach for when it is not enough.

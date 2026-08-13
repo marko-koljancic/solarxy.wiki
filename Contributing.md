@@ -9,6 +9,30 @@ Contributions to Solarxy are welcome - bug reports, feature ideas, documentation
 - **Propose a code change:** fork the [code repository](https://github.com/marko-koljancic/solarxy), create a topic branch, and open a pull request against `main`. Small focused PRs with a clear description are the easiest to review. (Wiki edits use a different flow - see the next bullet.)
 - **Improve docs:** this wiki accepts direct contributions on its own repository (`solarxy.wiki.git`). Clone it, edit the markdown on the `develop` branch, commit, and push to `master` once a coherent slice is ready. GitHub wikis don't accept pull requests; flag major edits in an issue first if you want feedback before pushing. Most major pages have a "See also" footer; keep cross-references consistent.
 
+## Terms your contribution arrives under
+
+Solarxy is licensed under the [GNU GPL, version 3 or
+later](https://github.com/marko-koljancic/solarxy/blob/main/LICENSE). Before opening a
+pull request, read
+[CONTRIBUTING.md](https://github.com/marko-koljancic/solarxy/blob/main/.github/CONTRIBUTING.md)
+in the code repository, which is the authoritative statement. In short:
+
+- **Sign off every commit** with `git commit -s`, certifying the Developer Certificate of
+  Origin: that the code is yours to give.
+- **You keep your copyright.** Alongside the GPL you grant the maintainer a license broad
+  enough to sublicense your contribution, including under other terms. That clause is what
+  keeps the project's licensing decisions open; without it, the license is frozen the moment
+  the first outside contribution merges, because changing it later would mean tracing every
+  contributor.
+- **Say where borrowed code came from.** Anything ported or adapted from another project needs
+  a GPL-compatible license and an entry in `THIRD-PARTY-NOTICES.md` in the same change. An
+  algorithm from a paper is a citation rather than a licensing question, and goes in the same
+  file.
+
+If the grant is not something you want to agree to, say so in the pull request. A contribution
+can often be reshaped into an issue or a reproduction case that carries no licensing question
+at all.
+
 ## Architecture & code conventions
 
 For contributors hacking on the codebase, the developer-facing architecture notes live in the repo's [`CLAUDE.md`](https://github.com/marko-koljancic/solarxy/blob/main/CLAUDE.md). It covers:

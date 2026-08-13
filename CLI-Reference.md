@@ -9,6 +9,7 @@
   - [Batch validation](#batch-validation)
   - [Configuration discovery](#configuration-discovery)
   - [Self-update](#self-update)
+- [`solarxy-cli render`: rendering](#solarxy-cli-render-rendering)
 - [Usage examples](#usage-examples)
 - [Input validation](#input-validation)
 
@@ -229,6 +230,26 @@ installed:
 
 Running `axoupdater` against a package-managed install would corrupt it, hence
 the package-manager fallback.
+
+## `solarxy-cli render`: rendering
+
+Since v0.9.0 the command line renders as well as analyzes. It has its own page, because the
+flag set, the exit-code contract and the CI patterns are substantial enough to bury everything
+above them: see **[Render Command](Render-Command)**.
+
+The short version:
+
+```bash
+# Whatever the scene's render node says
+solarxy-cli render scene.slxy --out shot.png
+
+# Overriding it, deterministically, for a build
+solarxy-cli render scene.slxy --out shot.png --res 1920x1080 --spp 256 --seed 1
+```
+
+Exit codes are meaningful (0 success, 1 usage, 2 input, 3 scene, 4 no GPU, 5 device, 6
+interrupted, 7 output), progress goes to standard error, and standard output carries the
+payload only.
 
 ## Usage examples
 

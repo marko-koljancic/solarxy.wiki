@@ -1,0 +1,114 @@
+← [Home](Home)
+
+How to take a finished picture of a scene, from the browser or the desktop. This is the
+workflow page; for what the renderer is doing see
+[Path-traced rendering](Path-Traced-Rendering), and for the command line see
+[Render Command](Render-Command).
+
+## Table of contents
+
+- [In the browser](#in-the-browser)
+- [Choosing a format before you render](#choosing-a-format-before-you-render)
+- [Reading the preview](#reading-the-preview)
+- [On the desktop](#on-the-desktop)
+- [How long it will take](#how-long-it-will-take)
+- [If it goes wrong](#if-it-goes-wrong)
+
+## In the browser
+
+A still is asked for by naming a `render` node, so the node is where the shot is set up.
+
+1. **Add a `render` node** in the root graph.
+2. **Point it at a camera.** Set Camera to a `camera` node. Without one the shot is the active
+   pane's current view, which is convenient for a quick look and not what you want for a shot
+   you intend to keep.
+3. **Set the size and the engine.** Width, Height, and Engine set to Path traced.
+4. **Set Quality**, and Bounces if the scene is an interior or has glass.
+5. **Press Render** on the node.
+
+The dialog opens and the image arrives in tiles. It is not a preview of the render, it is the
+render: tiles land in the picture as they finish.
+
+**The panes do not move.** The job builds its own camera and leaves every viewport where it
+was, so pressing Render never disturbs what you were looking at.
+
+Cancel with the button or with Escape. Escape cancels the render rather than closing the
+dialog, which is deliberate: a render that vanished with its dialog would keep going with
+nothing showing it.
+
+## Choosing a format before you render
+
+The format selector sits in the dialog **above** the Render button, and it has to be set
+first. That is not a preference about dialogs: the format decides what the renderer reads back
+from the GPU, and that cannot change once tiles are arriving.
+
+| Format | What you get |
+| --- | --- |
+| **PNG (8-bit)** | The finished look, quantized to eight bits per channel. What you want for a picture to look at, post, or hand to someone. |
+| **EXR (32-bit float)** | Floating point, for a compositing package. |
+
+Choosing EXR reveals a **Space** selector, with the same two choices the command line offers
+and the same default:
+
+- **Scene-linear** is light as the scene has it, with no exposure, tone map or grade applied.
+  This is what a compositing package expects to be handed, because it has not decided anything
+  yet and can apply a look of its own.
+- **Display-referred** is the finished look, without the quantization a screen would impose.
+  Reach for it when the grade is already right and you want the picture, not the latitude.
+
+Float stills are capped at **16 megapixels**, and the dialog says so and disables Render rather
+than letting you find out at the end. The eight-bit path keeps the full range. Render larger
+floats from the command line, which has no such cap.
+
+## Reading the preview
+
+For a PNG, the canvas is the file.
+
+For a scene-linear EXR it is not, and the dialog says so under the image. Scene-referred light
+does not fit in a canvas, so the preview is clamped and encoded to show you something: bright
+areas flatten to white and the contrast is not the file's. **Judge a scene-linear render from
+the file**, in whatever you opened it for.
+
+Both saves are offered after any render. Saving a PNG from a scene-linear render gives you the
+preview, which is a legitimate thing to want and not the same as a display-referred render.
+
+## On the desktop
+
+**Render → Path Trace Still…**, on a model you have opened. Set the size and the samples, run
+it, and `Save As…` when it finishes.
+
+The desktop renders **the model it has loaded**, not an authored scene: there is no node
+canvas, so there are no materials you assigned, no lights you placed and no cameras you framed
+beyond the viewport's own. It also saves eight-bit only.
+
+Both are deliberate for this release rather than missing by accident. If you want an authored
+shot, author it in [Solarxy Web](Solarxy-Web) and render it there or from the command line.
+
+## How long it will take
+
+Longer than you expect from the viewport, and the honest answer is that it depends on the
+scene more than on the settings.
+
+A rough shape, on a recent laptop: a 1920x1080 still of an ordinary exterior at 256 samples is
+a few seconds. The bundled Cornell Box at 4096x2304 and 256 samples is closer to five minutes,
+and that is not a contradiction: a closed room lit by one small panel gives light nowhere to
+escape to, so almost every path runs its full bounce budget instead of leaving on the first or
+second.
+
+Interiors, glass and high bounce counts are what make a render slow. Size and samples scale
+predictably; scenes do not.
+
+## If it goes wrong
+
+- **The image is noisy.** More samples. Four times the samples halves the noise, so the next
+  Quality step up is the answer rather than a small nudge.
+- **The image is dark, or the interior looks flat.** More bounces. An interior lives on light
+  that has bounced several times.
+- **Glass looks wrong.** Raise Glass Bounces; a clear sphere spends two crossings by itself.
+  And note that the viewport and the tracer genuinely disagree about transmissive surfaces, so
+  judge glass from a render rather than from the pane.
+- **A glowing material lights nothing.** Emissive materials are not lights. Use a rect area
+  light; see [Rendering limitations](Rendering-Limitations).
+- **Something is missing from the image.** Points and poly-lines are not traced. The render
+  reports how many primitives it skipped.
+- **The tab struggles on a large render.** Lower the size, or render it from the command line.

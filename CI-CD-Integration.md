@@ -303,6 +303,38 @@ Requirements: Helix Core 2024.2+, Python 3.10+ on the trigger host, and
 `solarxy-cli` on the trigger user's `PATH`. To disable the trigger without
 removing it, prefix its line in the trigger table with `#`.
 
+## Rendering as a check
+
+Since v0.9.0 the command line renders, which makes a second kind of check possible: not "is
+this asset valid" but "does this scene still produce the picture it used to".
+
+**It needs a GPU**, which is the whole difference from every check above. The validation
+commands are pure CPU and run anywhere, including the container image on this page. A render
+does not: a hosted Linux runner has no adapter, and the published image carries no software
+rasterizer, so a render step needs a runner with a GPU (Solarxy's own pipeline uses macOS
+runners) or Mesa's software Vulkan installed alongside.
+
+Two patterns, and the cheaper one is usually the right one:
+
+```bash
+# Does it still render at all? Works as a smoke check anywhere there is a GPU.
+solarxy-cli render scenes/hero.slxy --out /tmp/hero.png --res 320x180 --spp 8
+# 0 rendered, 3 the scene is broken, 4 no GPU on this runner
+
+# Does it render the same picture? Needs a pinned runner, because two drivers
+# agree about an image without agreeing about every byte of it.
+solarxy-cli render scenes/hero.slxy --out /tmp/hero.png \
+  --res 640x360 --spp 32 --seed 1
+cmp /tmp/hero.png tests/golden/hero.png
+```
+
+Treat exit code **4** as "skipped" rather than "failed". It says the runner had no GPU, which
+is a fact about the environment and nothing about the scene, and a check that goes red for it
+is a check people learn to ignore.
+
+The full flag set, the exit-code table and a complete workflow file are on
+[Render Command](Render-Command).
+
 ## Troubleshooting
 
 **`no model files matched` / empty result.** The glob ran but matched nothing.

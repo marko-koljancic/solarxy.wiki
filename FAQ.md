@@ -228,4 +228,33 @@ Check the spelling against the **Attributes** pane, which lists exactly
 what is on the geometry at that point in the graph. See
 [Attribute Wrangle](Attribute-Wrangle).
 
+## What license is Solarxy under, and what changed at 0.9.0? <a id="what-license"></a>
+
+Solarxy is free software under the **GNU General Public License, version 3 or
+later**, starting with 0.9.0. You can use it for anything, including
+commercially, study how it works, share it, and change it. The one substantial
+condition is reciprocal: if you distribute a modified version, you pass the
+same freedoms on and make your source available.
+
+Releases up to and including 0.8.2 were published under the MIT license. That
+permission cannot be withdrawn, so if you hold one of those versions it stays
+MIT for you. The change applies going forward, not backwards.
+
+Two smaller things worth knowing:
+
+- **An additional permission applies**, under section 7 of the GPL. It
+  authorizes shipping Solarxy alongside a graph-layout library under the
+  Eclipse Public License and the typefaces the interface uses, both of which
+  are free software under licenses that the GPL would otherwise refuse to
+  combine with. Without it, the browser app's second auto-layout algorithm and
+  the interface fonts could not be distributed. The full wording is in
+  `THIRD-PARTY-NOTICES.md`, which ships inside every download.
+- **The reusable CI validation action is MIT, deliberately.** It runs inside
+  other people's pipelines, where copyleft would be an obstacle rather than a
+  protection.
+
+If you are looking for the source that corresponds to a specific build, use the
+release tag rather than the default branch: the browser app's About dialog links
+it directly.
+
 **See also:** [Troubleshooting](Troubleshooting) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Quickstart](Quickstart) · [User Guide](User-Guide)

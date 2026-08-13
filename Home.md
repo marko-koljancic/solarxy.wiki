@@ -1,6 +1,6 @@
 > Solarxy - a cross-platform 3D model viewer, validator, and browser-based node modeler built with Rust and wgpu.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/marko-koljancic/solarxy/blob/main/LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](https://github.com/marko-koljancic/solarxy/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/marko-koljancic/solarxy)](https://github.com/marko-koljancic/solarxy/releases)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 ![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange)
@@ -89,4 +89,4 @@ solarxy-cli --mode analyze -m model.glb -f json       # Or pipe JSON into your t
 - [Releases](https://github.com/marko-koljancic/solarxy/releases)
 - [Issues](https://github.com/marko-koljancic/solarxy/issues)
 - [Discussions](https://github.com/marko-koljancic/solarxy/discussions)
-- [License (MIT)](https://github.com/marko-koljancic/solarxy/blob/main/LICENSE)
+- [License (GPL-3.0-or-later)](https://github.com/marko-koljancic/solarxy/blob/main/LICENSE) - see the [FAQ](FAQ#what-license) for what it means and what changed at 0.9.0
