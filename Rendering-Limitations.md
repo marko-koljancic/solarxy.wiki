@@ -48,6 +48,15 @@ you should expect a look rather than an answer.
 The viewport refracts the environment image only, so glass shows you the sky; the tracer
 carries light through to whatever is actually behind. Judge glass from a render.
 
+## Blended transparency converges rather than resolving exactly
+
+A surface authored with blended alpha, which is how older glTF assets commonly fake glass,
+renders with its authored opacity in a traced still. The tracer resolves the blend
+stochastically: each sample either passes through the surface or hits it, in proportion to
+its opacity, and the mix converges as samples accumulate. At low sample counts a blended
+surface is therefore slightly noisier than the opaque surfaces beside it; it settles with
+the rest of the image. Alpha-masked cutouts are exact at every sample count.
+
 ## Emissive materials are not lights
 
 A material with an emissive colour glows: it is visible, and a ray that happens to hit it
