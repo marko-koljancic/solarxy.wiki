@@ -98,10 +98,11 @@ work the renderer ports.
 ### Known limits
 
 Read [Rendering limitations](Rendering-Limitations) before a big shot. In
-short: points and poly-lines are not traced, glass is an approximation,
-emissive materials do not act as lights, float stills from the browser are
-capped at 16 megapixels, and the practical scene ceiling is a few million
-triangles.
+short: points and poly-lines are not traced, a caustic is the noisiest thing
+in a picture and the last part of it to settle, glass is an approximation in
+the two specific ways that page names, emissive materials do not act as
+lights, float stills from the browser are capped at 16 megapixels, and the
+practical scene ceiling is a few million triangles.
 
 ## v0.8.2 - Rendering foundations (August 2026)
 

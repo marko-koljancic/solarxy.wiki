@@ -9,6 +9,7 @@ For what it does do, see [Path-traced rendering](Path-Traced-Rendering).
 ## Table of contents
 
 - [Points and poly-lines are not traced](#points-and-poly-lines-are-not-traced)
+- [A caustic resolves slowly](#a-caustic-resolves-slowly)
 - [Glass is an approximation](#glass-is-an-approximation)
 - [Emissive materials are not lights](#emissive-materials-are-not-lights)
 - [The practical scene ceiling](#the-practical-scene-ceiling)
@@ -34,15 +35,38 @@ intersects triangles only; render with the rasterizer if they are the subject
 
 Rasterize the scene instead if the points are the subject. The viewport draws them properly.
 
+## A caustic resolves slowly
+
+The bright pool a glass object throws onto a surface beneath it is real, and the tracer finds
+it, but it finds it the slow way. Light that reaches that pool has been bent on its way there,
+so the technique that connects a surface point straight to a light cannot deliver it: there is
+no straight path to deliver. It arrives only by rays that happen to scatter through the glass
+and then happen to reach the light, which is a small fraction of them.
+
+What that means in practice is that a caustic is the noisiest thing in a picture and the last
+part of it to settle. If a shot depends on one, give it more samples than the rest of the image
+appears to need, and judge it after the render rather than from a preview.
+
+The renderer does not cheat here, and that is a deliberate choice. A surface beneath glass is
+lit by the light that actually reaches it and by nothing else, so a caustic that is still noisy
+is an unfinished render rather than a wrong one. Bidirectional path tracing and photon-based
+methods are the established ways to resolve this transport quickly; none of them is in this
+release.
+
 ## Glass is an approximation
 
-Transmissive surfaces refract and carry light through, which is already far beyond what the
-viewport does. What they do not do is behave like a physically correct dielectric in every
-case: the density that decides how a rough transmissive surface scatters is an approximation,
-so heavily frosted glass is plausible rather than exact.
+Transmissive surfaces refract, carry light through, bend what is behind them, cast a shadow
+shaped by their geometry, and reflect the share Fresnel says they should at every angle,
+including total internal reflection inside a solid. The response is a real microfacet
+transmittance function whose sampler and whose probability density are derived from each other,
+so what glass returns is measured against theory rather than tuned to look right.
 
-Clear glass, the common case, is good. Thick coloured glass and rough transmission are where
-you should expect a look rather than an answer.
+What remains approximate is narrower than it used to be, and it is worth naming exactly.
+Multiple scattering between microfacets is not restored, so a very rough transmissive surface
+loses a little of the light it should eventually pass, and loses more of it the rougher it gets.
+Absorption inside a solid follows a single colour and distance rather than a wavelength-varying
+spectrum, so coloured glass tints correctly but does not disperse: there is no rainbow at the
+edge of a prism, because the index of refraction does not vary with wavelength.
 
 **The viewport and the tracer disagree most about this material**, more than about any other.
 The viewport refracts the environment image only, so glass shows you the sky; the tracer
