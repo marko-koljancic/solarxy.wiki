@@ -85,12 +85,13 @@ Stated plainly, because the boundary matters more than the feature list:
   web, review on the desktop.
 - **No review annotations on a scene.** In-scene review is a web-shell feature. The desktop's
   Review panel is for the file-model workflow described in [Review System](Review-System).
-- **No float rendering.** The desktop's **Render → Path Trace Still…** renders the loaded model
-  and saves eight-bit only. EXR is the browser's and the command line's; see
-  [Rendering a still](Rendering-A-Still).
-- **No authored shot.** Because there is no node canvas, a desktop render has no materials you
-  assigned, no lights you placed and no camera beyond the viewport's own. It renders the model
-  as loaded.
+- **No float rendering.** The desktop's **Render → Render Still…** saves eight-bit only. EXR is
+  the browser's and the command line's; see [Rendering a still](Rendering-A-Still).
+- **No authoring, though the shot is authored.** The still renders the scene you opened, taking
+  its size, engine, samples, bounces, denoise setting and camera from that scene's `render`
+  node, so the materials, lights and camera you authored are all honoured. What is missing is
+  the node canvas to author or change them here: the menu item is greyed out until a `.slxy`
+  scene is open, and a loaded model on its own cannot be rendered from the desktop at all.
 
 The desktop node canvas is a later release. This one gives the desktop the engine, not an editor.
 

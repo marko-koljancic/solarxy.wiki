@@ -74,15 +74,20 @@ preview, which is a legitimate thing to want and not the same as a display-refer
 
 ## On the desktop
 
-**Render → Path Trace Still…**, on a model you have opened. Set the size and the samples, run
-it, and `Save As…` when it finishes.
+**Render → Render Still…**, with a scene open. Set the size and the samples, run it, and
+`Save As…` when it finishes.
 
-The desktop renders **the model it has loaded**, not an authored scene: there is no node
-canvas, so there are no materials you assigned, no lights you placed and no cameras you framed
-beyond the viewport's own. It also saves eight-bit only.
+**It needs a `.slxy` scene, not a model.** The menu item is greyed out until you open one, and
+it will tell you so if you try. What it renders is the scene the engine cooked: the size, the
+engine, the samples, the bounce budgets, the denoise setting and the camera all come from the
+scene's `render` node, exactly as they do from the command line. A scene with no render node
+falls back to the defaults and says so; a scene with more than one is refused, because a still
+renders exactly one.
 
-Both are deliberate for this release rather than missing by accident. If you want an authored
-shot, author it in [Solarxy Web](Solarxy-Web) and render it there or from the command line.
+What the desktop does not have is the node canvas to **author** that scene in, and it saves
+eight-bit only. Both are deliberate for this release rather than missing by accident. Author
+scenes in [Solarxy Web](Solarxy-Web); render them from there, from the desktop, or from the
+command line.
 
 ## How long it will take
 
