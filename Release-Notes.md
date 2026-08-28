@@ -50,7 +50,7 @@ pipeline rather than something a person does.
   display-referred space, the same two the command line offers with the same
   default. The format is chosen before the render starts, because it decides
   what the renderer reads back.
-- **From the desktop**, Render then Path Trace Still, on a loaded model.
+- **From the desktop**, Render then Render Still, on an opened scene.
 - See [Rendering a still](Rendering-A-Still) for the workflow and
   [Path-traced rendering](Path-Traced-Rendering) for what the renderer is doing.
 
