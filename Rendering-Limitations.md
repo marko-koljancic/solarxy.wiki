@@ -16,6 +16,7 @@ For what it does do, see [Path-traced rendering](Path-Traced-Rendering).
 - [The denoiser has no depth guide](#the-denoiser-has-no-depth-guide)
 - [Area lights are not geometry](#area-lights-are-not-geometry)
 - [The browser's own limits](#the-browsers-own-limits)
+- [A seed repeats within a surface](#a-seed-repeats-within-a-surface)
 - [No animation from the command line](#no-animation-from-the-command-line)
 
 ## Points and poly-lines are not traced
@@ -132,6 +133,24 @@ notice that the panel itself is not lit from below and casts no shadow of its ow
   several files out of one dialog is a design question that has not been answered yet.
 - **The desktop has neither**, and has no node graph either. See
   [Opening scenes on the desktop](Opening-Scenes-On-The-Desktop).
+
+## A seed repeats within a surface
+
+`--seed` makes a traced render bit-reproducible for a given scene, size, sample count and
+device, on the surface that rendered it: run the same command twice and the files match byte
+for byte, which is what makes a render check in CI possible.
+
+What it does not promise is that the command line and the browser produce the same bytes from
+the same seed. The two pace themselves differently, for reasons that are each sound on their
+own surface: the browser accumulates one sample per animation frame so the page stays
+responsive, and the terminal accumulates in chunks of eight because it has no frame to pace
+against. Floating-point summation is not invariant to how the samples are grouped, so the two
+images differ slightly wherever the picture is lit. Measured on the bundled Cornell box at
+matched settings: background pixels are byte-identical, and the lit subject differs by a mean
+of 1.37 of 255.
+
+Compare a render against a render from the same surface. A regression check that mixes
+surfaces is comparing the grouping of a floating-point sum, not the picture.
 
 ## No animation from the command line
 
