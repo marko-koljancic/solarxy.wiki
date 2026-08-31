@@ -89,9 +89,9 @@ Stated plainly, because the boundary matters more than the feature list:
   the browser's and the command line's; see [Rendering a still](Rendering-A-Still).
 - **No authoring, though the shot is authored.** The still renders the scene you opened, taking
   its size, engine, samples, bounces, denoise setting and camera from that scene's `render`
-  node, so the materials, lights and camera you authored are all honoured. What is missing is
-  the node canvas to author or change them here: the menu item is greyed out until a `.slxy`
-  scene is open, and a loaded model on its own cannot be rendered from the desktop at all.
+  node, so the materials, lights and camera you authored are all honoured. A loaded model on
+  its own renders too, at the defaults, through the same one-node document the command line
+  builds for it. What is missing is the node canvas to author or change any of it here.
 
 The desktop node canvas is a later release. This one gives the desktop the engine, not an editor.
 

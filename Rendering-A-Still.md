@@ -74,15 +74,18 @@ preview, which is a legitimate thing to want and not the same as a display-refer
 
 ## On the desktop
 
-**Render → Render Still…**, with a scene open. Set the size and the samples, run it, and
-`Save As…` when it finishes.
+**Render → Render Still…**, with a scene or a model open. Set the size and the samples, run
+it, and `Save As…` when it finishes.
 
-**It needs a `.slxy` scene, not a model.** The menu item is greyed out until you open one, and
-it will tell you so if you try. What it renders is the scene the engine cooked: the size, the
-engine, the samples, the bounce budgets, the denoise setting and the camera all come from the
-scene's `render` node, exactly as they do from the command line. A scene with no render node
-falls back to the defaults and says so; a scene with more than one is refused, because a still
-renders exactly one.
+**A `.slxy` scene renders through its own `render` node.** The size, the engine, the samples,
+the bounce budgets, the denoise setting and the camera all come from that node, exactly as
+they do from the command line. A scene with no render node falls back to the defaults and
+says so; a scene with more than one is refused, because a still renders exactly one.
+
+**A bare model renders too**, the same way the command line renders one: the desktop builds
+the same one-node document around it, at the defaults, framed by the active pane's view. Its
+companion files (an OBJ's material library and textures, a glTF's buffers and images) load
+exactly as the command line loads them. The menu item is greyed out only with nothing open.
 
 What the desktop does not have is the node canvas to **author** that scene in, and it saves
 eight-bit only. Both are deliberate for this release rather than missing by accident. Author
