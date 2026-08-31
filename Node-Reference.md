@@ -4,6 +4,8 @@
 
 Every node type in Solarxy Web, with its ports, parameters and defaults.
 
+Every node also carries a `name` and a `description` parameter. They are common to all types, so the per-node tables below do not repeat them.
+
 **This page is generated** from the node registry itself (`cargo run -p solarxy-graph --example gen_registry -- markdown`), so it cannot drift from the application. Do not edit it by hand: change the node's descriptor in `crates/solarxy-graph/src/nodes/` and regenerate.
 
 77 node types across 15 categories.
@@ -61,6 +63,8 @@ Every node type in Solarxy Web, with its ports, parameters and defaults.
 
 `brightness_contrast` · v1 · Adjust · placed inside a texture network
 
+Palette search also matches: brightness, contrast, exposure.
+
 Scales each RGB channel around a 0.5 pivot by Contrast, then adds Brightness on top. Both run through a 256-entry lookup table; alpha is untouched.
 
 The quick tonal fix, one step blunter than `levels`: two knobs, no per-end control. Reach for it to nudge an imported image or to open up a `noise` before it becomes a mask. When you need the black and white points independently, or a midtone bend, go to `levels`.
@@ -83,6 +87,8 @@ The pivot is fixed at 0.5, so contrast leaves mid-gray exactly where it is and m
 
 `gamma` · v1 · Adjust · placed inside a texture network
 
+Palette search also matches: gamma, curve.
+
 Raises every RGB channel to the power 1/gamma through a 256-entry lookup table. 1 is identity, and alpha is untouched.
 
 The single-knob midtone bend, and the same curve `levels` applies in the middle of its chain. Reach for it when the bend is all you want and for `levels` when you also need the black and white points. It is the usual correction between an image authored to be looked at and one about to be read as data, e.g. a height field on its way into `height_to_normal`.
@@ -103,6 +109,8 @@ The ends are pinned: 0 stays 0 and 1 stays 1 whatever the value, so this only re
 ### Hue / Saturation <a id="hue_saturation"></a>
 
 `hue_saturation` · v1 · Adjust · placed inside a texture network
+
+Palette search also matches: hue, saturation, hsl, color.
 
 Converts each pixel to HSL, shifts the hue, multiplies saturation and lightness, and converts back. Alpha is untouched.
 
@@ -127,6 +135,8 @@ Saturation and Lightness are multipliers, not offsets, and that bites in two pla
 
 `invert` · v1 · Adjust · placed inside a texture network
 
+Palette search also matches: invert, negative.
+
 Replaces every RGB channel with 255 minus its stored value. Alpha rides through untouched, and there are no parameters.
 
 The mask flipper. Most of its use is between a `ramp` or `noise` and whatever consumes the mask, when the falloff points the wrong way, or ahead of a `mix` to swap which side of a blend a mask selects. It is also the quickest way to turn a height field into its own inverse before `height_to_normal`.
@@ -143,6 +153,8 @@ It inverts the stored sRGB-encoded bytes rather than linear light, so this is th
 ### Levels <a id="levels"></a>
 
 `levels` · v1 · Adjust · placed inside a texture network
+
+Palette search also matches: levels, tone, remap, histogram.
 
 Photoshop-style levels over the RGB channels: Input Black and Input White stretch to the full range, a midtone Gamma bends the curve, then Output Black and Output White compress the result back into a range.
 
@@ -171,6 +183,8 @@ It works on the stored sRGB-encoded bytes, the convention of 2D image editors, n
 
 `attribute_copy` · v1 · Attribute · placed inside a geo
 
+Palette search also matches: copy, rename, attribute, convert, cast, color.
+
 Copies an attribute lane under a new name, optionally converting its type, in the point or primitive domain. With Delete Source it is a rename.
 
 The headline use is feeding the reserved lanes: copy any vec3 into `color` and the geometry displays vertex-colored (w pads to 1.0, opaque); copy a vec3 into `N` to override normals. The other direction works too: narrow a `color` to a float magnitude lane and drive `displace` with it.
@@ -194,6 +208,8 @@ The headline use is feeding the reserved lanes: copy any vec3 into `color` and t
 
 `attribute_create` · v1 · Attribute · placed inside a geo
 
+Palette search also matches: attribute, lane, constant, color, tag.
+
 Writes a constant attribute lane onto every point of the input, replacing any lane already under that name. Attributes are named per-point values that ride the geometry through the graph; downstream nodes consume them by name.
 
 The reserved names are where this shows immediately: write `color` as a vec4 and the geometry displays vertex-colored; write `N` as a vec3 and `copy_to_points` orients to it; `uv` (vec2) feeds texturing. Any other name is free-form data for your own downstream use.
@@ -209,16 +225,18 @@ Writing a reserved name with the wrong type is legal but inert, and the node war
 |---|---|---|---|---|
 | `attr_name` | attributeName | `value` |  | The lane's name. Free-form names are yours to consume downstream; the reserved names carry contracts: `color` (vec4) drives vertex-color display, `N` (vec3) is the point normal copies orient to, `uv` (vec2) the texture coordinate, `pscale` (float) a per-point scale reserved for later. |
 | `type` | enum (float / vec2 / vec3 / vec4) | `float` |  | The lane's component count. Pick the type a reserved name's consumers expect (vec4 for `color`); the value parameter below follows the choice. |
-| `value_float` | float | `1.0` |  | The constant every point receives. |
-| `value_vec2` | vec2 | `[0.0,0.0]` |  | The constant every point receives. |
-| `value_vec3` | vec3 | `[0.0,0.0,0.0]` |  | The constant every point receives. |
-| `value_vec4` | vec4 | `[1.0,1.0,1.0,1.0]` |  | The constant every point receives. As a `color` it is linear RGBA: opaque white by default. |
+| `value_float` | float | `1.0` |  | shown only while `type` is `float`; The constant every point receives. |
+| `value_vec2` | vec2 | `[0.0,0.0]` |  | shown only while `type` is `vec2`; The constant every point receives. |
+| `value_vec3` | vec3 | `[0.0,0.0,0.0]` |  | shown only while `type` is `vec3`; The constant every point receives. |
+| `value_vec4` | vec4 | `[1.0,1.0,1.0,1.0]` |  | shown only while `type` is `vec4`; The constant every point receives. As a `color` it is linear RGBA: opaque white by default. |
 
 *Bypassed: passes `geometry` straight through.*
 
 ### Attribute Promote <a id="attribute_promote"></a>
 
 `attribute_promote` · v1 · Attribute · placed inside a geo
+
+Palette search also matches: promote, domain, primitive, point, demote.
 
 Converts an attribute lane between the point and primitive domains: per-corner values combine into one value per triangle, segment, or point primitive (Average / Min / Max / First), and primitive values spread back onto their points, averaging where a point belongs to several primitives.
 
@@ -242,6 +260,8 @@ By default the lane MOVES to the destination domain; Keep Original leaves the so
 
 `attribute_randomize` · v1 · Attribute · placed inside a geo
 
+Palette search also matches: random, variation, jitter, noise, color, attribute.
+
 Fills an attribute lane with seeded uniform random values, one draw per point, each component between its Min and Max. At the defaults it writes `color`, so wiring any geometry through it paints every point a different color and the result displays immediately: the quickest proof the attribute system is live.
 
 On `scatter` output it is the variation workhorse: randomize `color` for per-point tinting, or a free-form lane that a later release's consumers read. The draw is per point, deterministic in the seed, and independent per component, so a fixed alpha is just Min equal to Max in that lane.
@@ -257,12 +277,12 @@ Writing a reserved name with the wrong type is legal but inert (the node warns):
 |---|---|---|---|---|
 | `attr_name` | attributeName | `color` |  | The lane to fill. The default `color` drives vertex-color display immediately; `pscale` (float) and free-form names feed downstream consumers instead. |
 | `type` | enum (float / vec3 / vec4) | `vec4` |  | The lane's component count; each component draws independently between its Min and Max. `color` consumers expect vec4. |
-| `min_float` | float | `0.0` |  | The lower bound of the uniform draw. |
-| `max_float` | float | `1.0` |  | The upper bound of the uniform draw. |
-| `min_vec3` | vec3 | `[0.0,0.0,0.0]` |  | The per-component lower bounds of the uniform draw. |
-| `max_vec3` | vec3 | `[1.0,1.0,1.0]` |  | The per-component upper bounds of the uniform draw. |
-| `min_vec4` | vec4 | `[0.0,0.0,0.0,1.0]` |  | The per-component lower bounds of the uniform draw. The default pins alpha at 1 so randomized colors stay opaque. |
-| `max_vec4` | vec4 | `[1.0,1.0,1.0,1.0]` |  | The per-component upper bounds of the uniform draw. |
+| `min_float` | float | `0.0` |  | shown only while `type` is `float`; The lower bound of the uniform draw. |
+| `max_float` | float | `1.0` |  | shown only while `type` is `float`; The upper bound of the uniform draw. |
+| `min_vec3` | vec3 | `[0.0,0.0,0.0]` |  | shown only while `type` is `vec3`; The per-component lower bounds of the uniform draw. |
+| `max_vec3` | vec3 | `[1.0,1.0,1.0]` |  | shown only while `type` is `vec3`; The per-component upper bounds of the uniform draw. |
+| `min_vec4` | vec4 | `[0.0,0.0,0.0,1.0]` |  | shown only while `type` is `vec4`; The per-component lower bounds of the uniform draw. The default pins alpha at 1 so randomized colors stay opaque. |
+| `max_vec4` | vec4 | `[1.0,1.0,1.0,1.0]` |  | shown only while `type` is `vec4`; The per-component upper bounds of the uniform draw. |
 | `seed` | int | `0` | 0 to 2147483647 | Selects which random values you get. Any change redraws every point; the same seed always cooks the same values, so a saved scene reproduces exactly. |
 
 *Bypassed: passes `geometry` straight through.*
@@ -270,6 +290,8 @@ Writing a reserved name with the wrong type is legal but inert (the node warns):
 ### Attribute Wrangle <a id="attribute_wrangle"></a>
 
 `attribute_wrangle` · v1 · Attribute · placed inside a geo
+
+Palette search also matches: wrangle, attribute, vex, expression, snippet, code, script.
 
 Runs a small program once per point or per primitive, reading and writing attributes by name. This is the general-purpose attribute tool: where `attribute_create` writes a constant and `attribute_randomize` writes noise, a wrangle computes a lane from whatever else is on the geometry.
 
@@ -297,6 +319,8 @@ There is no `if` and no `for`; use the `? :` conditional for a branching value. 
 
 `attribute_from_image` · v1 · Attribute · placed inside a geo
 
+Palette search also matches: sample, map, texture, image, bake, vertex color.
+
 Samples the connected image through each point's UV and writes the result into an attribute lane: full RGBA into `color` for vertex-color display, or one channel into a float lane.
 
 This is the image-to-geometry bridge: build a map in a texture network, `tex_ref` it into the geometry graph, sample it here, and drive `displace` (or anything else that reads lanes) with the result. Sampling matches the renderer's orientation exactly, so the written colors line up with the same image textured on the surface.
@@ -305,7 +329,7 @@ Meshes without the UV lane, or an unwired image, pass through with a warning.
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry the sampled lane is written onto. |
+| `geometry` | in | Geometry | required; the default input; The geometry the sampled lane is written onto. |
 | `image` | in | Image | The image to sample. Wire a `tex_ref` (pointing at a texture network) or an `import_image`. Unwired, the geometry passes through with a warning. |
 | `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
 
@@ -323,6 +347,8 @@ Meshes without the UV lane, or an unwired image, pass through with a warning.
 ### Compute Normals <a id="compute_normals"></a>
 
 `compute_normals` · v2 · Attribute · placed inside a geo
+
+Palette search also matches: normals, recompute, smooth.
 
 Rebuilds every mesh's vertex normals from its triangles. Each triangle's geometric normal is accumulated onto the three points it touches and the sum is normalized, so a point shared by several triangles ends up carrying their area-weighted average.
 
@@ -344,6 +370,8 @@ It can only smooth where points are actually shared. Primitives split their corn
 ### UV Project <a id="uv_project"></a>
 
 `uv_project` · v1 · Attribute · placed inside a geo
+
+Palette search also matches: uv, unwrap, project, texture, mapping.
 
 Writes a fresh UV set onto every mesh in the input using one of four projections, normalized over the whole set's bounding box so that a scale of 1 lands the geometry inside 0..1.
 
@@ -369,7 +397,9 @@ Three things to expect. Existing UVs are replaced, not merged. The normalization
 
 ### Camera <a id="camera"></a>
 
-`camera` · v3 · Cameras · placed scene
+`camera` · v3 · Cameras · placed scene · camera silhouette
+
+Palette search also matches: camera, view, cam, lens.
 
 A camera you can look through, pane by pane: an eye at Position aimed at Target, projecting as perspective, orthographic, or physical (lens).
 
@@ -382,23 +412,23 @@ Near Clip and Far Clip currently do nothing -- a pane takes this camera's positi
 | `position` | vec3 | `[7.0,5.0,7.0]` |  | meters; The eye, in metres: where the camera sits. With Target it fully determines the view -- there is no roll control, because up is always world Y, so a camera authored here can never be dutched. |
 | `target` | vec3 | `[0.0,0.0,0.0]` |  | meters; The point the camera aims at, in metres. Position and Target together give both the aim and the distance, so on a perspective camera moving either one reframes the shot; on an orthographic camera only the aim matters and Ortho Scale does the framing. |
 | `kind` | enum (perspective / orthographic / physical) | `perspective` |  | Which projection the camera uses, and therefore which lens control applies. Perspective takes Field of View directly. Physical (lens) computes that same field of view from Focal Length and Sensor Width, for when you would rather think in millimetres. Orthographic drops perspective altogether and frames by Ortho Scale, keeping parallel lines parallel for an elevation or a technical view. Switching this only hides and shows the controls below; the values you set are kept, so you can flip back and forth without losing a lens. |
-| `fov_y` | float | `45.0` | 1 to 179 | degrees; The VERTICAL angle the camera sees, in degrees. Smaller is tighter and flatter, larger is wider and more distorted at the edges; past about 90 the stretch in the corners gets hard to miss. Perspective only -- a physical camera derives this same number from Focal Length and Sensor Width instead, and an orthographic camera has no field of view at all. |
-| `focal_length` | float | `50.0` | 1 to 2000 | The lens focal length in millimetres, as a photographer means it: 50 normal, 24 wide, 200 a long telephoto. It only means something against a sensor size -- together with Sensor Width it sets the field of view, as fov = 2 * atan(sensor / (2 * focal)), so a LONGER focal length gives a NARROWER view. Physical projection only. See Sensor Width for how that formula differs from a real camera's. |
-| `sensor_width` | float | `36.0` | 1 to 100 | The film-back width in millimetres: 36 is full-frame 35mm, 25 is Super 35, 23.5 is APS-C. A larger sensor at the same Focal Length sees more, which is why the same lens is wide on full-frame and long on a phone. One caveat worth knowing: this value drives the VERTICAL field of view, where a real camera would use its sensor HEIGHT. A 50mm at 36mm here frames about 40 degrees tall; a real full-frame camera, working from its 24mm sensor height, frames about 27. So a physical camera reads wider than the equivalent real lens -- compensate with a longer Focal Length or a smaller Sensor Width. |
-| `ortho_scale` | float | `5.0` | 0.001 to 100000 | meters; Half the visible height, in metres: at the default 5 the camera frames 10 metres top to bottom, and the width follows from the pane's shape. This is the orthographic stand-in for zoom. With no perspective, moving the camera closer changes nothing about the framing, so this is the only way to fit more or less in frame. Orthographic only. |
-| `f_stop` | float | `0.0` | 0 to 128 | How wide the aperture opens, as a photographer's f-number: the focal length divided by the opening's diameter. Smaller is wider, so f/1.4 throws almost everything out of focus and f/16 holds nearly all of it sharp.
+| `fov_y` | float | `45.0` | 1 to 179 | degrees; shown only while `kind` is `perspective`; The VERTICAL angle the camera sees, in degrees. Smaller is tighter and flatter, larger is wider and more distorted at the edges; past about 90 the stretch in the corners gets hard to miss. Perspective only -- a physical camera derives this same number from Focal Length and Sensor Width instead, and an orthographic camera has no field of view at all. |
+| `focal_length` | float | `50.0` | 1 to 2000 | shown only while `kind` is `physical`; The lens focal length in millimetres, as a photographer means it: 50 normal, 24 wide, 200 a long telephoto. It only means something against a sensor size -- together with Sensor Width it sets the field of view, as fov = 2 * atan(sensor / (2 * focal)), so a LONGER focal length gives a NARROWER view. Physical projection only. See Sensor Width for how that formula differs from a real camera's. |
+| `sensor_width` | float | `36.0` | 1 to 100 | shown only while `kind` is `physical`; The film-back width in millimetres: 36 is full-frame 35mm, 25 is Super 35, 23.5 is APS-C. A larger sensor at the same Focal Length sees more, which is why the same lens is wide on full-frame and long on a phone. One caveat worth knowing: this value drives the VERTICAL field of view, where a real camera would use its sensor HEIGHT. A 50mm at 36mm here frames about 40 degrees tall; a real full-frame camera, working from its 24mm sensor height, frames about 27. So a physical camera reads wider than the equivalent real lens -- compensate with a longer Focal Length or a smaller Sensor Width. |
+| `ortho_scale` | float | `5.0` | 0.001 to 100000 | meters; shown only while `kind` is `orthographic`; Half the visible height, in metres: at the default 5 the camera frames 10 metres top to bottom, and the width follows from the pane's shape. This is the orthographic stand-in for zoom. With no perspective, moving the camera closer changes nothing about the framing, so this is the only way to fit more or less in frame. Orthographic only. |
+| `f_stop` | float | `0.0` | 0 to 128 | shown only while `kind` is not `orthographic`; How wide the aperture opens, as a photographer's f-number: the focal length divided by the opening's diameter. Smaller is wider, so f/1.4 throws almost everything out of focus and f/16 holds nearly all of it sharp.
 
 0, the default, is a pinhole: everything is sharp at every distance, which is what a computer-generated image does unless told otherwise and what every camera made before this control existed still does. Set anything above 0 and Focus Distance starts to matter.
 
 On a physical camera the f-number works against Focal Length directly. On a perspective camera there is no focal length to work against, so one is derived back out of Field of View against the same 36mm the Sensor Width control describes, which is what makes the same f-number mean the same blur on both.
 
 Read by rendered output only: the interactive viewport draws through a pinhole whatever this says, because a rasterizer has one sample per pixel and no aperture to integrate over. |
-| `focus_distance` | float | `0.0` | 0 to 100000 | meters; How far in front of the camera is sharp, in metres. Everything nearer or further blurs, and how fast it blurs is F-Stop's job.
+| `focus_distance` | float | `0.0` | 0 to 100000 | meters; shown only while `kind` is not `orthographic`; How far in front of the camera is sharp, in metres. Everything nearer or further blurs, and how fast it blurs is F-Stop's job.
 
 0, the default, focuses on Target, so aiming the camera also focuses it and opening the aperture does something sensible immediately. Set a number to override that and focus on a fixed distance instead, which is what you want when the subject is not what the camera is pointed at.
 
 It does nothing while F-Stop is 0, because a pinhole has nothing to focus. |
-| `aperture_blades` | int | `0` | 0 to 16 | How many blades the iris has, which is the shape an out-of-focus highlight takes: 6 blades give hexagonal bokeh, 8 octagonal. 0, the default, is a perfectly circular opening, which no real lens has and every one approaches wide open. Values of 1 and 2 are treated as circular, there being no polygon with fewer than three sides.
+| `aperture_blades` | int | `0` | 0 to 16 | shown only while `kind` is not `orthographic`; How many blades the iris has, which is the shape an out-of-focus highlight takes: 6 blades give hexagonal bokeh, 8 octagonal. 0, the default, is a perfectly circular opening, which no real lens has and every one approaches wide open. Values of 1 and 2 are treated as circular, there being no polygon with fewer than three sides.
 
 It does nothing while F-Stop is 0: a pinhole has no opening to shape. |
 | `near` | float | `0.1` | 0.0001 to 100000 | meters; How close a surface may come before it is clipped away, in metres. This control does nothing today: a pane looking through this camera takes its position, aim, field of view and projection, but derives its own near and far planes from the orbit distance and never reads this value. It is resolved and saved with the document; it will not change the image. |
@@ -406,15 +436,15 @@ It does nothing while F-Stop is 0: a pinhole has no opening to shape. |
 | `aspect` | float | `1.7777777777777777` | 0.1 to 10 | The framing aspect, width over height. It does not change what the camera sees -- the pane's own shape does that -- it draws the framing gate: a rectangle inset in any pane locked to this camera, marking what a render at this aspect would keep. It also sets the shape of the film back on the camera gizmo. 16/9 by default. |
 | `show_gizmo` | bool | `true` |  | Draw this camera's wireframe frustum in the viewport: the film back at its Aspect, four edges converging on the eye, and a wedge marking which way is up. A pane looking through this camera never draws its own gizmo, the way Blender hides the camera you are inside, so this is about seeing the camera from other panes. |
 | `gizmo_size` | float | `1.0` | 0.1 to 10 | How big the wireframe frustum is drawn, in world metres. Purely cosmetic: it has no effect on what the camera sees or renders. Raise it when the gizmo is lost in a large scene, lower it when it swamps a small one. |
-| `exposure` | float | `1.0` | 0.01 to 64 | Linear multiplier on the whole image before tone mapping, so 2 is one stop brighter and 0.5 one stop darker. This is the first control to reach for when a render is broadly too dark or too bright, ahead of touching light intensities, because it moves the exposure of the shot rather than the lighting of the scene. |
-| `tone` | enum (inherit / none / linear / reinhard / aces) | `inherit` |  | How high dynamic range is brought down to what a screen can show. Inherit leaves the pane's own choice alone, which is the default so that adding a camera never silently restyles a scene. Set it to None when the Pre-Tonemap LUT below carries a full tone transform such as ACES or AgX, because applying both would tone map the image twice. |
-| `lift` | vec3 | `[0.0,0.0,0.0]` | -1 to 1 | Raises or lowers the darkest part of the image, per channel, after tone mapping. Positive values lift the blacks towards grey for a faded or filmic base; negative values crush them. Because it is an addition rather than a multiplication it moves the shadows far more than the highlights, which is what separates it from Gain. |
-| `gamma` | vec3 | `[1.0,1.0,1.0]` | 0.01 to 10 | Bends the midtones per channel without moving black or white: above 1 brightens them, below 1 darkens them. This is the control for an image whose ends are right and whose middle is not, and the one to reach for when a colour cast sits in the midtones rather than across the whole frame. 1 is neutral. |
-| `gain` | vec3 | `[1.0,1.0,1.0]` | 0 to 10 | Multiplies each channel, which moves the highlights most and leaves black at black. Use it to set the white point or to warm and cool an image by pushing the red and blue channels apart. 1 is neutral on every channel. |
-| `lut_a` | assetRef | `` |  | A `.cube` table applied BEFORE tone mapping, on log-encoded scene light. This is the slot for a full tone transform such as ACES or AgX, which replaces the tone mapper rather than decorating it, so set Tone Map to None when you load one here. An ordinary look LUT belongs in the slot below and will look wrong in this one. |
-| `lut_a_strength` | float | `1.0` | 0 to 1 | How far to blend towards the pre-tonemap table, from 0 for none of it to 1 for all of it. Mostly useful for checking what the table is doing by sliding it off and on; a tone transform is usually wanted at full strength. |
-| `lut_b` | assetRef | `` |  | A `.cube` table applied AFTER tone mapping, on the finished image. This is the slot for the look LUTs people already own from a grading suite, which are authored against a display-referred picture. A tone transform belongs in the slot above and will look wrong in this one. |
-| `lut_b_strength` | float | `1.0` | 0 to 1 | How far to blend towards the look table, from 0 for none of it to 1 for all of it. Unlike the pre-tonemap slot this one is routinely dialled back: a look at half strength is a common way to keep its character without its full contrast. |
+| `exposure` | float | `1.0` | 0.01 to 64 | under "Tone"; Linear multiplier on the whole image before tone mapping, so 2 is one stop brighter and 0.5 one stop darker. This is the first control to reach for when a render is broadly too dark or too bright, ahead of touching light intensities, because it moves the exposure of the shot rather than the lighting of the scene. |
+| `tone` | enum (inherit / none / linear / reinhard / aces) | `inherit` |  | under "Tone"; How high dynamic range is brought down to what a screen can show. Inherit leaves the pane's own choice alone, which is the default so that adding a camera never silently restyles a scene. Set it to None when the Pre-Tonemap LUT below carries a full tone transform such as ACES or AgX, because applying both would tone map the image twice. |
+| `lift` | vec3 | `[0.0,0.0,0.0]` | -1 to 1 | under "Grade"; Raises or lowers the darkest part of the image, per channel, after tone mapping. Positive values lift the blacks towards grey for a faded or filmic base; negative values crush them. Because it is an addition rather than a multiplication it moves the shadows far more than the highlights, which is what separates it from Gain. |
+| `gamma` | vec3 | `[1.0,1.0,1.0]` | 0.01 to 10 | under "Grade"; Bends the midtones per channel without moving black or white: above 1 brightens them, below 1 darkens them. This is the control for an image whose ends are right and whose middle is not, and the one to reach for when a colour cast sits in the midtones rather than across the whole frame. 1 is neutral. |
+| `gain` | vec3 | `[1.0,1.0,1.0]` | 0 to 10 | under "Grade"; Multiplies each channel, which moves the highlights most and leaves black at black. Use it to set the white point or to warm and cool an image by pushing the red and blue channels apart. 1 is neutral on every channel. |
+| `lut_a` | assetRef | `` |  | under "Lookup tables"; A `.cube` table applied BEFORE tone mapping, on log-encoded scene light. This is the slot for a full tone transform such as ACES or AgX, which replaces the tone mapper rather than decorating it, so set Tone Map to None when you load one here. An ordinary look LUT belongs in the slot below and will look wrong in this one. |
+| `lut_a_strength` | float | `1.0` | 0 to 1 | under "Lookup tables"; How far to blend towards the pre-tonemap table, from 0 for none of it to 1 for all of it. Mostly useful for checking what the table is doing by sliding it off and on; a tone transform is usually wanted at full strength. |
+| `lut_b` | assetRef | `` |  | under "Lookup tables"; A `.cube` table applied AFTER tone mapping, on the finished image. This is the slot for the look LUTs people already own from a grading suite, which are authored against a display-referred picture. A tone transform belongs in the slot above and will look wrong in this one. |
+| `lut_b_strength` | float | `1.0` | 0 to 1 | under "Lookup tables"; How far to blend towards the look table, from 0 for none of it to 1 for all of it. Unlike the pre-tonemap slot this one is routinely dialled back: a look at half strength is a common way to keep its character without its full contrast. |
 
 *Bypassed: emits nothing.*
 
@@ -423,6 +453,8 @@ It does nothing while F-Stop is 0: a pinhole has no opening to shape. |
 ### Blur <a id="blur"></a>
 
 `blur` · v1 · Composite · placed inside a texture network
+
+Palette search also matches: blur, gaussian, soften.
 
 Separable Gaussian blur over all four channels: two 1D passes, horizontal then vertical, with edge pixels clamping to the border rather than wrapping.
 
@@ -445,6 +477,8 @@ Alone among the image nodes it filters alpha as well as RGB, so blurring a partl
 
 `height_to_normal` · v1 · Composite · placed inside a texture network
 
+Palette search also matches: normal, height, bump, sobel.
+
 Reads the input's red channel as a height field, takes its slope with a 3x3 Sobel filter, and writes the resulting surface normal out as a tangent-space normal map. Flat encodes as (128, 128, 255), edge pixels clamp, and alpha is opaque.
 
 The last step of a procedural bump chain: `noise` for the height, `blur` and `levels` to shape it, then this, then the network's display node so a material can reference it by path. Feeding it an imported grayscale height map does the same job for scanned detail.
@@ -464,7 +498,9 @@ The output is a normal map, not a color: do not run the adjust nodes on it after
 
 ### Mix <a id="mix"></a>
 
-`mix` · v1 · Composite · placed inside a texture network
+`mix` · v1 · Composite · placed inside a texture network · gather silhouette
+
+Palette search also matches: mix, blend, composite, over, multiply, screen.
 
 Composites the Blend image onto the Image input under one of six modes, with Factor fading the result in. The output takes the base input's dimensions, and the blend is nearest-sampled to fit when the two differ.
 
@@ -474,7 +510,7 @@ The two inputs are not interchangeable. The output always takes the base's size,
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
-| `image` | in | Image | required; The base layer. The output takes this image's dimensions, every mode but Over keeps its alpha, and Factor always fades back toward it. Being the default input, a body drag wires here, and a bypass passes it straight through. |
+| `image` | in | Image | required; the default input; The base layer. The output takes this image's dimensions, every mode but Over keeps its alpha, and Factor always fades back toward it. Being the default input, a body drag wires here, and a bypass passes it straight through. |
 | `blend` | in | Image | The layer composited onto the base. Optional: leave it unconnected and the node passes the base through untouched, whatever Mode and Factor say. When its size differs from the base it is nearest-sampled to fit, so it need not match, but it will alias if it does not. |
 | `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
 
@@ -487,7 +523,9 @@ The two inputs are not interchangeable. The output always takes the base's size,
 
 ### Pack ORM <a id="pack_orm"></a>
 
-`pack_orm` · v1 · Composite · placed inside a texture network
+`pack_orm` · v1 · Composite · placed inside a texture network · gather silhouette
+
+Palette search also matches: orm, pack, occlusion, roughness, metallic, gltf.
 
 Packs three grayscale maps into the one image the renderer consumes for PBR, the glTF way: red carries occlusion, green carries roughness, blue carries metallic. Each input contributes its RED channel only, an unconnected input is filled with its constant instead, and alpha is always opaque.
 
@@ -497,7 +535,7 @@ Only the red channel of each input is read, so a color image silently contribute
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
-| `occlusion` | in | Image | An ambient-occlusion map; its RED channel becomes the output's red. Unconnected, the Occlusion constant fills that channel flat. Being both the default input and first in order, a body drop wires here, and when it is connected it sets the output's dimensions. |
+| `occlusion` | in | Image | the default input; An ambient-occlusion map; its RED channel becomes the output's red. Unconnected, the Occlusion constant fills that channel flat. Being both the default input and first in order, a body drop wires here, and when it is connected it sets the output's dimensions. |
 | `roughness` | in | Image | A roughness map; its RED channel becomes the output's green. Unconnected, the Roughness constant fills that channel flat. Nearest-sampled if its size differs from whichever input set the output dimensions. |
 | `metallic` | in | Image | A metallic map; its RED channel becomes the output's blue. Unconnected, the Metallic constant fills that channel flat, which is the common case: most surfaces are uniformly metal or uniformly not. |
 | `image` | out | Image | The resulting image: RGBA8, and never more than 2048 px on the long edge, because that is the resolution the texture context cooks at. Being the default output, a drag from the node's body wires from here. |
@@ -513,6 +551,8 @@ Only the red channel of each input is read, so a color image silently contribute
 ### Sharpen <a id="sharpen"></a>
 
 `sharpen` · v1 · Composite · placed inside a texture network
+
+Palette search also matches: sharpen, unsharp, detail.
 
 Unsharp mask: blurs a copy of the image at a fixed 1.5 px radius, then adds the difference between the original and that blur back onto the original, scaled by Amount. RGB only; alpha is untouched.
 
@@ -537,6 +577,10 @@ The blur radius is not exposed: 1.5 px is baked in, so this sharpens fine detail
 
 `geo` · v3 · Container · placed scene
 
+*A container: diving in opens its geo network.*
+
+Palette search also matches: object, container, group, subflow.
+
 A container: one object in the scene, holding a whole geometry network inside it. It has no ports and produces no wire value. What it renders is whichever node inside carries the display flag, placed in the world by this node's transform.
 
 Containers are how a scene stays a scene instead of one enormous graph. The object level holds geos, cameras, and lights -- the things a scene is made of -- and each geo's network holds the modelling that builds that one object. Double-click a geo to dive into its network; the breadcrumb walks you back out. Bypassing a geo takes its entire subflow out of the scene in one click.
@@ -559,6 +603,10 @@ The rendering flags live here and only here. Visible and Cast Shadow are per-obj
 
 `matnet` · v1 · Container · placed scene
 
+*A container: diving in opens its material network.*
+
+Palette search also matches: matnet, material, shop, shader network.
+
 A container for a material network. Surface nodes cook inside it, and whichever node you designate as the display node publishes its material as the network's one result.
 
 Add one per material you want to reuse. Dive in, build a surface with `principled`, `matcap`, `toon` or `unlit`, and combine surfaces with `mix_material`. Nothing leaves on a wire: materials cross contexts by path only, so a geo-side `material` node in Reference mode is what pulls the result out, and any number of them can point at the same network.
@@ -570,6 +618,10 @@ It cooks nothing itself and cannot be bypassed. A network with no display node d
 ### Tex <a id="texnet"></a>
 
 `texnet` · v1 · Container · placed scene
+
+*A container: diving in opens its texture network.*
+
+Palette search also matches: texnet, texture, cop, image network.
 
 A container you dive into to build an image procedurally: `constant`, `ramp`, `noise` and `import_image` as sources, then the adjust, filter and composite nodes. Whichever node inside carries the display flag publishes the network's image.
 
@@ -584,6 +636,8 @@ The reference is a path, not a wire. This node has no ports at all, so nothing c
 ### Array <a id="array"></a>
 
 `array` · v2 · Copy & Instance · placed inside a geo
+
+Palette search also matches: duplicate, repeat, clone, radial, grid, instance.
 
 Duplicates the input Count times, counting the original, either stepping each copy linearly along an offset or revolving it about an axis.
 
@@ -602,10 +656,10 @@ Count includes the original, so 1 is a no-op rather than one extra copy. The rad
 |---|---|---|---|---|
 | `mode` | enum (linear / radial) | `linear` |  | How the copies are placed. Linear steps each one along a fixed offset, for fence posts and stair treads. Radial revolves them about an axis, for spokes and bolt circles, and turns each copy to follow the revolution. The mode decides which of the placement parameters below apply; the rest hide. |
 | `count` | int | `3` | 1 to 512 | How many copies in total, counting the original. 1 is a no-op. |
-| `offset` | vec3 | `[1.0,0.0,0.0]` |  | meters; The step between copies: copy i is offset by i times this. |
-| `axis` | enum (x / y / z) | `y` |  | The axis the copies revolve about. |
-| `radius` | float | `0.0` | 0 to 10000 | meters; How far each copy sits from the axis before it revolves. |
-| `sweep` | float | `360.0` | -360 to 360 | degrees; The total angle the copies span. Each copy steps by sweep/count, so a full 360 tiles evenly without doubling up at the seam. |
+| `offset` | vec3 | `[1.0,0.0,0.0]` |  | meters; shown only while `mode` is `linear`; The step between copies: copy i is offset by i times this. |
+| `axis` | enum (x / y / z) | `y` |  | shown only while `mode` is `radial`; The axis the copies revolve about. |
+| `radius` | float | `0.0` | 0 to 10000 | meters; shown only while `mode` is `radial`; How far each copy sits from the axis before it revolves. |
+| `sweep` | float | `360.0` | -360 to 360 | degrees; shown only while `mode` is `radial`; The total angle the copies span. Each copy steps by sweep/count, so a full 360 tiles evenly without doubling up at the seam. |
 | `copy_mode` | enum (instance / bake) | `instance` |  | Whether the copies are real geometry or placements of one prototype.
 
 Instance keeps the input once and carries a transform per copy. Ten thousand copies of a five-thousand-triangle rock cost five thousand triangles rather than fifty million, so the copy count stops being the number you budget against.
@@ -620,6 +674,8 @@ Bake makes every copy real, which is what you choose when the copies have to be 
 
 `copy_to_points` · v2 · Copy & Instance · placed inside a geo
 
+Palette search also matches: instance, stamp, duplicate, clone, template, forest.
+
 Stamps the Template input onto every point of the Points input: scatter a surface, wire the cloud in here, and a forest, a crowd, or a debris field is one node instead of a hand-wired branch per copy. Every vertex of the points input is a target whatever its topology, so mesh vertices work as well as scattered clouds.
 
 Orient turns each copy's up axis onto its point's normal (what scatter writes), so copies stand on the surface rather than all facing the same way; Scale sizes every copy and Scale Variance adds seeded per-copy jitter for a natural, unrepeated look.
@@ -629,7 +685,7 @@ Copy Mode decides what a copy is. Instance, the default, keeps the template once
 | Port | Direction | Type | Notes |
 |---|---|---|---|
 | `template` | in | Geometry | required; The geometry stamped at every point: a primitive or any small assembly you have already merged. |
-| `points` | in | Geometry | required; Where the copies land: every vertex of every input mesh is a target, whatever its topology. Scatter output is the canonical source. |
+| `points` | in | Geometry | required; the default input; Where the copies land: every vertex of every input mesh is a target, whatever its topology. Scatter output is the canonical source. |
 | `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
 
 | Parameter | Type | Default | Range | Notes |
@@ -654,6 +710,8 @@ Bake makes every copy real, which is what you choose when the copies have to be 
 
 `mirror` · v1 · Copy & Instance · placed inside a geo
 
+Palette search also matches: reflect, symmetry, flip.
+
 Reflects the input across the axis-aligned plane sitting at Offset along the chosen axis. The reflection carries the normals to their mirrored directions on its own, but it also reverses which way round each triangle reads, so the node swaps the winding back: the reflected half comes out facing outward with nothing left to repair. Keep Original merges both halves into one set, original first.
 
 This is the symmetry workflow. Model one half, mirror the other, and the two stay in sync as you keep editing upstream. It sits at the end of the half you built, before the `merge` or `validate` that sees the whole model.
@@ -676,6 +734,8 @@ Offset is where the mirror is, not where the copy lands: a box spanning -0.5 to 
 ### Scatter <a id="scatter"></a>
 
 `scatter` · v2 · Copy & Instance · placed inside a geo
+
+Palette search also matches: points, distribute, sprinkle, sample, random, spray.
 
 Sprinkles Count random points over the input's triangle surfaces and outputs them as a point cloud. Placement is area-weighted: a big face receives proportionally more points than a small one, so density stays even no matter how the surface happens to be triangulated, and the same Seed always reproduces the same arrangement.
 
@@ -702,7 +762,9 @@ Author it with `attribute_wrangle`: `@density = fit(@P.y, 0, 1, 0, 1);` gathers 
 
 ### Export Geometry <a id="geo_export"></a>
 
-`geo_export` · v2 · Export · placed inside a geo
+`geo_export` · v2 · Export · placed inside a geo · terminal silhouette
+
+Palette search also matches: export, save, file, obj, stl, ply, gltf, glb, rop.
 
 Writes the geometry reaching it out to a file -- OBJ, STL, PLY, or GLB -- and passes that same geometry on unchanged. The output is the input by refcount, not a copy.
 
@@ -726,7 +788,9 @@ Materials and vertex colors travel with the geometry: GLB embeds the full materi
 
 ### Export Image <a id="image_export"></a>
 
-`image_export` · v1 · Export · placed inside a texture network
+`image_export` · v1 · Export · placed inside a texture network · terminal silhouette
+
+Palette search also matches: export, save, file, png, jpeg, image.
 
 Writes the image reaching it out to a PNG or JPEG file, and passes that same image on unchanged. The counterpart to `geo_export`, for texture networks.
 
@@ -742,7 +806,7 @@ It exports at whatever resolution the chain cooked at, which is the working reso
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
 | `format` | enum (png / jpg) | `png` |  | PNG is lossless and keeps the alpha channel: the right default for a map that will drive a material. JPEG is lossy and has no alpha -- transparency is flattened away on write -- so keep it for reference images and previews rather than working textures. |
-| `quality` | int | `90` | 1 to 100 | The JPEG quality factor, 1 to 100: higher is a bigger file with fewer compression artifacts. Only read when Format is JPEG, and hidden otherwise, since PNG has no equivalent knob. |
+| `quality` | int | `90` | 1 to 100 | shown only while `format` is `jpg`; The JPEG quality factor, 1 to 100: higher is a bigger file with fewer compression artifacts. Only read when Format is JPEG, and hidden otherwise, since PNG has no equivalent knob. |
 | `filename` | text | `texture` |  | The base name for the saved file, without an extension -- the chosen format supplies that. Left empty it falls back to 'export'. |
 | `save` | action | `false` |  | Encodes what this node last cooked and hands it to the browser's save dialog. It is a button, not a setting: nothing is stored, and nothing is written until you press it and pick a destination. It exports the current cooked result, so a node that has not cooked yet reports that there is nothing to export rather than writing an empty file. |
 
@@ -750,7 +814,9 @@ It exports at whatever resolution the chain cooked at, which is the working reso
 
 ### Render <a id="render"></a>
 
-`render` · v2 · Export · placed scene
+`render` · v2 · Export · placed scene · terminal silhouette
+
+Palette search also matches: render, rop, output, capture, screenshot.
 
 Holds a render setup: which camera to shoot through, at what resolution, with which renderer and how much patience. It carries settings and nothing else -- no ports, no cook, no output. Pressing Render Still renders it and opens a dialog showing it arrive, where you review the frame and choose whether to save it.
 
@@ -790,7 +856,9 @@ The viewport is left where it is. The shot comes from the camera above, not from
 
 ### Brick <a id="brick"></a>
 
-`brick` · v1 · Generate · placed inside a texture network
+`brick` · v1 · Generate · placed inside a texture network · image source silhouette
+
+Palette search also matches: brick, wall, masonry, bond.
 
 A running-bond brick wall: Columns by Rows bricks separated by mortar, with alternate courses shifted by Row Offset.
 
@@ -817,7 +885,9 @@ Colors are written without conversion, alpha included. The layout is in normaliz
 
 ### Checker <a id="checker"></a>
 
-`checker` · v1 · Generate · placed inside a texture network
+`checker` · v1 · Generate · placed inside a texture network · image source silhouette
+
+Palette search also matches: checker, checkerboard, grid, uv.
 
 A two-color checkerboard of Tiles X by Tiles Y alternating cells.
 
@@ -842,7 +912,9 @@ Colors are written without conversion, alpha included, so what the picker shows 
 
 ### Constant <a id="constant"></a>
 
-`constant` · v1 · Generate · placed inside a texture network
+`constant` · v1 · Generate · placed inside a texture network · image source silhouette
+
+Palette search also matches: constant, solid, fill, color.
 
 A solid image: every texel is the Color param, at the given size.
 
@@ -864,7 +936,9 @@ The color is not converted on the way in, so what the picker shows is what the t
 
 ### Gradient <a id="gradient"></a>
 
-`gradient` · v1 · Generate · placed inside a texture network
+`gradient` · v1 · Generate · placed inside a texture network · image source silhouette
+
+Palette search also matches: gradient, conic, radial, linear.
 
 A two-color gradient with a movable centre and four falloff shapes: linear, radial, angular (conic), or diamond.
 
@@ -889,7 +963,9 @@ All four channels interpolate, alpha included. Distances are measured in normali
 
 ### Noise <a id="noise"></a>
 
-`noise` · v1 · Generate · placed inside a texture network
+`noise` · v1 · Generate · placed inside a texture network · image source silhouette
+
+Palette search also matches: noise, random, value noise.
 
 Value noise: a lattice of hashed values, smoothstep-interpolated into a grayscale image. Deterministic, so the same seed and size cook the same pixels in every session and on every machine.
 
@@ -912,7 +988,9 @@ The output is opaque gray: R, G and B carry the same value and alpha is always 1
 
 ### Ramp <a id="ramp"></a>
 
-`ramp` · v1 · Generate · placed inside a texture network
+`ramp` · v1 · Generate · placed inside a texture network · image source silhouette
+
+Palette search also matches: ramp, gradient.
 
 A two-color gradient across the image: `From` at one end, `To` at the other, linearly interpolated, horizontal, vertical, or radial.
 
@@ -936,7 +1014,9 @@ All four channels interpolate, alpha included. Radial measures distance from the
 
 ### Voronoi <a id="voronoi"></a>
 
-`voronoi` · v1 · Generate · placed inside a texture network
+`voronoi` · v1 · Generate · placed inside a texture network · image source silhouette
+
+Palette search also matches: voronoi, worley, cellular, cells.
 
 Worley / Voronoi cellular noise: one jittered feature point per lattice cell, read back per texel as a distance falloff, a per-cell value, or the cell edges.
 
@@ -966,6 +1046,8 @@ The output is opaque grey: R, G and B carry the same value and alpha is 1, so th
 
 `box` · v2 · Generators · placed inside a geo
 
+Palette search also matches: cube, rectangle, cuboid.
+
 A rectangular box centred on the origin, sized per axis and optionally divided into a grid of quads on each face.
 
 This is the usual starting point for a blockout: box out the massing first, then reach for `transform` to place it and `merge` to combine it with others. It generates flat-shaded geometry with hard edges, because each face carries its own corner points -- 24 points for the default 12 triangles, not 8 shared ones.
@@ -991,6 +1073,8 @@ The segment counts only matter to something downstream that needs the extra poin
 
 `circle` · v1 · Generators · placed inside a geo
 
+Palette search also matches: ring, loop, profile, disc, curve.
+
 A closed loop of straight segments at Radius around the chosen axis, centred on the origin. Like `line` it is a curve: no surface, no normals, drawn as an unlit one-pixel wire.
 
 It is the standard profile shape: the upcoming extrude family consumes closed loops like this one, and until then it serves as a guide, a path for copies, or a scatter-free ring of points via `points_from_geo`.
@@ -1012,6 +1096,8 @@ The default Y axis lays the loop flat in the ground plane, winding counter-clock
 ### Cone <a id="cone"></a>
 
 `cone` · v2 · Generators · placed inside a geo
+
+Palette search also matches: pyramid, spike.
 
 A cone centred on the origin, with its apex at +height/2 and a flat base cap at -height/2. The sloping side is smooth-shaded, and there is no top cap.
 
@@ -1036,6 +1122,8 @@ This is `cylinder` with the top radius pinned to 0, sharing one generator so the
 
 `cylinder` · v2 · Generators · placed inside a geo
 
+Palette search also matches: tube, pipe.
+
 A cylinder running along Y and centred on the origin, with a flat cap at each end and a smooth-shaded torso. The two radii are independent, so the same node covers tapered tubes and truncated cones.
 
 Reach for it for pipes, pillars, and pegs in a blockout, then `transform` to place it and `merge` to combine it with others. For a plain cone prefer `cone`, which is this same generator with the top radius pinned to 0 and one less param to set.
@@ -1059,6 +1147,8 @@ Either radius may be 0, which collapses that ring to a point and omits its cap. 
 ### Line <a id="line"></a>
 
 `line` · v1 · Generators · placed inside a geo
+
+Palette search also matches: curve, segment, polyline, wire, path.
 
 A straight polyline from Start to End, subdivided into evenly spaced points. It is the first curve primitive: line topology has no surface, so it draws as an unlit wire at a constant one-pixel width, unaffected by lights and materials.
 
@@ -1086,6 +1176,8 @@ The two optional inputs anchor the ends to existing geometry: a connected input 
 
 `plane` · v2 · Generators · placed inside a geo
 
+Palette search also matches: quad, grid, ground.
+
 A flat rectangle in the XY plane facing +Z, centred on the origin and optionally cut into a grid of quads. It is a single sheet: every normal is +Z, and there is no thickness and no back face.
 
 It is the usual base for anything displaced -- raise the segment counts and feed it to a deform -- and it doubles as a ground plane or a backdrop once `transform` has placed it.
@@ -1109,6 +1201,8 @@ It stands upright, it does not lie flat. The XY/+Z orientation is the spec the o
 
 `sphere` · v2 · Generators · placed inside a geo
 
+Palette search also matches: ball, globe.
+
 A UV sphere centred on the origin, built as a latitude/longitude grid with its poles on the Y axis. Its normals are exact -- each one is just the normalized position -- so it shades smooth rather than faceted.
 
 Reach for it for blockout massing and as a general test object: `transform` places it, `merge` combines it with others. Raise the segment counts for a rounder silhouette, drop them for a low-poly look; both change the shape, unlike the segment counts on `box`.
@@ -1130,6 +1224,8 @@ Point count is (width + 1) x (height + 1), which at the default 32 x 16 is 561 p
 ### Torus <a id="torus"></a>
 
 `torus` · v2 · Generators · placed inside a geo
+
+Palette search also matches: donut, ring.
 
 A torus, a donut, centred on the origin and swept around the Z axis so it lies in the XY plane. Normals point radially out of the tube and are exact, so it shades smooth.
 
@@ -1153,6 +1249,8 @@ The two segment counts are named the opposite way round from most people's first
 ### Torus Knot <a id="torus_knot"></a>
 
 `torus_knot` · v2 · Generators · placed inside a geo
+
+Palette search also matches: knot, pretzel.
 
 A tube swept along a (p, q) torus knot: a closed curve that winds p times around the Z axis while winding q times through the ring's hole. The default (2, 3) is the trefoil.
 
@@ -1179,7 +1277,9 @@ It is far and away the heaviest primitive here. The defaults, 128 tubular by 32 
 
 ### Import Image <a id="import_image"></a>
 
-`import_image` · v1 · Import · placed inside a geo or inside a texture network
+`import_image` · v1 · Import · placed inside a geo or inside a texture network · image source silhouette
+
+Palette search also matches: image, texture, png, jpeg, webp, import.
 
 Decodes a PNG, JPEG, or WebP file into an Image value that can drive a material's map ports or feed a texture network.
 
@@ -1200,6 +1300,8 @@ With no file staged the node emits no value at all, not a placeholder pixel: a m
 ### Import OBJ <a id="import_obj"></a>
 
 `import_obj` · v4 · Import · placed inside a geo
+
+Palette search also matches: obj, wavefront, import, colors.
 
 Loads a Wavefront OBJ, triangulating as it parses. Materials come from the companion MTL and its textures, resolved by file name against the staged assets rather than the file system.
 
@@ -1227,6 +1329,8 @@ Per-vertex colours ride the unofficial extended-position form (`v x y z r g b`),
 
 `import_ply` · v3 · Import · placed inside a geo
 
+Palette search also matches: ply, import, scan, points, cloud.
+
 Loads a PLY mesh or point cloud, binary or ASCII. Self-contained like STL: one file, no companions, no materials.
 
 PLY is the scanning and photogrammetry format, so this usually heads a cleanup chain and pairs with the validator -- like every import it validates the raw file as it parses, which on a multi-million-point scan is where the issue counts actually matter. On the web the parse runs in an import worker off the main thread.
@@ -1249,6 +1353,8 @@ A file with no face element loads as a true point cloud and draws as camera-faci
 ### Import STL <a id="import_stl"></a>
 
 `import_stl` · v2 · Import · placed inside a geo
+
+Palette search also matches: stl, import, print.
 
 Loads an STL mesh, binary or ASCII (the loader sniffs which). One file, no companions, no materials -- STL carries triangles and nothing else.
 
@@ -1273,6 +1379,8 @@ STL stores a normal per facet rather than per vertex, and the loader keeps none 
 
 `import_gltf` · v2 · Import · placed inside a geo
 
+Palette search also matches: gltf, glb, import.
+
 Loads a glTF 2.0 model, either the self-contained binary `.glb` or the `.gltf` JSON with its companion `.bin` and textures resolved by file name against the staged assets. Materials come across natively -- glTF is the format that survives the round trip best.
 
 Reach for it when you have a choice of export from the DCC: it heads the same chain as any import (`transform`, `merge`, `bounds` downstream) and, like the others, validates the raw file as it parses, so the Validation tab reports on it exactly as the desktop viewer does.
@@ -1294,7 +1402,9 @@ Draco-compressed glTF is rejected outright, with a message asking you to re-expo
 
 ### Texture Reference <a id="tex_ref"></a>
 
-`tex_ref` · v1 · Import · placed inside a geo or inside a material network
+`tex_ref` · v1 · Import · placed inside a geo or inside a material network · image source silhouette
+
+Palette search also matches: tex_ref, fetch, object merge, texture, reference.
 
 Pulls the image a texture network publishes into this network as an Image wire. It reads across contexts by path, so no wire ever crosses a network boundary.
 
@@ -1316,7 +1426,9 @@ This is the fetch pattern rather than a wire, so the dependency is invisible on 
 
 ### Ambient Light <a id="ambient_light"></a>
 
-`ambient_light` · v1 · Lights · placed scene
+`ambient_light` · v1 · Lights · placed scene · light silhouette
+
+Palette search also matches: light, fill, environment.
 
 A uniform fill: it adds the same light to every surface, whatever its position and whichever way it faces. No position, no direction, no shadow, no falloff.
 
@@ -1336,7 +1448,9 @@ It costs no light slot: ambient and hemisphere lights fold into the ambient term
 
 ### Directional Light <a id="directional_light"></a>
 
-`directional_light` · v2 · Lights · placed scene
+`directional_light` · v2 · Lights · placed scene · light silhouette
+
+Palette search also matches: light, sun, sky.
 
 A parallel light, like the sun: every ray travels the same direction, so nothing is nearer to it and nothing falls off with distance. Only the direction from Position to Target matters.
 
@@ -1351,8 +1465,8 @@ Its Position lights nothing. The shading uses only the Position-to-Target direct
 | `color` | color | `[1.0,1.0,1.0,1.0]` |  | The light's color, linear RGB. It multiplies the surface color, so a saturated light cannot put back a hue the surface does not reflect. Alpha is ignored. A slightly warm sun against a cool `hemisphere_light` fill is the cheapest believable daylight there is. |
 | `intensity` | float | `4.5` | 0 to 1000 | Linear multiplier on this light's contribution, and linear means what it says: doubling this doubles the light, and two lights an octave apart in this number are an octave apart on screen. 0 turns the light off without removing it from the scene, which is the quick way to A/B one you want to keep. There are still no lumens or watts behind the number, so it is not calibrated against the physical world, but it is consistent within a scene and against a value authored anywhere else: nothing is scaled behind your back on the way to the shader. |
 | `cast_shadow` | bool | `true` |  | Whether this light renders the shadow map. Exactly one light in the scene may cast at a time: switching this on here switches it off on every other light, as a single undo step. Switching it off here leaves the scene with no shadows until you grant it to another light. |
-| `map_size` | enum (512 / 1024 / 2048) | `2048` |  | The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
-| `bias` | float | `0.0001` | -0.01 to 0.01 | Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
+| `map_size` | enum (512 / 1024 / 2048) | `2048` |  | shown only while `cast_shadow` is on; The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
+| `bias` | float | `0.0001` | -0.01 to 0.01 | shown only while `cast_shadow` is on; Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
 | `visible` | bool | `true` |  | Whether this light is in the scene at all. Off removes its contribution and hides its helper, and releases its slot in the interactive viewport's 8-light budget for the next light that wants one. |
 | `show_helper` | bool | `false` |  | Draw a wireframe arrow at Position pointing toward Target. Worth turning on while aiming: the direction is the only thing this light actually uses, and the arrow is the only way to see it. Hidden whenever Visible is off. |
 | `helper_size` | float | `1.0` | 0.1 to 10 | How long the helper arrow is drawn, in world metres. Purely cosmetic -- it has no effect on the light. |
@@ -1361,7 +1475,9 @@ Its Position lights nothing. The shading uses only the Position-to-Target direct
 
 ### Environment <a id="environment"></a>
 
-`environment` · v1 · Lights · placed scene
+`environment` · v1 · Lights · placed scene · light silhouette
+
+Palette search also matches: hdri, ibl, sky, lighting, environment.
 
 Makes the lighting environment part of the scene rather than part of the application, so the HDRI you light with is saved in the file and comes back when you reopen it.
 
@@ -1380,7 +1496,9 @@ There is exactly one environment, so if a graph holds more than one of these the
 
 ### Hemisphere Light <a id="hemisphere_light"></a>
 
-`hemisphere_light` · v1 · Lights · placed scene
+`hemisphere_light` · v1 · Lights · placed scene · light silhouette
+
+Palette search also matches: light, sky, gradient.
 
 A two-tone ambient: Sky Color from above, Ground Color from below, blended across each surface by how far its normal tilts up or down. No position, no direction, no shadow.
 
@@ -1401,7 +1519,9 @@ It costs no light slot -- ambient and hemisphere lights fold into the ambient te
 
 ### Point Light <a id="point_light"></a>
 
-`point_light` · v3 · Lights · placed scene
+`point_light` · v3 · Lights · placed scene · light silhouette
+
+Palette search also matches: light, omni, bulb.
 
 An omnidirectional light: it emits from Position equally in every direction, dimming with distance according to Range and Decay.
 
@@ -1420,8 +1540,8 @@ Two limits bite. It spends one of the 8 direct-light slots the interactive viewp
 
 This is read by rendered output only; the interactive viewport draws hard-edged shadows whatever you set here. That is not an oversight to be fixed later: a shadow map answers one visibility question from one place, and blurring it would soften a contact shadow as much as a distant one. |
 | `cast_shadow` | bool | `true` |  | Whether this light renders the shadow map. Exactly one light in the scene may cast at a time: switching this on here switches it off on every other light, as a single undo step. Switching it off here leaves the scene with no shadows until you grant it to another light. |
-| `map_size` | enum (512 / 1024 / 2048) | `1024` |  | The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
-| `bias` | float | `-0.0001` | -0.01 to 0.01 | Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
+| `map_size` | enum (512 / 1024 / 2048) | `1024` |  | shown only while `cast_shadow` is on; The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
+| `bias` | float | `-0.0001` | -0.01 to 0.01 | shown only while `cast_shadow` is on; Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
 | `visible` | bool | `true` |  | Whether this light is in the scene at all. Off removes its contribution and hides its helper, and releases its slot in the interactive viewport's 8-light budget for the next light that wants one. |
 | `show_helper` | bool | `false` |  | Draw a wireframe sphere at Position, so you can see where the light is without hunting for it. The helper is drawn in the light's own color, and is hidden whenever Visible is off. |
 | `helper_size` | float | `1.0` | 0.1 to 10 | How big the helper sphere is drawn, in world metres. Purely cosmetic -- it has no effect on the light itself. Raise it when the helper is lost in a large scene. |
@@ -1430,7 +1550,9 @@ This is read by rendered output only; the interactive viewport draws hard-edged 
 
 ### Rect Area Light <a id="rect_area_light"></a>
 
-`rect_area_light` · v4 · Lights · placed scene
+`rect_area_light` · v4 · Lights · placed scene · light silhouette
+
+Palette search also matches: light, area, softbox, panel.
 
 A rectangular emitter -- the softbox of the light kit -- with a Width and Height, sitting at Translate and facing straight down until you rotate it.
 
@@ -1455,7 +1577,9 @@ The shading integrates over the whole rectangle (linearly transformed cosines), 
 
 ### Spot Light <a id="spot_light"></a>
 
-`spot_light` · v3 · Lights · placed scene
+`spot_light` · v3 · Lights · placed scene · light silhouette
+
+Palette search also matches: light, cone, flashlight.
 
 A cone of light from Position toward Target: full intensity in the middle, nothing past the outer Angle, and a Penumbra that controls how abruptly it gets there.
 
@@ -1477,8 +1601,8 @@ Penumbra defaults to 0, which gives a razor-hard cone edge -- the classic tell o
 
 This is read by rendered output only; the interactive viewport draws hard-edged shadows whatever you set here. That is not an oversight to be fixed later: a shadow map answers one visibility question from one place, and blurring it would soften a contact shadow as much as a distant one. |
 | `cast_shadow` | bool | `true` |  | Whether this light renders the shadow map. Exactly one light in the scene may cast at a time: switching this on here switches it off on every other light, as a single undo step. Switching it off here leaves the scene with no shadows until you grant it to another light. |
-| `map_size` | enum (512 / 1024 / 2048) | `1024` |  | The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
-| `bias` | float | `-0.0001` | -0.01 to 0.01 | Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
+| `map_size` | enum (512 / 1024 / 2048) | `1024` |  | shown only while `cast_shadow` is on; The resolution the shadow map would render at, trading crisper shadow edges against memory and fill cost. This control does nothing today: the shadow map size is fixed by the host (2048 in the web app) and nothing reads this value. It is resolved and saved with the document, waiting on the per-light shadow work, so setting it now changes neither the image nor performance. |
+| `bias` | float | `-0.0001` | -0.01 to 0.01 | shown only while `cast_shadow` is on; Depth offset applied when testing against the shadow map, the usual dial for trading shadow acne against peter-panning. This control does nothing today: the shader hardcodes one bias for every caster and nothing reads this value. Dragging it will not change the image; if you are fighting acne, the bias is not currently yours to tune. |
 | `visible` | bool | `true` |  | Whether this light is in the scene at all. Off removes its contribution and hides its helper, and releases its slot in the interactive viewport's 8-light budget for the next light that wants one. |
 | `show_helper` | bool | `false` |  | Draw a wireframe cone from Position along the aim, at the outer Angle, plus a dimmer inner circle when Penumbra has opened a gap worth seeing. The cone is drawn out to Range when it has one, so the helper shows where the light actually stops. |
 | `helper_size` | float | `1.0` | 0.1 to 10 | How long the helper cone is drawn, in world metres, when Range is 0 (an unbounded light has no natural length to draw). Once Range is set the cone is drawn out to Range instead and this does nothing. Cosmetic either way. |
@@ -1490,6 +1614,8 @@ This is read by rendered output only; the interactive viewport draws hard-edged 
 ### MatCap <a id="matcap"></a>
 
 `matcap` · v1 · Shaders · placed inside a material network
+
+Palette search also matches: matcap, material capture, sculpt, zbrush.
 
 A material-capture surface: the connected image is sampled by the view-space normal and returned as-is, with no lighting whatsoever.
 
@@ -1513,6 +1639,8 @@ The matcap image IS the base-color texture role; no separate matcap slot exists 
 
 `material` · v3 · Shaders · placed inside a geo
 
+Palette search also matches: material, pbr, texture, shader, color.
+
 Assigns one material to the meshes of the input geometry. The material is either built INLINE from this node's own factors and map ports, or taken by REFERENCE from a `matnet` elsewhere in the scene.
 
 Drop it at the tail of a geo network, after the modelling and the UV work: it only rewrites the material table and each mesh's material index, so points, normals and UVs pass through untouched. Reach for Inline for a one-off surface nothing else needs. Reach for Reference once a material is shared: point `material_path` at a `matnet` and one edit inside that network updates every object referring to it.
@@ -1521,7 +1649,7 @@ Drop it at the tail of a geo network, after the modelling and the UV work: it on
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
-| `geometry` | in | Geometry | required; The geometry to dress. Required: this node only rewrites the material table and each mesh's material index, so it has nothing to assign to without an input. Points, normals and UVs pass through untouched. |
+| `geometry` | in | Geometry | required; the default input; The geometry to dress. Required: this node only rewrites the material table and each mesh's material index, so it has nothing to assign to without an input. Points, normals and UVs pass through untouched. |
 | `base_color_map` | in | Image | The albedo texture, read as sRGB and multiplied by the Base Color factor. Connecting it neutralizes that factor to white, so the map alone drives the colour. Left empty, the factor is the colour. |
 | `normal_map` | in | Image | A tangent-space normal map, read as linear data. It has no factor to neutralize, so nothing dims when you connect it. Left empty, the surface samples a flat normal and shades from the mesh normals alone. |
 | `metallic_roughness_map` | in | Image | glTF-packed: roughness in G, metallic in B. Connecting it neutralizes BOTH the Metallic and Roughness factors to 1.0, so one port takes over two channels at once -- there is no way to map one of them and keep the scalar on the other. |
@@ -1531,40 +1659,42 @@ Drop it at the tail of a geo network, after the modelling and the UV work: it on
 
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
-| `mode` | enum (inline / reference) | `inline` |  | Inline builds the surface from this node's own factors and map ports. Reference ignores both and assigns the material a `matnet` publishes instead. Switching to Reference hides the factors but keeps their values, so switching back restores exactly what you had. |
-| `material_path` | nodePath | `null` |  | The `matnet` to take the material from. What arrives is whatever that network's display node publishes, so re-designating the display node inside it re-points every referrer at once. In Reference mode this is required: unset, dangling, or aimed at a network that publishes nothing all fail the cook rather than quietly assigning a default surface. |
-| `target` | text | `` |  | A case-sensitive substring matched against mesh names. Empty is the override-all default: the material table collapses to this one material and every mesh takes it. Non-empty appends the material and re-points only the matching meshes, leaving the rest on whatever they already had, so several `material` nodes in a row can dress different parts of one merged object. Primitives are named after their type (`box`, `sphere`); imported meshes keep the names from the file. |
-| `base_color` | color | `[0.800000011920929,0.800000011920929,0.800000011920929,1.0]` |  | overridden when `base_color_map` is connected; The surface colour of a dielectric, or the reflectance tint of a metal, multiplied into the base-color sample. Connecting a Base Color Map neutralizes this to white so the map alone drives the channel; the value you set is kept for when the map comes off again. Alpha is carried, but these nodes only build Opaque materials today. |
-| `metallic` | float | `0.0` | 0 to 1 | overridden when `metallic_roughness_map` is connected; How metallic the surface is. 0 is a dielectric: coloured diffuse plus an uncoloured specular highlight. 1 is bare metal: no diffuse at all, and the reflection takes the base colour. Values in between are not physical -- reach for them for a worn or corroded edge, not as a dial for shininess (that is Roughness). |
-| `roughness` | float | `0.5` | 0 to 1 | overridden when `metallic_roughness_map` is connected; Microsurface scatter, which sets how wide the specular lobe is: 0 is a mirror, 1 is fully diffuse. The shader clamps the low end to 0.04, so a perfect mirror is not reachable and highlights never collapse into a single aliased pixel. |
-| `emissive` | color | `[0.0,0.0,0.0,1.0]` |  | overridden when `emissive_map` is connected; Light the surface emits on its own, added on top of the lit result, so an emissive surface stays visible in shadow. Black (the default) is no emission. It lights nothing else: there is no emissive bounce, so a glowing panel does not brighten the wall behind it. |
-| `emissive_strength` | float | `1.0` | 0 to 100 | Multiplies Emissive, so emission can exceed the unit range a colour can express. 1 is no change. Reach for it when a surface should read as a light source rather than as a bright material: past about 1 the tone mapper starts rolling it off, which is what makes it bloom rather than clip. |
+| `mode` | enum (inline / reference) | `inline` |  | under "Assignment"; Inline builds the surface from this node's own factors and map ports. Reference ignores both and assigns the material a `matnet` publishes instead. Switching to Reference hides the factors but keeps their values, so switching back restores exactly what you had. |
+| `material_path` | nodePath | `null` |  | under "Assignment"; shown only while `mode` is `reference`; The `matnet` to take the material from. What arrives is whatever that network's display node publishes, so re-designating the display node inside it re-points every referrer at once. In Reference mode this is required: unset, dangling, or aimed at a network that publishes nothing all fail the cook rather than quietly assigning a default surface. |
+| `target` | text | `` |  | under "Assignment"; A case-sensitive substring matched against mesh names. Empty is the override-all default: the material table collapses to this one material and every mesh takes it. Non-empty appends the material and re-points only the matching meshes, leaving the rest on whatever they already had, so several `material` nodes in a row can dress different parts of one merged object. Primitives are named after their type (`box`, `sphere`); imported meshes keep the names from the file. |
+| `base_color` | color | `[0.800000011920929,0.800000011920929,0.800000011920929,1.0]` |  | overridden when `base_color_map` is connected; shown only while `mode` is `inline`; The surface colour of a dielectric, or the reflectance tint of a metal, multiplied into the base-color sample. Connecting a Base Color Map neutralizes this to white so the map alone drives the channel; the value you set is kept for when the map comes off again. Alpha is carried, but these nodes only build Opaque materials today. |
+| `metallic` | float | `0.0` | 0 to 1 | overridden when `metallic_roughness_map` is connected; shown only while `mode` is `inline`; How metallic the surface is. 0 is a dielectric: coloured diffuse plus an uncoloured specular highlight. 1 is bare metal: no diffuse at all, and the reflection takes the base colour. Values in between are not physical -- reach for them for a worn or corroded edge, not as a dial for shininess (that is Roughness). |
+| `roughness` | float | `0.5` | 0 to 1 | overridden when `metallic_roughness_map` is connected; shown only while `mode` is `inline`; Microsurface scatter, which sets how wide the specular lobe is: 0 is a mirror, 1 is fully diffuse. The shader clamps the low end to 0.04, so a perfect mirror is not reachable and highlights never collapse into a single aliased pixel. |
+| `emissive` | color | `[0.0,0.0,0.0,1.0]` |  | overridden when `emissive_map` is connected; shown only while `mode` is `inline`; Light the surface emits on its own, added on top of the lit result, so an emissive surface stays visible in shadow. Black (the default) is no emission. It lights nothing else: there is no emissive bounce, so a glowing panel does not brighten the wall behind it. |
+| `emissive_strength` | float | `1.0` | 0 to 100 | shown only while `mode` is `inline`; Multiplies Emissive, so emission can exceed the unit range a colour can express. 1 is no change. Reach for it when a surface should read as a light source rather than as a bright material: past about 1 the tone mapper starts rolling it off, which is what makes it bloom rather than clip. |
 | `material_name` | text | `` |  | What the material is called wherever it is listed. It has no effect on the shading. Empty falls back to `material`. The geo-side `material` node keeps this visible in Reference mode but ignores it there: a referenced network's material carries its own name. |
-| `clearcoat` | float | `0.0` | 0 to 1 | A thin glossy layer over the surface, the lacquer on a car panel or the varnish on wood. 0 is no coat. The coat adds its own reflection and dims what is under it by whatever it reflects away, so a coated surface reads slightly darker as well as shinier. It is an analytic approximation in the interactive viewport rather than a simulated layer, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the coat in the render. |
-| `clearcoat_roughness` | float | `0.0` | 0 to 1 | How polished the coat is, independent of the surface beneath it. This is the point of a separate coat: a rough, worn base under a mirror-smooth lacquer is a combination one roughness value cannot express. |
-| `sheen_color` | color | `[0.0,0.0,0.0,1.0]` |  | The colour of the soft retroreflective rim that fabric has, brightest where the surface turns away from you. Black, the default, is no sheen, which is why this one starts at black rather than white. Velvet, satin and brushed cloth are what it is for. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the sheen in the render. |
-| `sheen_roughness` | float | `0.0` | 0 to 1 | How wide the sheen band is. Low keeps it a tight rim at the silhouette; high spreads it across the whole surface for a dusty, powdery look. |
-| `iridescence` | float | `0.0` | 0 to 1 | Thin-film interference: the shifting colours of a soap bubble, an oil slick or anodized metal. 0 is none. The hue depends on viewing angle and on the film's thickness, so it moves as the camera moves, which is the whole effect. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the film in the render. |
-| `iridescence_ior` | float | `1.3` | 1 to 3 | Index of refraction of the film itself, not of the surface under it. It sets how strongly the film bends light and so how saturated the interference colours are. |
-| `iridescence_thickness_min` | float | `100.0` | 0 to 2000 | The low end of the film thickness range, in nanometres. It only matters once a thickness map varies the film across the surface; with no map the maximum is used everywhere. |
-| `iridescence_thickness_max` | float | `400.0` | 0 to 2000 | The high end of the film thickness range, in nanometres, and the thickness used everywhere when no thickness map is present. This is the dial that chooses which colours appear: a few hundred nanometres is where visible light interferes, and sweeping it walks the whole rainbow. |
-| `specular_intensity` | float | `1.0` | 0 to 1 | Scales the reflectance a dielectric has when you look straight at it, the value IOR derives. 1 leaves it alone. Lower it to dull a surface's reflections without making it rougher, which roughness alone cannot do. It has no effect on metals, whose reflectance is the base colour. |
-| `specular_color` | color | `[1.0,1.0,1.0,1.0]` |  | Tints that same head-on reflectance. White is untinted and is what almost every real dielectric wants; this exists for the ones that do not, and for matching a reference that was authored with it. |
-| `anisotropy` | float | `0.0` | 0 to 1 | Stretches the specular highlight along one direction instead of leaving it round: brushed metal, hair, the bottom of a saucepan. 0 is isotropic. It follows the surface's tangents, so it needs UVs to point anywhere meaningful. The interactive viewport and a traced render evaluate the stretched highlight by different methods, so the two will not match pixel for pixel. Judge the highlight in the render. |
-| `anisotropy_rotation` | float | `0.0` | -360 to 360 | degrees; Turns the stretch direction within the surface, for when the brushing runs across the UVs rather than along them. |
-| `transmission` | float | `0.0` | 0 to 1 | How much light passes through the surface instead of scattering back off it: glass, water, a thin plastic. 0 is opaque. This is not the same as alpha, which makes a surface partly absent; transmission keeps the surface and its reflections and lets light through it.
+| `clearcoat` | float | `0.0` | 0 to 1 | under "Clearcoat"; shown only while `mode` is `inline`; A thin glossy layer over the surface, the lacquer on a car panel or the varnish on wood. 0 is no coat. The coat adds its own reflection and dims what is under it by whatever it reflects away, so a coated surface reads slightly darker as well as shinier. It is an analytic approximation in the interactive viewport rather than a simulated layer, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the coat in the render. |
+| `clearcoat_roughness` | float | `0.0` | 0 to 1 | under "Clearcoat"; shown only while `clearcoat` is on and `mode` is `inline`; How polished the coat is, independent of the surface beneath it. This is the point of a separate coat: a rough, worn base under a mirror-smooth lacquer is a combination one roughness value cannot express. |
+| `sheen_color` | color | `[0.0,0.0,0.0,1.0]` |  | under "Sheen"; shown only while `mode` is `inline`; The colour of the soft retroreflective rim that fabric has, brightest where the surface turns away from you. Black, the default, is no sheen, which is why this one starts at black rather than white. Velvet, satin and brushed cloth are what it is for. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the sheen in the render. |
+| `sheen_roughness` | float | `0.0` | 0 to 1 | under "Sheen"; shown only while `mode` is `inline`; How wide the sheen band is. Low keeps it a tight rim at the silhouette; high spreads it across the whole surface for a dusty, powdery look. |
+| `iridescence` | float | `0.0` | 0 to 1 | under "Iridescence"; shown only while `mode` is `inline`; Thin-film interference: the shifting colours of a soap bubble, an oil slick or anodized metal. 0 is none. The hue depends on viewing angle and on the film's thickness, so it moves as the camera moves, which is the whole effect. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the film in the render. |
+| `iridescence_ior` | float | `1.3` | 1 to 3 | under "Iridescence"; shown only while `iridescence` is on and `mode` is `inline`; Index of refraction of the film itself, not of the surface under it. It sets how strongly the film bends light and so how saturated the interference colours are. |
+| `iridescence_thickness_min` | float | `100.0` | 0 to 2000 | under "Iridescence"; shown only while `iridescence` is on and `mode` is `inline`; The low end of the film thickness range, in nanometres. It only matters once a thickness map varies the film across the surface; with no map the maximum is used everywhere. |
+| `iridescence_thickness_max` | float | `400.0` | 0 to 2000 | under "Iridescence"; shown only while `iridescence` is on and `mode` is `inline`; The high end of the film thickness range, in nanometres, and the thickness used everywhere when no thickness map is present. This is the dial that chooses which colours appear: a few hundred nanometres is where visible light interferes, and sweeping it walks the whole rainbow. |
+| `specular_intensity` | float | `1.0` | 0 to 1 | under "Specular and anisotropy"; shown only while `mode` is `inline`; Scales the reflectance a dielectric has when you look straight at it, the value IOR derives. 1 leaves it alone. Lower it to dull a surface's reflections without making it rougher, which roughness alone cannot do. It has no effect on metals, whose reflectance is the base colour. |
+| `specular_color` | color | `[1.0,1.0,1.0,1.0]` |  | under "Specular and anisotropy"; shown only while `mode` is `inline`; Tints that same head-on reflectance. White is untinted and is what almost every real dielectric wants; this exists for the ones that do not, and for matching a reference that was authored with it. |
+| `anisotropy` | float | `0.0` | 0 to 1 | under "Specular and anisotropy"; shown only while `mode` is `inline`; Stretches the specular highlight along one direction instead of leaving it round: brushed metal, hair, the bottom of a saucepan. 0 is isotropic. It follows the surface's tangents, so it needs UVs to point anywhere meaningful. The interactive viewport and a traced render evaluate the stretched highlight by different methods, so the two will not match pixel for pixel. Judge the highlight in the render. |
+| `anisotropy_rotation` | float | `0.0` | -360 to 360 | under "Specular and anisotropy"; degrees; shown only while `anisotropy` is on and `mode` is `inline`; Turns the stretch direction within the surface, for when the brushing runs across the UVs rather than along them. |
+| `transmission` | float | `0.0` | 0 to 1 | shown only while `mode` is `inline`; How much light passes through the surface instead of scattering back off it: glass, water, a thin plastic. 0 is opaque. This is not the same as alpha, which makes a surface partly absent; transmission keeps the surface and its reflections and lets light through it.
 
 In the interactive viewport it refracts the environment, not the objects behind the surface. Glass reads correctly against an environment and shows nothing of what is behind it. A traced render does carry light through to what is behind, so the two differ by more than pixels here: judge glass in the render. The traced result is itself an approximation, close enough to light a shot by and not a physical prediction. |
-| `ior` | float | `1.5` | 1 to 3 | Index of refraction: how strongly the material bends light, and with it how much reflects at a glancing angle. 1.5 is window glass and the default every surface used before this was exposed. Water is about 1.33, diamond about 2.42. It drives reflectance whether or not the surface transmits. |
-| `thickness` | float | `0.0` | 0 to 1000 | How far light travels through the interior, in world units. 0 means the surface is thin-walled, a bubble or a pane with no volume behind it. It only matters alongside Attenuation Distance, which is what turns distance travelled into colour. |
-| `attenuation_color` | color | `[1.0,1.0,1.0,1.0]` |  | The colour light becomes after travelling Attenuation Distance through the interior. White is no tint. This is why thick green glass is green at its edge and clear at its face: the colour is a property of the distance travelled, not of the surface. |
-| `attenuation_distance` | float | `0.0` | 0 to 1000 | The distance over which light reaches Attenuation Color. Shorter absorbs faster, so a small value tints even thin glass strongly. 0 disables absorption entirely and is the default, which is why a transmissive surface starts out water-clear. |
+| `ior` | float | `1.5` | 1 to 3 | shown only while `mode` is `inline`; Index of refraction: how strongly the material bends light, and with it how much reflects at a glancing angle. 1.5 is window glass and the default every surface used before this was exposed. Water is about 1.33, diamond about 2.42. It drives reflectance whether or not the surface transmits. |
+| `thickness` | float | `0.0` | 0 to 1000 | shown only while `transmission` is on and `mode` is `inline`; How far light travels through the interior, in world units. 0 means the surface is thin-walled, a bubble or a pane with no volume behind it. It only matters alongside Attenuation Distance, which is what turns distance travelled into colour. |
+| `attenuation_color` | color | `[1.0,1.0,1.0,1.0]` |  | under "Absorption"; shown only while `transmission` is on and `mode` is `inline`; The colour light becomes after travelling Attenuation Distance through the interior. White is no tint. This is why thick green glass is green at its edge and clear at its face: the colour is a property of the distance travelled, not of the surface. |
+| `attenuation_distance` | float | `0.0` | 0 to 1000 | under "Absorption"; shown only while `transmission` is on and `mode` is `inline`; The distance over which light reaches Attenuation Color. Shorter absorbs faster, so a small value tints even thin glass strongly. 0 disables absorption entirely and is the default, which is why a transmissive surface starts out water-clear. |
 
 *Bypassed: passes `geometry` straight through.*
 
 ### Mix Material <a id="mix_material"></a>
 
-`mix_material` · v1 · Shaders · placed inside a material network
+`mix_material` · v1 · Shaders · placed inside a material network · gather silhouette
+
+Palette search also matches: mix, blend, layer, material.
 
 Blends two materials, but only partially. The scalar factors -- base colour, metallic, roughness, emissive, toon bands -- interpolate between A and B by Factor. Everything else does NOT blend: the five texture maps, the shading model and the alpha settings are taken wholesale from whichever side is dominant, which is B at Factor 0.5 and above, A below it.
 
@@ -1574,7 +1704,7 @@ Put plainly: a sweep from 0 to 1 is smooth in the factors and discontinuous at 0
 
 | Port | Direction | Type | Notes |
 |---|---|---|---|
-| `a` | in | Material | required; The first material, and what Factor 0 resolves to. It is also the dominant side BELOW Factor 0.5, so its maps and shading model are the ones used there. Bypassing the node passes this input straight through. |
+| `a` | in | Material | required; the default input; The first material, and what Factor 0 resolves to. It is also the dominant side BELOW Factor 0.5, so its maps and shading model are the ones used there. Bypassing the node passes this input straight through. |
 | `b` | in | Material | required; The second material, and what Factor 1 resolves to. It is the dominant side at Factor 0.5 AND ABOVE, so its maps and shading model take over from the midpoint on -- exactly 0.5 already counts as B, not as a tie. |
 | `material` | out | Material | The material this node builds. Wire it into `mix_material`, or designate this node as the network's display node so the enclosing `matnet` publishes it to `material` nodes in Reference mode. Being the default output, a drag from the node's body wires from here. |
 
@@ -1588,6 +1718,8 @@ Put plainly: a sweep from 0 to 1 is smooth in the factors and discontinuous at 0
 ### Principled <a id="principled"></a>
 
 `principled` · v2 · Shaders · placed inside a material network
+
+Palette search also matches: principled, pbr, surface, standard.
 
 The physically-based metallic-roughness surface: base colour, metallic, roughness and emissive as factors, each with an optional texture map port that takes its channel over.
 
@@ -1612,31 +1744,33 @@ The factor-and-map pairing is a hand-off, not a blend: connecting a map sets its
 | `emissive` | color | `[0.0,0.0,0.0,1.0]` |  | overridden when `emissive_map` is connected; Light the surface emits on its own, added on top of the lit result, so an emissive surface stays visible in shadow. Black (the default) is no emission. It lights nothing else: there is no emissive bounce, so a glowing panel does not brighten the wall behind it. |
 | `emissive_strength` | float | `1.0` | 0 to 100 | Multiplies Emissive, so emission can exceed the unit range a colour can express. 1 is no change. Reach for it when a surface should read as a light source rather than as a bright material: past about 1 the tone mapper starts rolling it off, which is what makes it bloom rather than clip. |
 | `material_name` | text | `` |  | What the material is called wherever it is listed. It has no effect on the shading. Empty falls back to `material`. The geo-side `material` node keeps this visible in Reference mode but ignores it there: a referenced network's material carries its own name. |
-| `clearcoat` | float | `0.0` | 0 to 1 | A thin glossy layer over the surface, the lacquer on a car panel or the varnish on wood. 0 is no coat. The coat adds its own reflection and dims what is under it by whatever it reflects away, so a coated surface reads slightly darker as well as shinier. It is an analytic approximation in the interactive viewport rather than a simulated layer, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the coat in the render. |
-| `clearcoat_roughness` | float | `0.0` | 0 to 1 | How polished the coat is, independent of the surface beneath it. This is the point of a separate coat: a rough, worn base under a mirror-smooth lacquer is a combination one roughness value cannot express. |
-| `sheen_color` | color | `[0.0,0.0,0.0,1.0]` |  | The colour of the soft retroreflective rim that fabric has, brightest where the surface turns away from you. Black, the default, is no sheen, which is why this one starts at black rather than white. Velvet, satin and brushed cloth are what it is for. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the sheen in the render. |
-| `sheen_roughness` | float | `0.0` | 0 to 1 | How wide the sheen band is. Low keeps it a tight rim at the silhouette; high spreads it across the whole surface for a dusty, powdery look. |
-| `iridescence` | float | `0.0` | 0 to 1 | Thin-film interference: the shifting colours of a soap bubble, an oil slick or anodized metal. 0 is none. The hue depends on viewing angle and on the film's thickness, so it moves as the camera moves, which is the whole effect. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the film in the render. |
-| `iridescence_ior` | float | `1.3` | 1 to 3 | Index of refraction of the film itself, not of the surface under it. It sets how strongly the film bends light and so how saturated the interference colours are. |
-| `iridescence_thickness_min` | float | `100.0` | 0 to 2000 | The low end of the film thickness range, in nanometres. It only matters once a thickness map varies the film across the surface; with no map the maximum is used everywhere. |
-| `iridescence_thickness_max` | float | `400.0` | 0 to 2000 | The high end of the film thickness range, in nanometres, and the thickness used everywhere when no thickness map is present. This is the dial that chooses which colours appear: a few hundred nanometres is where visible light interferes, and sweeping it walks the whole rainbow. |
-| `specular_intensity` | float | `1.0` | 0 to 1 | Scales the reflectance a dielectric has when you look straight at it, the value IOR derives. 1 leaves it alone. Lower it to dull a surface's reflections without making it rougher, which roughness alone cannot do. It has no effect on metals, whose reflectance is the base colour. |
-| `specular_color` | color | `[1.0,1.0,1.0,1.0]` |  | Tints that same head-on reflectance. White is untinted and is what almost every real dielectric wants; this exists for the ones that do not, and for matching a reference that was authored with it. |
-| `anisotropy` | float | `0.0` | 0 to 1 | Stretches the specular highlight along one direction instead of leaving it round: brushed metal, hair, the bottom of a saucepan. 0 is isotropic. It follows the surface's tangents, so it needs UVs to point anywhere meaningful. The interactive viewport and a traced render evaluate the stretched highlight by different methods, so the two will not match pixel for pixel. Judge the highlight in the render. |
-| `anisotropy_rotation` | float | `0.0` | -360 to 360 | degrees; Turns the stretch direction within the surface, for when the brushing runs across the UVs rather than along them. |
+| `clearcoat` | float | `0.0` | 0 to 1 | under "Clearcoat"; A thin glossy layer over the surface, the lacquer on a car panel or the varnish on wood. 0 is no coat. The coat adds its own reflection and dims what is under it by whatever it reflects away, so a coated surface reads slightly darker as well as shinier. It is an analytic approximation in the interactive viewport rather than a simulated layer, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the coat in the render. |
+| `clearcoat_roughness` | float | `0.0` | 0 to 1 | under "Clearcoat"; shown only while `clearcoat` is on; How polished the coat is, independent of the surface beneath it. This is the point of a separate coat: a rough, worn base under a mirror-smooth lacquer is a combination one roughness value cannot express. |
+| `sheen_color` | color | `[0.0,0.0,0.0,1.0]` |  | under "Sheen"; The colour of the soft retroreflective rim that fabric has, brightest where the surface turns away from you. Black, the default, is no sheen, which is why this one starts at black rather than white. Velvet, satin and brushed cloth are what it is for. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the sheen in the render. |
+| `sheen_roughness` | float | `0.0` | 0 to 1 | under "Sheen"; How wide the sheen band is. Low keeps it a tight rim at the silhouette; high spreads it across the whole surface for a dusty, powdery look. |
+| `iridescence` | float | `0.0` | 0 to 1 | under "Iridescence"; Thin-film interference: the shifting colours of a soap bubble, an oil slick or anodized metal. 0 is none. The hue depends on viewing angle and on the film's thickness, so it moves as the camera moves, which is the whole effect. It is an analytic approximation in the interactive viewport, and a traced render evaluates it by a different method, so the two will not match pixel for pixel. Judge the film in the render. |
+| `iridescence_ior` | float | `1.3` | 1 to 3 | under "Iridescence"; shown only while `iridescence` is on; Index of refraction of the film itself, not of the surface under it. It sets how strongly the film bends light and so how saturated the interference colours are. |
+| `iridescence_thickness_min` | float | `100.0` | 0 to 2000 | under "Iridescence"; shown only while `iridescence` is on; The low end of the film thickness range, in nanometres. It only matters once a thickness map varies the film across the surface; with no map the maximum is used everywhere. |
+| `iridescence_thickness_max` | float | `400.0` | 0 to 2000 | under "Iridescence"; shown only while `iridescence` is on; The high end of the film thickness range, in nanometres, and the thickness used everywhere when no thickness map is present. This is the dial that chooses which colours appear: a few hundred nanometres is where visible light interferes, and sweeping it walks the whole rainbow. |
+| `specular_intensity` | float | `1.0` | 0 to 1 | under "Specular and anisotropy"; Scales the reflectance a dielectric has when you look straight at it, the value IOR derives. 1 leaves it alone. Lower it to dull a surface's reflections without making it rougher, which roughness alone cannot do. It has no effect on metals, whose reflectance is the base colour. |
+| `specular_color` | color | `[1.0,1.0,1.0,1.0]` |  | under "Specular and anisotropy"; Tints that same head-on reflectance. White is untinted and is what almost every real dielectric wants; this exists for the ones that do not, and for matching a reference that was authored with it. |
+| `anisotropy` | float | `0.0` | 0 to 1 | under "Specular and anisotropy"; Stretches the specular highlight along one direction instead of leaving it round: brushed metal, hair, the bottom of a saucepan. 0 is isotropic. It follows the surface's tangents, so it needs UVs to point anywhere meaningful. The interactive viewport and a traced render evaluate the stretched highlight by different methods, so the two will not match pixel for pixel. Judge the highlight in the render. |
+| `anisotropy_rotation` | float | `0.0` | -360 to 360 | under "Specular and anisotropy"; degrees; shown only while `anisotropy` is on; Turns the stretch direction within the surface, for when the brushing runs across the UVs rather than along them. |
 | `transmission` | float | `0.0` | 0 to 1 | How much light passes through the surface instead of scattering back off it: glass, water, a thin plastic. 0 is opaque. This is not the same as alpha, which makes a surface partly absent; transmission keeps the surface and its reflections and lets light through it.
 
 In the interactive viewport it refracts the environment, not the objects behind the surface. Glass reads correctly against an environment and shows nothing of what is behind it. A traced render does carry light through to what is behind, so the two differ by more than pixels here: judge glass in the render. The traced result is itself an approximation, close enough to light a shot by and not a physical prediction. |
 | `ior` | float | `1.5` | 1 to 3 | Index of refraction: how strongly the material bends light, and with it how much reflects at a glancing angle. 1.5 is window glass and the default every surface used before this was exposed. Water is about 1.33, diamond about 2.42. It drives reflectance whether or not the surface transmits. |
-| `thickness` | float | `0.0` | 0 to 1000 | How far light travels through the interior, in world units. 0 means the surface is thin-walled, a bubble or a pane with no volume behind it. It only matters alongside Attenuation Distance, which is what turns distance travelled into colour. |
-| `attenuation_color` | color | `[1.0,1.0,1.0,1.0]` |  | The colour light becomes after travelling Attenuation Distance through the interior. White is no tint. This is why thick green glass is green at its edge and clear at its face: the colour is a property of the distance travelled, not of the surface. |
-| `attenuation_distance` | float | `0.0` | 0 to 1000 | The distance over which light reaches Attenuation Color. Shorter absorbs faster, so a small value tints even thin glass strongly. 0 disables absorption entirely and is the default, which is why a transmissive surface starts out water-clear. |
+| `thickness` | float | `0.0` | 0 to 1000 | shown only while `transmission` is on; How far light travels through the interior, in world units. 0 means the surface is thin-walled, a bubble or a pane with no volume behind it. It only matters alongside Attenuation Distance, which is what turns distance travelled into colour. |
+| `attenuation_color` | color | `[1.0,1.0,1.0,1.0]` |  | under "Absorption"; shown only while `transmission` is on; The colour light becomes after travelling Attenuation Distance through the interior. White is no tint. This is why thick green glass is green at its edge and clear at its face: the colour is a property of the distance travelled, not of the surface. |
+| `attenuation_distance` | float | `0.0` | 0 to 1000 | under "Absorption"; shown only while `transmission` is on; The distance over which light reaches Attenuation Color. Shorter absorbs faster, so a small value tints even thin glass strongly. 0 disables absorption entirely and is the default, which is why a transmissive surface starts out water-clear. |
 
 *Bypassed: emits nothing.*
 
 ### Toon <a id="toon"></a>
 
 `toon` · v1 · Shaders · placed inside a material network
+
+Palette search also matches: toon, cel, cartoon, banded.
 
 Cel shading: the surface takes an ordinary base colour, but each light's diffuse contribution is quantized into a fixed number of flat bands instead of falling off smoothly.
 
@@ -1660,6 +1794,8 @@ Only the DIRECT lights are banded. Ambient image-based lighting is still added s
 ### Unlit <a id="unlit"></a>
 
 `unlit` · v1 · Shaders · placed inside a material network
+
+Palette search also matches: unlit, flat, constant, emission.
 
 Flat colour with no lighting at all: the base colour times the base color map, straight to the screen.
 
@@ -1685,6 +1821,8 @@ Its semantics come from glTF's `KHR_materials_unlit`. Nothing else in the shadin
 
 `delete` · v1 · Topology · placed inside a geo
 
+Palette search also matches: remove, cull, erase, filter.
+
 Removes the triangles the selection picks: in Bounding Box mode the ones whose centroid falls inside the region box, in Normal Direction mode the ones whose face normal points within Angle of Direction. Invert deletes everything the selection did not pick instead.
 
 The debugging knife. Cut a wall away to see inside a model, strip the ground plane off a scan, drop the half of an import you do not need before it reaches a `merge` or an output. It goes anywhere in a modifier chain and it is usually quicker than going back to fix the source file.
@@ -1700,16 +1838,18 @@ Those two predicates are the whole selection model. There are no groups, no prim
 |---|---|---|---|---|
 | `mode` | enum (bbox / normal) | `bbox` |  | Select triangles by where they are, or by which way they face. |
 | `invert` | bool | `false` |  | Delete everything the selection does NOT cover. |
-| `center` | vec3 | `[0.0,0.0,0.0]` |  | meters; The center of the region box. |
-| `size` | vec3 | `[1.0,1.0,1.0]` |  | meters; The size of the region box. A triangle goes when its centroid is inside. |
-| `direction` | vec3 | `[0.0,1.0,0.0]` |  | The facing to match against. |
-| `angle` | float | `45.0` | 0 to 180 | degrees; How far off the direction a face can point and still be selected. |
+| `center` | vec3 | `[0.0,0.0,0.0]` |  | meters; shown only while `mode` is `bbox`; The center of the region box. |
+| `size` | vec3 | `[1.0,1.0,1.0]` |  | meters; shown only while `mode` is `bbox`; The size of the region box. A triangle goes when its centroid is inside. |
+| `direction` | vec3 | `[0.0,1.0,0.0]` |  | shown only while `mode` is `normal`; The facing to match against. |
+| `angle` | float | `45.0` | 0 to 180 | degrees; shown only while `mode` is `normal`; How far off the direction a face can point and still be selected. |
 
 *Bypassed: passes `geometry` straight through.*
 
 ### Edges to Geo <a id="edges_to_geo"></a>
 
 `edges_to_geo` · v1 · Topology · placed inside a geo
+
+Palette search also matches: wireframe, wire, outline, skeleton, convert.
 
 Extracts every unique edge of the input as a real line segment: a triangle mesh becomes its wireframe, drawn unlit at one pixel, and shared edges appear once rather than once per neighboring triangle.
 
@@ -1726,7 +1866,9 @@ A typical inspection chain pairs it with `points_from_geo`: edges show the conne
 
 ### Merge <a id="merge"></a>
 
-`merge` · v2 · Topology · placed inside a geo
+`merge` · v2 · Topology · placed inside a geo · gather silhouette
+
+Palette search also matches: combine, join, union, append.
 
 Concatenates every connected geometry input into a single set, in port order. Materials are deduplicated by content as it goes, so four copies of the same red plastic arrive as one table entry rather than four identical ones.
 
@@ -1744,6 +1886,8 @@ Nothing is welded, intersected, or fused geometrically. Two meshes that overlap 
 ### Points from Geo <a id="points_from_geo"></a>
 
 `points_from_geo` · v1 · Topology · placed inside a geo
+
+Palette search also matches: vertices, cloud, convert, centers, centroid.
 
 Collapses the input to a Points-topology cloud. Vertices mode keeps every vertex where it is, with normals and UVs lifted into the point attributes and every attribute riding along untouched; Primitive Centers places one point per triangle or segment at its center, averaging the corner attributes into it.
 
@@ -1765,6 +1909,8 @@ Points draw unlit at a uniform screen-space size, colored by their `color` attri
 ### Subdivide <a id="subdivide"></a>
 
 `subdivide` · v2 · Topology · placed inside a geo
+
+Palette search also matches: subdivide, smooth, tessellate, refine.
 
 Splits every triangle into four at its edge midpoints, one pass per iteration, interpolating normals, UVs, and any named attributes onto the new points. Neighbouring triangles look their shared edge's midpoint up in an edge map instead of each making its own, so both sides land on the same point and the surface stays crack-free.
 
@@ -1789,6 +1935,8 @@ The subdivision is linear: it adds points onto the existing surface without movi
 
 `displace` · v1 · Transform · placed inside a geo
 
+Palette search also matches: displacement, deform, push, noise, height, relief.
+
 Moves every point along a direction scaled by an amplitude: the point normal by default, a constant vector, or a vec3 attribute lane, with an optional float lane multiplying the amplitude per point.
 
 This is where attributes start driving shape: `attribute_randomize` a float lane and feed it to Amplitude Attribute for surface noise, or sample an image into a lane with `attribute_from_image` for map-driven relief.
@@ -1803,8 +1951,8 @@ Normals are left as they were (deliberately, so chained displaces compound predi
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
 | `direction` | enum (normal / vector / attribute) | `normal` |  | Where each point's movement direction comes from: the point normal (`N`), one constant vector for every point, or a vec3/vec4 attribute lane by name. |
-| `vector` | vec3 | `[0.0,1.0,0.0]` |  | The constant direction every point moves along. |
-| `direction_attr` | attributeName | `N` |  | The vec3 (or vec4, xyz) point lane supplying each point's direction. |
+| `vector` | vec3 | `[0.0,1.0,0.0]` |  | shown only while `direction` is `vector`; The constant direction every point moves along. |
+| `direction_attr` | attributeName | `N` |  | shown only while `direction` is `attribute`; The vec3 (or vec4, xyz) point lane supplying each point's direction. |
 | `amplitude` | float | `0.1` | -10000 to 10000 | How far each point moves, in metres along its (unit) direction. Negative pushes inward. With an amplitude attribute set, this multiplies the lane's value. |
 | `amp_attr` | attributeName | `` |  | Optional float point lane multiplying the amplitude per point. Empty means the constant amplitude alone. This is the driving seat for attribute workflows: randomize a lane, or sample one from an image, and feed it here. |
 | `normalize` | bool | `true` |  | Unit-length each direction before scaling, so the amplitude is an honest distance. Off, a longer direction vector moves its point proportionally further. |
@@ -1814,6 +1962,8 @@ Normals are left as they were (deliberately, so chained displaces compound predi
 ### Transform <a id="transform"></a>
 
 `transform` · v2 · Transform · placed inside a geo
+
+Palette search also matches: move, rotate, scale, xform.
 
 Moves, rotates, and scales the input, baking the result straight into the point positions. The composition is fixed: scale, then rotation about the pivot, then translation, with normals carried through the inverse transpose so they survive a non-uniform scale.
 
@@ -1843,6 +1993,8 @@ Rotate Order and Pivot are the two that catch people out. The angles compose in 
 
 `bounds` · v2 · Utility · placed inside a geo
 
+Palette search also matches: bbox, aabb, extents, measure, center.
+
 Emits the input's axis-aligned bounding box as geometry: a solid box spanning the input's extents, or a single point primitive sitting at its centre. It measures the input and replaces it; the box is the output, not an overlay on the original.
 
 This is the measuring tape. Tap it off a chain to see how big something actually is, where its centre really sits, or whether two parts occupy the space you think they do -- `merge` the bounds with the model it measured and you can eyeball the fit directly. Bypassing it passes the input through, which makes it cheap to leave wired in as an inspection tap.
@@ -1862,7 +2014,9 @@ The box is axis-aligned in object space, so a diagonally oriented model gets a b
 
 ### Note <a id="note"></a>
 
-`note` · v2 · Utility · placed scene or inside a geo or inside a material network or inside a texture network
+`note` · v2 · Utility · placed scene or inside a geo or inside a material network or inside a texture network · note silhouette
+
+Palette search also matches: comment, annotation, sticky, label.
 
 A sticky note on the canvas. It has no ports, does not cook, and produces nothing -- it exists to be read by whoever opens the file next, including you in six months.
 
@@ -1882,7 +2036,9 @@ It cannot be bypassed, since there is nothing to switch off, and it is the singl
 
 ### Null <a id="null"></a>
 
-`null` · v1 · Utility · placed inside a geo
+`null` · v1 · Utility · placed inside a geo · terminal silhouette
+
+Palette search also matches: out, output, anchor, passthrough.
 
 Passes its input geometry through untouched. The cook is a refcount bump on the incoming geometry, not a copy, so a null costs effectively nothing however large the model.
 
@@ -1899,7 +2055,9 @@ Nothing about it is inert to the graph, only to the geometry. It is a real node 
 
 ### Switch <a id="switch"></a>
 
-`switch` · v1 · Utility · placed inside a geo
+`switch` · v1 · Utility · placed inside a geo · branch silhouette
+
+Palette search also matches: select, choose, multiplex, if.
 
 Passes exactly one of its variadic inputs through, chosen by Index. Everything else connected to it is ignored, though still cooked -- a switch selects an output, it does not prune the graph behind the branches it did not pick.
 
@@ -1920,7 +2078,9 @@ Selection is positional, and this is the part that surprises people. The index a
 
 ### Text <a id="text"></a>
 
-`text` · v1 · Utility · placed scene or inside a geo or inside a material network or inside a texture network
+`text` · v1 · Utility · placed scene or inside a geo or inside a material network or inside a texture network · text silhouette
+
+Palette search also matches: text, script, snippet, code, notepad, scratch, datablock.
 
 A named snippet of text or code, stored in the scene.
 
@@ -1939,7 +2099,9 @@ Presentation only. Solarxy does not run a snippet from here: a wrangle snippet i
 
 ### Validate <a id="validate"></a>
 
-`validate` · v2 · Utility · placed inside a geo
+`validate` · v2 · Utility · placed inside a geo · analyzer silhouette
+
+Palette search also matches: validate, check, lint, inspect.
 
 Runs the Solarxy validation checks over the input and emits what it finds on the `report` output, while the geometry itself passes through on `geometry` completely unchanged. Each toggle turns on a group of related checks rather than a single one.
 
@@ -1950,18 +2112,18 @@ Nothing here repairs anything, so a reported problem stays reported until you ad
 | Port | Direction | Type | Notes |
 |---|---|---|---|
 | `geometry` | in | Geometry | required; The geometry to validate (passed through unchanged). |
-| `geometry` | out | Geometry | The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
+| `geometry` | out | Geometry | the default output; The cooked geometry. Being the default output, a drag from the node's body wires from here, and a bypass passes the input through it. |
 | `report` | out | Report | The issues found: what went wrong, how bad it is, and which mesh it belongs to, one row each. Empty when every enabled check passed. |
 
 | Parameter | Type | Default | Range | Notes |
 |---|---|---|---|---|
 | `normals` | bool | `true` |  | Flags a mesh whose normal count disagrees with its vertex count, and triangles whose stored normals point away from the surface their winding describes (more than about 120 degrees off). Inside-out geometry is the usual cause and `compute_normals` with Flip Orientation is the usual fix. |
 | `uvs` | bool | `true` |  | Flags a UV buffer whose length disagrees with the vertex count. Geometry carrying no UVs at all is not flagged by default: that warning normally depends on the source file format expecting them, and cooked geometry has no source format. Turn on Require UVs to flag it anyway. Use `uv_project` to add UVs. |
-| `require_uvs` | bool | `false` |  | Off by default. When on, flags any mesh with no texture coordinates at all, regardless of source format, so you can ask whether cooked geometry lacks UVs before texturing or exporting it. Leave it off for procedural geometry that is legitimately UV-less. Only has an effect while UVs is on. |
+| `require_uvs` | bool | `false` |  | shown only while `uvs` is on; Off by default. When on, flags any mesh with no texture coordinates at all, regardless of source format, so you can ask whether cooked geometry lacks UVs before texturing or exporting it. Leave it off for procedural geometry that is legitimately UV-less. Only has an effect while UVs is on. |
 | `topology` | bool | `true` |  | Flags the structural defects: an empty or non-triangulated index buffer, an index pointing past the end of the vertices, zero-area triangles, edges shared by three or more triangles, and boundary edges. Boundary edges mean an open mesh, which warns here with no way to allow it, so expect them on a plane or a scan. |
 | `materials` | bool | `true` |  | Flags a mesh pointing at a material index its set does not have. `merge` already clears such a reference to none as it concatenates, so in practice this catches imports. |
 | `budget` | bool | `true` |  | Turns the Budget comparison on. It is on by default but silent until Budget itself is above 0, so switching it off only matters once you have set a number. |
-| `triangle_budget` | int | `0` | 0 to 2000000000 | How many triangles this geometry is allowed. 0 means no limit, which is why the check says nothing until you set one. Going over is a warning up to 20 percent above the number and an error beyond that. The count is the whole input set, not per mesh. |
+| `triangle_budget` | int | `0` | 0 to 2000000000 | shown only while `budget` is on; How many triangles this geometry is allowed. 0 means no limit, which is why the check says nothing until you set one. Going over is a warning up to 20 percent above the number and an error beyond that. The count is the whole input set, not per mesh. |
 
 *Bypassed: passes `geometry` straight through.*
 
