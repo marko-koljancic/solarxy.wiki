@@ -20,6 +20,13 @@ by guessed frequency, hottest first.
 - [Why is there no CLI MSI on Windows?](#cli-msi-windows)
 - [Does Solarxy ship a Linux aarch64 AppImage?](#linux-aarch64-appimage)
 - [Why are my annotations anonymous?](#annotations-anonymous)
+- [My rect-area light barely lights anything.](#area-light-dim)
+- [I turned Show Helper off and the light is still showing.](#helper-versus-marker)
+- [Why does my expression say the input is not connected?](#expression-not-connected)
+- [Playback is really slow. Is something broken?](#slow-playback)
+- [Why does my exported bundle show a blank page?](#bundle-blank)
+- [My wrangle says an attribute is not on the incoming geometry.](#wrangle-missing-attr)
+- [What license is Solarxy under, and what changed at 0.9.0?](#what-license)
 
 ## I ran `solarxy-cli --paths "..."` and the GUI launched. Why? <a id="paths-and-mode-analyze"></a>
 
@@ -164,6 +171,26 @@ Also worth checking: a rect-area light emits from **one face only** unless
 you turn on Two Sided. Unrotated it faces straight down, so anything above
 it is unlit. Turn on Show Helper and the stub on the rectangle points the
 way it emits.
+
+## I turned Show Helper off and the light is still showing. <a id="helper-versus-marker"></a>
+
+Those are two different things, and only one of them is Show Helper.
+
+The **helper** describes a light's extent: the rectangle of an area light,
+the cone of a spot, the dome of a hemisphere. It is drawn in world space, so
+it grows and shrinks as the camera moves, because the size it is drawing is
+real. `Show Helper` on the light node is what switches it.
+
+The **marker** only says that a light is here. It is drawn at a constant size
+on screen, so a light across the scene is no harder to click than one in front
+of you, and its shape tells you which of the six kinds it is. It is what you
+click to select a light in the viewport, and it is not a parameter of the light
+at all: switch it per pane under **Display → Light markers**.
+
+A rendered still carries neither, along with no transform gizmo. A saved
+screenshot drops the marker and the gizmo but keeps the helper, which behaves
+like the grid: it is switched on deliberately, so a screenshot photographs what
+the viewport was actually showing.
 
 ## Why does my expression say the input is not connected? <a id="expression-not-connected"></a>
 

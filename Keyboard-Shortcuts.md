@@ -98,6 +98,25 @@ anywhere outside a text field.
 
 In a UV pane, `O` toggles the overlap display instead of orthographic.
 
+Right-click in the viewport opens a context menu carrying the same tools, the
+framing actions, and the actions that apply to whatever is selected.
+
+**A fifth tool, Aim, has no key.** It moves the point a light points at rather
+than the light itself, so arming it on a spot puts the handles out at the
+target and the cone swings to follow. Pick it from the tool column. It has no
+binding because every letter still free over the viewport is a poor mnemonic
+for it.
+
+**Which tools are live depends on what is selected.** Geometry offers all four.
+A light offers only what its own parameters can express: a point light offers
+Move, a directional and a spot offer Move and Aim, a rect-area light offers
+Move, Rotate and Scale, and an ambient or hemisphere light offers none of them,
+having no position to move. A tool the selection cannot use greys out and draws
+nothing while staying armed, so going back to a mesh finds it as you left it.
+
+Selecting and transforming lights is the browser app. The desktop viewer draws
+no light markers and has no transform gizmo; both arrive with its node canvas.
+
 The rest of this page documents the **desktop viewer**.
 
 ## Cheat Sheet
