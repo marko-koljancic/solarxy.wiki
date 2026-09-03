@@ -9,6 +9,7 @@ workflow page; for what the renderer is doing see
 
 - [In the browser](#in-the-browser)
 - [Choosing a format before you render](#choosing-a-format-before-you-render)
+- [Rendering with nothing behind it](#transparent-background)
 - [Reading the preview](#reading-the-preview)
 - [On the desktop](#on-the-desktop)
 - [How long it will take](#how-long-it-will-take)
@@ -59,6 +60,43 @@ and the same default:
 Float stills are capped at **16 megapixels**, and the dialog says so and disables Render rather
 than letting you find out at the end. The eight-bit path keeps the full range. Render larger
 floats from the command line, which has no such cap.
+
+## Rendering with nothing behind it <a id="transparent-background"></a>
+
+Turn on **Transparent Background** on the `render` node and the still arrives as an element to
+composite rather than as a finished picture. The environment still lights the scene and still
+appears in reflections; it is simply not photographed into the frame.
+
+The matte is real rather than a colour key. It is opaque where the camera found a surface,
+clear where it found sky, and fractional along every silhouette, so an edge antialiases
+instead of staircasing. A mirror pointed at the sky comes out **opaque**, because the camera
+did find a surface there and what you can see in it is that surface's reflection. Both
+renderers honour the option, and the matte survives exposure, the tone map, the lookup tables
+and the grade.
+
+### The one thing to know before compositing
+
+**The two formats carry alpha in different conventions, deliberately.**
+
+| Format | Convention |
+| --- | --- |
+| **EXR (32-bit float)** | Premultiplied, also called associated. The colour has already been multiplied by the alpha. |
+| **PNG (8-bit)** | Straight, also called unassociated. The colour is independent of the alpha. |
+
+This is not an inconsistency to work around. Each format carries the convention its own
+ecosystem expects, so a compositor told to read each correctly composites both identically
+over the same plate. The two files therefore differ numerically at partially covered pixels,
+on purpose, and comparing an EXR against a PNG pixel by pixel will show differences along
+every silhouette that are not errors.
+
+If a composite shows a dark fringe or a halo at the silhouettes, the convention is being read
+the wrong way round; that is the first thing to check, before anything about the render.
+
+Two smaller behaviours worth knowing. The render window draws a checker behind a transparent
+render, in the browser and in the desktop preview, and nowhere else, so an opaque render never
+implies one. And denoising a transparent render can pull covered edge pixels toward the sky
+where the filter's guides fail to separate them, which the matte then amplifies; stills leave
+the filter off by default for that reason.
 
 ## Reading the preview
 
