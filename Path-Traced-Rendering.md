@@ -29,17 +29,18 @@ of what got built first.
 | | Web | Desktop | Terminal | Command line |
 | --- | --- | --- | --- | --- |
 | **Start it** | The `render` node's Render Still action | **Render → Render Still…** | `solarxy-cli render --tui` | `solarxy-cli render` |
-| **What it renders** | The authored node graph | An opened `.slxy` scene | A `.slxy` scene or a model | A `.slxy` scene or a model |
+| **What it renders** | The authored node graph | A `.slxy` scene or a model | A `.slxy` scene or a model | A `.slxy` scene or a model |
 | **While it runs** | Tiles arriving, with a count and an estimate | The same, plus a status-bar readout | A gauge, a tile grid and per-stage timings | One line on standard error |
-| **Result** | Save PNG or EXR from the dialog | `Save As…` | The path, printed | The file, and `--json` if asked |
-| **Not there** | Auxiliary passes; float stills capped at 16 MP | No node canvas to author in, no EXR | No image preview | No preview unless `--watch` |
+| **Result** | Save PNG or EXR from the dialog | `Save As…`, PNG or EXR | The path, printed | The file, and `--json` if asked |
+| **Not there** | Float stills capped at 16 MP | No node canvas to author in | No image preview | No preview unless `--watch` |
 
-**The desktop deliberately gets less this release.** It renders a scene you opened, taking its
-settings and its camera from that scene's `render` node, and that is all: there is no node
-canvas to author a scene in, and no float output. Both are real gaps rather than oversights,
-and both are named again on
+**The desktop deliberately gets less this release.** What it does not have is the node canvas
+to author a scene in: it renders one you opened, taking its size, engine, samples, bounces,
+denoise setting and camera from that scene's `render` node, or renders a bare model at the
+defaults. That gap is real rather than an oversight, and it is named again on
 [Opening scenes on the desktop](Opening-Scenes-On-The-Desktop) so nobody goes hunting. Author
-scenes in [Solarxy Web](Solarxy-Web); render them from there or from the command line.
+scenes in [Solarxy Web](Solarxy-Web); render them from there, from the desktop, or from the
+command line.
 
 ## What the tracer does that the viewport cannot
 

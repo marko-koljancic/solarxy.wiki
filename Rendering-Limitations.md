@@ -11,6 +11,7 @@ For what it does do, see [Path-traced rendering](Path-Traced-Rendering).
 - [Points and poly-lines are not traced](#points-and-poly-lines-are-not-traced)
 - [A caustic resolves slowly](#a-caustic-resolves-slowly)
 - [Glass is an approximation](#glass-is-an-approximation)
+- [Blended transparency converges rather than resolving exactly](#blended-transparency-converges-rather-than-resolving-exactly)
 - [Emissive materials are not lights](#emissive-materials-are-not-lights)
 - [The practical scene ceiling](#the-practical-scene-ceiling)
 - [The denoiser has no depth guide](#the-denoiser-has-no-depth-guide)
@@ -128,11 +129,12 @@ notice that the panel itself is not lit from below and casts no shadow of its ow
   float image is held in the tab's memory before it is encoded, at roughly ten times the cost
   per pixel, and a stated limit beats an allocation failure that takes the tab with it. Render
   larger floats from the command line, which has no such cap.
-- **Auxiliary passes are command-line only.** Albedo, normal and depth are written beside the
-  image by `solarxy-cli render --aov`. The browser saves the beauty only, because handing
-  several files out of one dialog is a design question that has not been answered yet.
-- **The desktop has neither**, and has no node graph either. See
-  [Opening scenes on the desktop](Opening-Scenes-On-The-Desktop).
+- **Auxiliary passes are a path-traced feature.** Albedo, normal and depth are produced by
+  the tracer and by nothing else, so a rasterized render offers the beauty alone rather than
+  three empty rows. Ask for them on the render node, or with `solarxy-cli render --aov`.
+
+The desktop renders the same picture and writes the same two formats, but has no node graph
+to author a scene in. See [Opening scenes on the desktop](Opening-Scenes-On-The-Desktop).
 
 ## A seed repeats within a surface
 

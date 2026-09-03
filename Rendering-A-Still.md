@@ -87,10 +87,10 @@ the same one-node document around it, at the defaults, framed by the active pane
 companion files (an OBJ's material library and textures, a glTF's buffers and images) load
 exactly as the command line loads them. The menu item is greyed out only with nothing open.
 
-What the desktop does not have is the node canvas to **author** that scene in, and it saves
-eight-bit only. Both are deliberate for this release rather than missing by accident. Author
-scenes in [Solarxy Web](Solarxy-Web); render them from there, from the desktop, or from the
-command line.
+What the desktop does not have is the node canvas to **author** that scene in. That is
+deliberate for this release rather than missing by accident. Author scenes in
+[Solarxy Web](Solarxy-Web); render them from there, from the desktop, or from the command
+line.
 
 ## How long it will take
 

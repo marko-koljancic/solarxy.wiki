@@ -85,8 +85,6 @@ Stated plainly, because the boundary matters more than the feature list:
   web, review on the desktop.
 - **No review annotations on a scene.** In-scene review is a web-shell feature. The desktop's
   Review panel is for the file-model workflow described in [Review System](Review-System).
-- **No float rendering.** The desktop's **Render → Render Still…** saves eight-bit only. EXR is
-  the browser's and the command line's; see [Rendering a still](Rendering-A-Still).
 - **No authoring, though the shot is authored.** The still renders the scene you opened, taking
   its size, engine, samples, bounces, denoise setting and camera from that scene's `render`
   node, so the materials, lights and camera you authored are all honoured. A loaded model on

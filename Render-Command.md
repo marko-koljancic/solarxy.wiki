@@ -58,10 +58,14 @@ solarxy-cli render scene.slxy --out shot.exr --exr-space scene-linear
 | `--tui` | Show the render on a terminal dashboard instead of one line. Paints on standard error, so it combines with `--json`. |
 | `--watch` | Show the render in a window as it converges. A build feature; a build without it says so rather than refusing the flag. |
 
-**A flag that cannot take effect is refused, not ignored.** Asking for `--spp` on a rasterized
-render, or `--exr-space` on a PNG, exits 1 with a message naming the conflict, before anything
-is read or any device is created. Silently dropping an option is how a render farm produces
-the wrong image for a week.
+**A flag that cannot take effect is refused, not ignored.** Asking for `--spp`, `--bounces` or
+`--denoise` on a rasterized render, or `--exr-space` on a PNG, exits 1 with a message naming
+the conflict, and never creates a device. Silently dropping an option is how a render farm
+produces the wrong image for a week.
+
+The check runs before anything is read when the engine came from `--engine`, and after the
+document loads when it came from the scene's `render` node, since until then there is nothing
+that says which engine will draw.
 
 ## Exit codes
 
