@@ -6,7 +6,7 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
-## v0.9.0 - Path-traced rendering (August 2026)
+## v0.9.0 - Path-traced rendering (September 2026)
 
 Solarxy grows a second renderer. The viewport draws each pixel once and
 approximates where the light came from; the new one follows light through the
@@ -17,6 +17,10 @@ than the sky, and glass bends what is behind it.
 The command line becomes a first-class render surface at the same time, with
 exit codes a build system can branch on, so a render can be a step in a
 pipeline rather than something a person does.
+
+A still can also leave with nothing behind it, as an element to composite rather
+than a finished picture, and lights stop being things you can only reach through
+the parameter panel: they are drawn in the viewport, and you can grab them.
 
 ### A second renderer
 
@@ -46,13 +50,90 @@ pipeline rather than something a person does.
 - **From the browser**, press Render on a `render` node. The image arrives in
   tiles, the panes never move, and Escape cancels the render rather than
   closing the dialog.
+- **The picture refines while it renders** rather than appearing at the end. A
+  traced render shows something within the first few chunks and improves from
+  there, so you can tell early whether the shot is the one you wanted.
+- **Pan and zoom it while it converges.** Drag to move, scroll to zoom at the
+  cursor, and Fit and 100% both land where they say. The tiles keep arriving in
+  the right places underneath.
+- **Albedo, normal and depth are selectable in the browser**, not only written
+  by the command line. Switch pass while the render is still running. A pass
+  nobody asked for says what would produce it, and a rasterized render offers
+  the beauty alone rather than three empty rows, because it has nothing else to
+  give.
+- **Elapsed and remaining, reading the same way in every shell.** The estimate
+  is weighted by tile area, so it does not run long at the end of a tiled render
+  where the last column and the bottom row are narrower than the rest.
 - **Save it as PNG or as 32-bit float EXR**, in either the scene-linear or the
   display-referred space, the same two the command line offers with the same
   default. The format is chosen before the render starts, because it decides
   what the renderer reads back.
-- **From the desktop**, Render then Render Still, on an opened scene.
+- **From the desktop**, Render then Render Still, on a scene or on a model you
+  opened, writing the same two formats.
 - See [Rendering a still](Rendering-A-Still) for the workflow and
   [Path-traced rendering](Path-Traced-Rendering) for what the renderer is doing.
+
+### Controls for the shot you are actually making
+
+The `render` node carried four quality presets and two numbers for the size. It
+now carries what a real shot needs, grouped as the four decisions rather than as
+a wall of fields: Render is the shot, Quality is how long you are willing to
+wait, Denoise is what happens to the grain that is left, and Output is what
+leaves besides the picture.
+
+- **Named output sizes, and an orientation that turns them.** HD, UHD 4K and 8K,
+  the two DCI sizes, square and 5:4, and A4, A3 and Letter at 300 dpi. Every
+  entry states its own pixel size, so nothing here depends on a dots-per-inch
+  setting the renderer would ignore. Custom is still there and is still the
+  default.
+- **An exact sample count beside the presets**, for a scene that is not where
+  the four presets are. The wide steps stay for everything else, because most
+  shots want one of four answers rather than a number to pick.
+- **A bright sample limit, and a seed.** The limit clamps the rare very bright
+  indirect sample that arrives as a lone white speckle; the seed makes a render
+  repeat exactly on the surface that produced it.
+- **Six values that steer the denoiser**, plus a strength and a sample count to
+  stop after, so the filter can be tuned to a scene rather than accepted as it
+  comes.
+
+### Rendering with nothing behind it
+
+- **A render can be asked for with no background**, so a still arrives as an
+  element to composite rather than as a finished picture. The environment still
+  lights the scene and still appears in reflections; it is simply not
+  photographed into the frame.
+- **The matte is real rather than a colour key.** Opaque where the camera found
+  a surface, clear where it found sky, and fractional along every silhouette, so
+  an edge antialiases instead of staircasing. A mirror against the sky is
+  opaque, because the camera did find a surface there. Both renderers honour it,
+  and it survives exposure, the tone map, the grading slots and the grade.
+- **Each format carries its own convention**, and the difference is deliberate:
+  **floating-point files carry premultiplied alpha, eight-bit files carry
+  straight alpha**. A compositor that honours each composites both identically
+  over the same plate. A matte whose convention is unstated is one somebody
+  composites wrong.
+- **The render window shows a checker through it**, in the browser and in the
+  desktop preview, and only there, so an opaque render still implies nothing.
+
+### Lights in the viewport
+
+- **Every light draws a marker**, at a constant size on screen, so one across
+  the scene is no harder to find or click than one in front of you, and its
+  shape says which of the six kinds it is. Click it to select it, exactly as you
+  would click geometry. Markers switch off per pane and never appear in a
+  rendered still.
+- **Selected, a light takes the transform tools**, and the scene relights
+  continuously as you drag rather than on release. A drag is one undo step, and
+  Escape part way through puts the light back exactly.
+- **A fifth tool, Aim**, moves the point a light points at rather than the light
+  itself, so a spot swings to follow while its own position stays put.
+- **Each light offers only the handles its parameters support.** A point light
+  offers Move; a directional and a spot offer Move and Aim; a rect-area panel
+  offers Move, Rotate and Scale, its size handles writing Width and Height in
+  metres; an ambient or hemisphere light offers none, having no position to
+  move. A tool that would write nowhere greys out rather than drawing a
+  manipulator that does nothing.
+- This is the browser app; the desktop viewer gains it with its node canvas.
 
 ### The command line renders
 
