@@ -123,6 +123,11 @@ are new in v0.8.2. The analyzer computed all six before and discarded them.
 > consumers; version 1's key set is a strict subset of version 2, so a tolerant parser keeps
 > working and a strict one should key on `schema_version`. The key set is pinned by test at
 > both versions.
+>
+> **Every finding also carries its `kind`**, and has since v0.6.0, so a build system can group
+> or filter by the kind of problem rather than parsing the message text. The wire strings for
+> all eleven kinds are pinned by test alongside the mesh and texture key sets, so a renamed or
+> added kind fails the build rather than silently changing the format under a consumer.
 
 ### Batch validation
 
