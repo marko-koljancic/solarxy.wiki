@@ -52,7 +52,7 @@ solarxy-cli render scene.slxy --out shot.exr --exr-space scene-linear
 | `--engine <ENGINE>` | `raster` or `path-traced`. |
 | `--denoise` / `--no-denoise` | Turn the edge-aware filter on or off, overriding the scene. |
 | `--seed <N>` | Fix the sampling sequence, so two runs of the same scene on the same machine produce the same image. |
-| `--aov <LIST>` | Auxiliary passes written beside the image, as 32-bit float EXR: `albedo`, `normal`, `depth`. Path-traced only. |
+| `--aov <LIST>` | Auxiliary passes written beside the image, as 32-bit float EXR: `albedo`, `normal`, `depth`. Path-traced only. When absent, the passes the render node turns on are written; a flag replaces them rather than adding to them. |
 | `--exr-space <SPACE>` | Which floats a float image carries: `scene-linear` (the default) or `display`. `.exr` output only. |
 | `--json` | Write a machine-readable result to standard output. |
 | `--tui` | Show the render on a terminal dashboard instead of one line. Paints on standard error, so it combines with `--json`. |
