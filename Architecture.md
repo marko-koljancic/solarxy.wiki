@@ -76,11 +76,13 @@ shells over one Rust core. Two invariants hold the design together:
   interpreters of the node registry, so a node added in Rust needs **zero**
   frontend changes.
 
-Since v0.8.2 the desktop shell holds an engine too, so it can open and render a
-`.slxy` scene. It has no node canvas, so it is a reader of the engine rather
-than an editor of it; see
+Since v0.8.2 the desktop shell holds an engine too, and since v0.10.0 it edits
+one: it has a node canvas, a parameter panel and the panels that go with them,
+so it authors a `.slxy` scene rather than only reading it. See
 [Opening Scenes On The Desktop](Opening-Scenes-On-The-Desktop). What the two
-shells share below the engine lives in `solarxy-host`.
+shells share below the engine lives in `solarxy-host`, and how a node and its
+parameters are PRESENTED lives once in `solarxy-studio`, which both shells
+read so neither decides it twice.
 
 The web shell builds by compiling `solarxy-web` to `wasm32-unknown-unknown`,
 running `wasm-bindgen` and `wasm-opt`, then bundling the `web/` frontend with
@@ -211,7 +213,7 @@ the per-pane app-side call sequencing lives in
    ([`bloom.wgsl`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-renderer/src/shaders/bloom.wgsl)).
 9. **Composite** - tone mapping + viewport scissor
    ([`composite.wgsl`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-renderer/src/shaders/composite.wgsl)).
-10. **egui overlay** - menu bar, panels, status bar, **and review
+10. **egui overlay** - menu bar, panels, **and review
     markers** (drawn as egui shapes, after composite, so they are never
     z-fought by post-processing).
 
@@ -240,10 +242,13 @@ It owns:
   ([`state/review.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-app/src/state/review.rs)).
 - The display, rendering, and lighting view config.
 
-Sidebar `<->` state synchronization goes through `GuiSnapshot` in
-[`crates/solarxy-app/src/gui/snapshot.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-app/src/gui/snapshot.rs).
-Adding a sidebar control means adding a field to `GuiSnapshot` and wiring
-both `from_state` (read) and the matching `write_back_*` (write).
+Panels do not write state. A panel draws against a read-only view and raises
+an intent; one drain applies the whole queue after the interface pass, which
+is what keeps the state layer the single writer. Adding a control means adding
+an intent variant and the arm that applies it, and the drain is exhaustive, so
+an intent nothing applies fails the build. The `GuiSnapshot` mirror this
+replaced copied the whole of the shell out every frame and wrote all of it
+back whether anything had moved or not.
 
 ## Dock layout persistence
 
@@ -269,8 +274,8 @@ flowchart LR
 
 *Three persisted layout states and the three menu actions that move between them. Reset Layout never overwrites a saved blob.*
 
-The viewport and all six panels (Sidebar, Review Panel, Console, Material
-Inspector, Properties, Outliner) live as tabs in a single
+The viewport and the nine other panels (Nodes, Properties, Tree, Review,
+Assets, Preview, Texture, Attributes, Text) live as tabs in a single
 `egui_dock::DockState<SolarxyTab>` owned by `EguiRenderer` in
 [`crates/solarxy-app/src/gui/renderer.rs`](https://github.com/marko-koljancic/solarxy/blob/v0.6.0/crates/solarxy-app/src/gui/renderer.rs).
 The tab variants are defined in

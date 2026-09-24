@@ -10,11 +10,11 @@ layouts, preferences), see [Interface](Interface).
 
 - [View modes and inspection modes](#view-modes-and-inspection-modes)
 - [Material overrides](#material-overrides)
-- [Material Inspector](#material-inspector)
+- [Material values](#material-values)
 - [Lighting](#lighting)
 - [Post-processing](#post-processing)
 - [Display overlays](#display-overlays)
-- [Mesh visibility](#mesh-visibility)
+- [Hiding things](#hiding-things)
 - [Camera and projection](#camera-and-projection)
 
 ## View modes and inspection modes
@@ -68,28 +68,14 @@ useful for inspecting form without texture noise. `Shift+M` cycles the full set;
 Overrides are stylized, not physical. While one is active the sidebar's
 **Material** sliders are disabled.
 
-## Material Inspector
+## Material values
 
-The Material Inspector (`Window → Material Inspector`) is a **view-only** panel
-for texture and PBR introspection. It has no keyboard shortcut by design - `M`
-and `Shift+M` are reserved for the override cycle - and selecting a material in
-it never changes what the viewport renders.
-
-It is a master/detail panel. The master list shows each material with a
-base-colour swatch, name, and a texture-presence indicator; the detail pane
-shows:
-
-- The **base colour** swatch and hex value (`Base color factor: #RRGGBB ×
-  Albedo` when an albedo texture is bound, otherwise just the factor).
-- A **scalar PBR grid** - Metallic, Roughness, Alpha mode (Opaque / Mask with
-  cutoff / Blend), and the Emissive factor when non-zero.
-- A row per bound **texture role** - Albedo, Normal, Metallic / Roughness,
-  Occlusion, Emissive - each with a 128×128 thumbnail, dimensions, and filename
-  (or `(embedded)`).
-- An **Open externally** button per texture, opening the source image in your
-  OS's default viewer. Disabled for embedded glTF textures.
-
-Thumbnails decode once per texture and cache until the model is swapped.
+The Material Inspector panel was retired in v0.10.0. A material is a node now,
+so its values are read and edited where every other node's are: select it and
+the parameter panel shows the base colour, the scalar properties and each
+bound texture role. The **Texture** panel shows the published output of an
+image network, and **Assets** with its preview shows the staged files
+themselves.
 
 ## Lighting
 
@@ -165,23 +151,23 @@ win on integrated GPUs - see
 
 ![Bounds display - whole model vs. per mesh](img/solarxy-bounds.png)
 
-Define your own background colours and gradients in the Preferences modal's
-**View** tab - they then appear in the `B` cycle and the Background menu.
+The backgrounds are the six the browser offers. The editor for backgrounds of
+your own was removed in v0.10.0, because the browser has no counterpart for it
+and a scene that named one still resolves to the gradient.
 
-## Mesh visibility
+## Hiding things
 
-Individual meshes can be hidden to cut through a dense or layered model:
+Right-click geometry in the viewport and choose **Hide**; the same entry reads
+**Show** when it is already hidden. Hiding is a parameter on the node that
+produced the object, so it survives a recook and travels with the scene rather
+than being a property of the view.
 
-| Action | Effect |
-| --- | --- |
-| `Shift+H` | Hide the mesh under the cursor |
-| `Alt+H` | Show all meshes again |
-| `/` | Isolate the mesh under the cursor - hide every other mesh |
-| Right-click a mesh | Context menu: Frame / Hide / Hide Others / Show All |
+The **Tree** panel lists the whole document and is the other place to find
+something and act on it.
 
-The **Outliner** panel lists every mesh and material with per-row visibility
-toggles and the same right-click actions; `View → Show All Meshes` (`Alt+H`)
-restores everything at once.
+The `Shift+H`, `Alt+H` and `/` gestures, and the Hide Others and Show All
+entries, were removed in v0.10.0 along with the Outliner: they acted on a flat
+mesh list belonging to a loaded file, and a document is a graph.
 
 ## Camera and projection
 

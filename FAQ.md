@@ -96,8 +96,8 @@ reference also lives at [Keyboard Shortcuts](Keyboard-Shortcuts).
 
 Yes. Open `Edit → Preferences… → Appearance`, switch between Ayu Mirage
 Dark and Ayu Mirage Light, click OK. The theme applies immediately - no
-restart. The pane toolbars, sidebar, dock, status bar, and review markers
-all reconfigure their palette in place. See
+restart. The pane menus, the dock, the panels and the review markers all
+reconfigure their palette in place. See
 [Interface → Preferences](Interface#preferences).
 
 ## Why is my Texel Density heatmap all red? <a id="texel-density-all-red"></a>

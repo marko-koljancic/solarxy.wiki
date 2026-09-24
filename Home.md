@@ -17,7 +17,7 @@ It is built for **3D artists, game developers, and pipeline engineers** who need
 
 The same Rust core powers three surfaces:
 
-- **`solarxy`** - the native GUI viewer (window, PBR rendering, sidebar, inspection overlays).
+- **`solarxy`** - the native desktop studio (node canvas, parameter panel, panels, PBR rendering, inspection overlays).
 - **`solarxy-cli`** - the terminal companion (the `analyze` [workspace](Terminal-Workspace) plus text and JSON export, `view` mode that launches the GUI, `--update`).
 - **[Solarxy Web](Solarxy-Web)** - the viewer, validator and review toolset in the browser on WebGPU, plus **node-based parametric modelling** with points, polylines and per-point attributes as of v0.8.0 (a public beta). Nothing to install; see [Solarxy Web](Solarxy-Web).
 
@@ -29,9 +29,9 @@ Native install channels (Homebrew Cask, winget, MSI) install the desktop binarie
 - **Four formats** - OBJ, STL, PLY, glTF/GLB (with embedded or external textures)
 - **Inspection modes** - Shaded, Material ID, UV Map (with overlap detection), Texel Density heatmap, Depth, Overdraw, AO Preview
 - **Material overrides** - Clay Light / Dark, Chrome (IBL-only), Silhouette
-- **Material Inspector** - view-only panel for per-material PBR values and texture thumbnails
-- **Review system** - `Shift+R` to enter, click any face to annotate, categorized markers (Info / Warning / Question / Change), persistent `.solarxy-review.json` sidecar
-- **Dockable panels** - rearrange the Viewport, Sidebar, Outliner, Properties, Review Panel, Console, and Material Inspector; layouts persist across launches
+- **Review system** - `Shift+R` to enter, click any geometry to annotate, categorized markers (Info / Warning / Question / Change); the notes live in the scene file and travel with it
+- **Node canvas and parameter panel** - author a scene on the desktop, not only open one
+- **Ten dockable panels** - viewport, nodes, properties, tree, review, assets, preview, texture, attributes and text, in six built-in arrangements or your own; the window comes back the way you left it
 - **Split viewport** - compare 3D and UV space side-by-side, with per-pane cameras and modes
 - **Validation overlay** - color-coded 3D visualization of model issues
 - **CI integration** - `solarxy-cli --mode analyze --paths '**/*.glb' --adapter github-actions` for asset-gate workflows; JUnit XML, SARIF, and Code Scanning compatible
@@ -64,7 +64,7 @@ solarxy-cli --mode analyze -m model.glb               # Analyze in the terminal
 solarxy-cli --mode analyze -m model.glb -f json       # Or pipe JSON into your tooling
 ```
 
-**Shortcuts to memorize first:** **W** (cycle view mode) · **H** (frame model) · **B** (cycle background) · **Tab** (toggle sidebar) · **`** (toggle console) · **Shift+R** (review mode) · **F11** (fullscreen) · **?** (show all shortcuts).
+**Shortcuts to memorize first:** **Tab** (add a node) · **Z** (frame the view) · **W** / **E** / **R** (move, rotate, scale) · **Shift+R** (review mode) · **`** (maximize the panel under the cursor) · **?** (show all shortcuts).
 
 ## Wiki navigation
 

@@ -4,11 +4,15 @@
 
 *New in v0.6.0.*
 
-The Review System lets you place spatially-anchored text annotations directly on
-a 3D model, organize them in a side panel, and save them to a
-`.solarxy-review.json` sidecar that travels with the asset. It is built for
-asset feedback rounds - an art director marks up a model, the artist receives
-the sidecar, fixes the flagged spots, and marks them complete.
+The Review System lets you place spatially-anchored text annotations directly
+on geometry, organize them in a side panel, and save them **inside the scene
+file**. It is built for asset feedback rounds: an art director marks up a
+scene, the artist opens the same `.slxy`, fixes the flagged spots, and marks
+them complete.
+
+Since v0.10.0 review works on any open scene on both shells, and the notes are
+part of the document rather than a file beside it. One `.slxy` carries the
+scene, its assets and the whole conversation, so there is one thing to send.
 
 Annotations anchor to the **geometry**, not to a fixed point in space: a marker
 follows the surface as you orbit the camera, and survives small edits to the
@@ -20,7 +24,7 @@ Solarxy flags it rather than silently moving it.
 - [Placing a marker](#placing-a-marker)
 - [Selecting and editing markers](#selecting-and-editing-markers)
 - [The Review Panel](#the-review-panel)
-- [Saving and the sidecar file](#saving-and-the-sidecar-file)
+- [Saving, and the sidecar](#saving-and-the-sidecar)
 - [Author attribution](#author-attribution)
 - [Anchor stability across re-exports](#anchor-stability-across-re-exports)
 - [Sidecar file format](#sidecar-file-format)
@@ -133,23 +137,28 @@ stacked - see [Interface → Dockable layout](Interface#dockable-layout).
 > the panel section and the editor button read "Complete" because that reads
 > better for an asset-review workflow.
 
-## Saving and the sidecar file
+## Saving, and the sidecar
 
-Annotations are saved to a **`.solarxy-review.json` sidecar** next to the model.
-For `dragon.glb` the sidecar is `dragon.solarxy-review.json`.
+Annotations are part of the document. **`Cmd/⌘+S` saves the scene and the
+notes with it**, and every change to a note is one undo step like any other
+edit. Autosave covers them too, so closing the window mid-review does not
+silently drop work.
 
-Save it with:
+### The sidecar, for the way in and the way out
 
-- **`Cmd/⌘+S`** while review mode is active, or
-- **Review → Save Review Notes** in the menu bar (enabled only when there are
-  unsaved changes).
+Before v0.10.0 the notes lived in a `.solarxy-review.json` file beside the
+model. That file is still read and written, from **Review → Import Review
+Notes...** and **Review → Export Review Notes...**, which is how notes made in
+an earlier release come forward and how they go to someone who is not opening
+the scene. The desktop has these because it has files to read and write; the
+browser has no counterpart.
 
-As a safety net, Solarxy also flushes unsaved annotations to the sidecar
-automatically when you quit the app - so closing the window mid-review never
-silently drops work. In-session saving stays manual.
+An import is one undo step. It resolves each note against the geometry on
+display; anything it cannot place is attached to the node instead and counted
+in the toast rather than dropped.
 
-To keep sidecars out of your binary-asset directories, override the location
-with `sidecar_dir` in `solarxy.toml`:
+To keep exported sidecars out of your binary-asset directories, override the
+location with `sidecar_dir` in `solarxy.toml`:
 
 ```toml
 [review]
