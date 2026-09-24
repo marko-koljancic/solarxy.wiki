@@ -6,6 +6,92 @@ To get notified of new releases, click **Watch → Custom → Releases** on the 
 
 This page is the **single source of truth for Solarxy's changelog**. There is no in-repo `CHANGELOG.md` - release-note authoring lives here.
 
+## v0.10.0 - The desktop studio (September 2026)
+
+The desktop application stops being a viewer that can open a scene and becomes
+the same studio the browser is. It has a node canvas, a parameter panel for
+every node, and the panels that go with them; you can build a scene in it,
+save it, and open it in the browser, or the other way round, and get the same
+document either way.
+
+That is the release in one line, and the rest of it follows from taking it
+seriously: if the two are one product, then a menu, a key or a panel that
+differs between them is a defect rather than a detail. Most of the work below
+is closing those.
+
+### The desktop becomes an authoring tool
+
+- **A node canvas.** Add nodes, wire them through typed ports, dive into a
+  container and come back, rename, bypass, set the display flag. The same
+  graph, drawn the same way, with the same node art the browser draws.
+- **A parameter panel** for every parameter type, with the tabs, the
+  expression lane and the precision drag the browser has.
+- **Five more panels**: the staged assets and a preview of one, the image
+  network's output, the attributes of what you are looking at, and every text
+  snippet in the document.
+- **The scene tree** replaces the Outliner and the Node Tree, and shares one
+  current context with the canvas, so a dive made in either is where the other
+  is looking.
+- **Authoring, end to end**: save and Save As, autosave with recovery after a
+  crash, an unsaved-changes guard in front of everything that would lose your
+  work, undo and redo, copy and paste, and nine worked sample scenes.
+
+### Review, and looking at things
+
+- **Review works on any scene**, not only beside a model file. The notes live
+  in the document, so one `.slxy` carries the scene, its assets and the whole
+  review conversation.
+- **A traced viewport pane.** Any pane can show the path tracer, converging
+  while the pane is still.
+- **Per-pane look**: exposure, tone mapping and the grade, per pane, so a split
+  view can compare two of them. The editor is modeless, one window per pane.
+- **A turntable export** writes an image sequence frame by frame.
+- **Seven bracketed menus per pane**, the browser's, covering view mode,
+  inspection, override, projection, camera, the standard views and display.
+
+### The two shells read the same
+
+- **The same menus.** Five global menus with the same entries in the same
+  order, four panel bars, and a viewport context menu of eleven.
+- **The same keys.** One binding table, three scopes resolved by where the
+  pointer is, and a shortcuts reference generated from that table on both
+  shells rather than typed.
+- **The same words.** Panel titles, filter labels, empty states and the
+  wording of a menu entry, held together by tests that read the other shell's
+  source rather than by anyone remembering.
+- **Two keys that did nothing now work in the browser.** The platform open key
+  was advertised in its File menu and bound to nothing. Delete and Backspace
+  deleted a selection but appeared in no menu and no reference.
+- **A first-run tour** on the desktop, the browser's three tours, replayable
+  from the Help menu.
+
+### Arrangements
+
+- **Six built-in arrangements** (Default, Modeling, Review, Technical, LookDev,
+  UV / Texturing) plus your own, saved by name. Switching one moves panels and
+  never touches the document.
+- **A new installation opens looking like the browser**: three panels, with
+  every other one a toggle away.
+
+### Behind it
+
+- **The context vocabulary takes the field's names**: object, geometry,
+  material and image networks. Scenes saved before this release open and are
+  migrated on the way in, with nothing lost.
+- **The interface derivation has one implementation.** How a node and its
+  parameters are presented is decided once, in Rust, and read by both shells.
+- **The scene file is at schema 2**, and every scene the previous releases
+  wrote still opens.
+
+### Removed
+
+- The Sidebar, the Console, the status bar, the update dialog, fullscreen, and
+  the custom-background editor. Each was a desktop surface the browser has no
+  counterpart for; what they carried lives in the per-pane menus, the
+  preferences modal, or the terminal log.
+- `--mode preferences` and `--mode docs` were already gone; preferences are in
+  the GUI dialog and the documentation is this wiki.
+
 ## v0.9.0 - Path-traced rendering (September 2026)
 
 Solarxy grows a second renderer. The viewport draws each pixel once and

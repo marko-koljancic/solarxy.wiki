@@ -2,249 +2,159 @@
 
 # Interface
 
-The Solarxy GUI is built from a menu bar along the top, a dockable workspace of
-panels around a central viewport, pane toolbars floating on the viewport
-itself, and a status bar along the bottom. This page covers every chrome
-region. For what you do to the model once it is loaded - shading, UV,
-wireframe, mesh visibility, lighting, post-processing - see
+The Solarxy desktop application is built from a menu bar along the top, a
+dockable workspace of panels around a central viewport, and bracketed menus
+floating on the viewport itself. It is the same interface [Solarxy
+Web](Solarxy-Web) presents: the same menus, the same panels, the same keys.
+Where one describes something the other does too, and a difference between
+them is a defect rather than a detail.
+
+This page covers every chrome region. For what you do to a model once it is
+loaded - shading, UV, wireframe, lighting, post-processing - see
 [Inspection](Inspection).
 
 - [Menu bar](#menu-bar)
-- [Pane toolbars](#pane-toolbars)
-- [Sidebar](#sidebar)
-- [Dockable layout](#dockable-layout)
-- [Status bar](#status-bar)
-- [Viewport layouts (split view)](#viewport-layouts-split-view)
-- [Loading scenes, models and HDRIs](#loading-scenes-models-and-hdris)
-- [Console, toasts, and modals](#console-toasts-and-modals)
+- [Panels](#panels)
+- [Panel menu bars](#panel-menu-bars)
+- [Pane menus](#pane-menus)
+- [Arrangements](#arrangements)
+- [Viewport layouts](#viewport-layouts)
+- [Opening scenes, models and HDRIs](#opening-scenes-models-and-hdris)
+- [Toasts and modals](#toasts-and-modals)
 - [Preferences](#preferences)
 
 ## Menu bar
 
-The menu bar has eight top-level menus. Toggle the whole bar with `F10`.
+Five menus, and the bar cannot be hidden.
 
 | Menu | Contents |
-| --- | --- |
-| **File** | Open… (`Ctrl/⌘+O`) for scenes and models alike, Import HDRI… (`Ctrl/⌘+Shift+O`), Recent Files, Close, Quit. |
-| **Edit** | Preferences… (`Ctrl/⌘+,`), **Save View Settings as Default** - persists the current display / rendering / lighting state as the launch default. |
-| **Render** | Shading, Inspection, and Material Override submenus; Tone Mapping; Bloom and SSAO toggles; a Lighting submenu (IBL Mode, Lock Lights); Background; Save Screenshot… (`C`). |
-| **Review** | Review Mode (`Shift+R`), Show Markers, Save Review Notes (`Ctrl/⌘+S`). The menu label turns amber (`● Review`) while review mode is active. See [Review System](Review-System). |
-| **View** | Projection, Turntable, Link Cameras (in split view); a Show submenu (Grid, Axis Gizmo, Local Axes, Validation Overlay, Normals, UV Overlay, Bounds, Wireframe Weight); Show All Meshes. |
-| **Layout** | Single (`F1`), Split Vertical (`F2`), Split Horizontal (`F3`), Quad (`F4`), Three-Left-Big (`F5`); Save Layout, Restore Saved Layout, Reset Layout to Default. |
-| **Window** | Panel-visibility toggles - Viewport (`Ctrl/⌘+1`), Sidebar (`Tab`), Outliner, Node Tree, Properties, Review Panel, Material Inspector, Console (`` ` ``), Status Bar, Menu Bar (`F10`). |
-| **Help** | Solarxy Wiki, Keyboard Shortcuts (`?`), Check for Updates…, About Solarxy. |
+|---|---|
+| **File** | New Scene, Open Scene..., Recent Files, Sample Scenes, Save Scene, Save Scene As..., Export, Quit. |
+| **Edit** | Undo, Redo, Cut, Copy, Paste, Duplicate, Toggle Bypass, Set Display Flag, Delete Selection, Preferences... |
+| **Desks** | The six built-in arrangements, your own saved ones, Save Current As..., Delete Desk, and a toggle per panel. |
+| **Review** | Review Mode, Review Panel, Show Markers, Import Review Notes..., Export Review Notes... |
+| **Help** | Keyboard Shortcuts, Take a Tour, Wiki, About Solarxy. |
 
-Per-pane controls in the **Render** and **View** menus (Shading, Inspection,
-Material Override, Background, Projection) act on the **active pane** - the one
-the cursor last selected.
+Two rules govern every entry. **A shortcut shown beside an entry is read from
+the binding table**, never typed beside it, so an entry cannot advertise a key
+that does nothing. **An entry that cannot act is drawn greyed with its reason
+on hover**, never dropped, so a menu's shape does not change as the scene
+does.
 
-![The eight-entry menu bar](img/solarxy-menu-bar.png)
+`Help > Take a Tour` opens a submenu of three guided tours - Overview,
+Modeling Basics, Review Workflow - each replaying from its first step. The
+Overview is offered once, unasked, on a first run.
 
-## Pane toolbars
+## Panels
 
-Each 3D pane carries a set of small bracketed text labels that float directly on
-the scene - a 3ds Max-style viewport menu. They are the fastest way to change
-**just that pane**:
+Ten panels, all dockable: drag a tab between leaves to re-dock, or out of the
+window to float it.
 
-- `[ Scene 3D ]` - switch the pane between the 3D scene and UV Map view.
-- `[ Shaded ]` - the effective display mode. Its dropdown nests the Inspection
-  modes and Material Override.
-- `[ Perspective ]` - projection, with Overlays and Background as nested
-  submenus.
+| Panel | What it is |
+|---|---|
+| **Viewport** | The 3D view. Pinned: it cannot be closed or floated, and there is no toggle for it because there is nothing to bring back. |
+| **Nodes** | The node canvas. Add, wire, rename, bypass, dive into a container and come back. It can also read the same graph as a list of rows. |
+| **Properties** | The parameter panel for the node you are looking at. Can be pinned to a node, and can float as a second window. |
+| **Tree** | The whole document as an outline, with search, fold-all and reveal. Shares one current context with the canvas. |
+| **Review** | The annotations on the open scene, in three sections, with filters and a per-note editor. |
+| **Assets** | One tile per staged file, by kind, with thumbnails. |
+| **Preview** | One asset, shown on its own: an image flat, a model in three dimensions. |
+| **Texture** | The published output of the open image network. |
+| **Attributes** | The attributes of the geometry you are watching, as a paged table. |
+| **Text** | Every text snippet in the document, with an editor. |
 
-A UV pane shows `[ UV Map ]` and `[ Display ]` labels instead. Labels are bare
-text until you hover them, when they pick up the amber accent.
+A panel closed from its tab or from the Desks menu reopens beside the
+neighbour it belongs with rather than wherever the dock happens to append.
 
-![Pane toolbar labels](img/solarxy-pane-toolbar.png)
+## Panel menu bars
 
-## Sidebar
+Four panels carry a menu bar of their own, drawn across the top of the panel
+and moving with it wherever it is docked or floated.
 
-`Tab` toggles the Sidebar. It is the canonical surface for **scene-global**
-display, post-processing, and material settings - three collapsible groups:
+| Panel | Menus |
+|---|---|
+| **Nodes** | **Add** (search, then one submenu per node category present in this context) and **View** (grid, snap, minimap, controls, connection style, auto-layout, node info, fit, maximize). |
+| **Properties** | **Node** (info, copy path, bypass, display flag), **Params** (reset all, reset the current tab) and **View** (pin, float, maximize). |
+| **Viewport** | **View** (fit, pane layout, gizmo orientation, playbar, environment, screenshot, turntable, maximize). |
+| **Text** | **File** (new snippet, delete snippet) and **View** (language, maximize). |
 
-| Group | Default | Controls |
-| --- | --- | --- |
-| **Display** | Open | Lock Lights (`Shift+L`), Turntable (`V`) with an RPM slider when active. |
-| **Post-Processing** | Open | Bloom (`Shift+D`), SSAO (`Shift+O`), Tone Map (`Shift+T`), Exposure slider (`E` / `Shift+E`). |
-| **Material** | Closed | Roughness Scale and Metallic Scale sliders, plus Reset. Disabled while a material override is active. |
+Every one of them ends with `Maximize Panel`, which is a toggle; Escape also
+restores.
 
-Per-pane view controls live on the [pane toolbars](#pane-toolbars); validation
-and HDRI details live in the [Properties](#dockable-layout) panel. Every sidebar
-control is also bound to a keyboard shortcut - you can drive Solarxy from either
-surface.
+## Pane menus
 
-![The sidebar groups](img/solarxy-sidebar-groups.png)
+Each 3D pane carries seven bracketed labels floating directly on the scene,
+each showing that pane's current value so a split view can be read at a
+glance.
 
-## Dockable layout
+| Label | What it sets |
+|---|---|
+| **View mode** | Shaded, Shaded + Wire, Wireframe, Ghosted, and Path Traced where the device can trace. |
+| **Inspect** | Shaded, Material ID, Texel Density, Depth, Overdraw, AO Preview. |
+| **Override** | Textured, Clay Light, Clay Dark, Chrome, Silhouette. |
+| **Persp / Ortho** | The projection. |
+| **Camera** | Free view, look through a camera node, lock the camera to the view, bookmarks, create a camera from the view. |
+| **Views** | Fit view and the six standard views. |
+| **Display** | The per-pane look, grid, axes, light markers, validation overlay, turntable and its speed, normals, bounds, wireframe weight, background, and the UV layout. |
 
-```mermaid
-flowchart LR
-    classDef auto fill:#1F2430,stroke:#78A0EE,color:#78A0EE
-    classDef manual fill:#1F2430,stroke:#FFC44C,color:#FFC44C
-    classDef def fill:#1F2430,stroke:#5C6773,color:#CCCAC2
-    classDef active fill:#33415E,stroke:#FFC44C,color:#FFC44C
+A UV pane collapses to two labels and a live overlap readout.
 
-    DEF[default_dock_state]:::def
-    LAST[last_layout_json<br/>auto, on quit]:::auto
-    SAVED[saved_layout_json<br/>manual, Save Layout]:::manual
-    ACTIVE[Active layout<br/>in memory]:::active
+## Arrangements
 
-    DEF -->|first launch| ACTIVE
-    LAST -->|next launch restore| ACTIVE
-    ACTIVE -->|on quit| LAST
-    ACTIVE -->|Save Layout| SAVED
-    SAVED -->|Restore Saved Layout| ACTIVE
-    ACTIVE -->|Reset Layout to Default| DEF
-```
+The **Desks** menu carries six built-in arrangements - Default, Modeling,
+Review, Technical, LookDev, UV / Texturing - and any you save yourself with
+`Save Current As...`. An arrangement is interface state and nothing else:
+switching one moves panels around and never touches the document.
 
-*The three persisted layout states (default, last, saved) and the three menu actions that move between them.*
+A new installation opens in Default, which mounts three panels; every other
+panel is one toggle away. The window comes back the way you left it, because
+the arrangement is written when you quit.
 
-The viewport and every panel live as tabs in a single dockable workspace.
-**Drag a tab by its title** to dock it against a different edge, split a region,
-stack it with another tab, or tear it out into a floating window.
+## Viewport layouts
 
-Eight tabs:
+`F1` single, `F2` vertical split, `F3` horizontal split, `F4` quad, `F5`
+three-left-big. Each pane keeps its own camera, inspection mode, display
+settings and background; the active pane is the one the cursor is over.
 
-| Tab | Contents |
-| --- | --- |
-| **Viewport** | The 3D scene. Special: it never floats and is transparent so the wgpu surface shows through. It can be closed and reopened from `Window → Viewport` (`Ctrl/⌘+1`). |
-| **Sidebar** | The collapsible-groups panel described above. |
-| **Outliner** | Mesh and Material lists - per-row hide toggles, right-click actions, click a row to frame it. |
-| **Node Tree** | A read-only outline of an open scene's graph - see [Opening Scenes On The Desktop](Opening-Scenes-On-The-Desktop). Shares the Outliner's leaf, because the two answer the same question about different sources. |
-| **Properties** | Model, HDRI, and Validation sections. Clicking a validation row flies the active camera to the affected mesh. |
-| **Review Panel** | The annotation browser - see [Review System](Review-System). |
-| **Material Inspector** | View-only per-material PBR introspection - see [Inspection → Material Inspector](Inspection#material-inspector). Shows a placeholder until a model is loaded. |
-| **Console** | The docked log viewer - see [Console, toasts, and modals](#console-toasts-and-modals). |
+## Opening scenes, models and HDRIs
 
-Every panel ships in the default layout, so discoverability *is* the layout -
-no panel pops open on model load. The live arrangement is auto-saved on quit and
-restored next launch.
+Drop a file on the window, or use `File > Open Scene...`. A `.slxy` scene
+opens as the document; a model file is opened as a one-node document, so what
+you get is a scene either way. See [Opening Scenes On The
+Desktop](Opening-Scenes-On-The-Desktop).
 
-| Layout menu entry | What it does |
-| --- | --- |
-| **Save Layout** | Snapshot the current arrangement into a saved slot. |
-| **Restore Saved Layout** | Replay that snapshot. Greyed out until you've saved one. |
-| **Reset Layout to Default** | Rebuild the default arrangement without touching either saved or auto-saved blob - the escape hatch when a layout gets wedged. |
+An HDRI is loaded from the viewport's `View > Environment...`, which also
+carries the image-based lighting mode, the rotation and the intensity.
 
-If a persisted layout fails to load (for example after an upgrade adds a new
-tab), Solarxy logs a debug line and silently falls back to the default - your
-data is safe, only the arrangement resets.
+## Toasts and modals
 
-![The dockable workspace](img/solarxy-dock-layout.png)
+Short-lived messages appear as toasts in the corner. There is no docked log
+viewer; the full log goes to the terminal, where `RUST_LOG=solarxy=debug`
+turns up the detail.
 
-## Status bar
-
-A single-line status bar runs along the bottom of the window (toggle it from
-`Window → Status Bar`). It shows the loaded file and format, validation counts,
-the review badge, the active-pane label, frame time / fps, and the GPU backend.
-It collapses gracefully on narrow windows.
-
-## Viewport layouts (split view)
-
-Five viewport layouts, switchable from the **Layout** menu or `F1`-`F5`:
-
-| Key | Layout |
-| --- | --- |
-| `F1` | Single |
-| `F2` | Split Vertical (two panes, side by side) |
-| `F3` | Split Horizontal (two panes, stacked) |
-| `F4` | Quad (2×2) |
-| `F5` | Three-Left-Big (one large pane, three small) |
-
-Each pane has its own camera, inspection mode, display settings, and background.
-The **active pane** follows the cursor. Switch any pane between the 3D scene and
-UV Map view with `3` (or its `[ Scene 3D ]` toolbar label) - a common setup is
-one pane on the model and one on its UV layout.
-
-`Ctrl/⌘+L` toggles **camera linking** so panes orbit together; `Shift+L` is
-**Lock Lights**, which freezes the 3-light rig relative to the model instead of
-the camera.
-
-![Split viewport - 3D and UV side by side](img/solarxy-view-split-3d.png)
-
-![The same model with the UV pane focused](img/solarxy-view-split-UV.png)
-
-![Quad layout](img/solarxy-layout-quad.png)
-
-![Three-Left-Big layout](img/solarxy-layout-three-left-big.png)
-
-## Loading scenes, models and HDRIs
-
-Four ways to load:
-
-1. **Drag and drop** onto the window - scenes (`.slxy`), models (`.obj`, `.stl`,
-   `.ply`, `.gltf`, `.glb`) and HDRIs (`.hdr`, `.exr`) all work; the extension
-   decides which path it takes.
-2. **File menu** - Open… (`Ctrl/⌘+O`) or Import HDRI… (`Ctrl/⌘+Shift+O`),
-   via a native file picker. The Open dialog's first filter lists scenes and
-   models together, because when you press Open you know what you have.
-3. **Recent Files** - `File → Recent Files` lists the 10 most recent; the stored
-   history is capped by `ui.max_recent_files` (default 20).
-4. **CLI flag** - `solarxy -m path/to/model.obj` opens the file at launch.
-
-![An empty viewer waiting for a model](img/solarxy-viewer-empty.png)
-
-UV Map view (press `3` or pick "UV Map") shows the texture-space layout with
-selectable backgrounds:
-
-![UV Map view with a checker background](img/solarxy-uv-checker.png)
-
-## Console, toasts, and modals
-
-**Console** - `` ` `` toggles the docked log viewer. It is backed by `tracing`:
-filter by ERROR / WARN / INFO / DEBUG, substring-search the message column, and
-right-click any line to copy it. Default capture is `solarxy=trace`.
-
-**Toasts** - transient status messages (screenshot saved, HDRI loaded,
-validation summary) stack bottom-centre. The queue caps at five; the oldest drops
-on overflow.
-
-**Modals** are draggable and dismiss with `Esc`:
-
-- **Preferences** (`Ctrl/⌘+,`) - see [Preferences](#preferences).
-- **Update** - appears when `Help → Check for Updates…` finds a newer release;
-  its action button is platform-aware.
-- **Keyboard Shortcuts** (`?`) - a read-only reference; see
-  [Keyboard Shortcuts](Keyboard-Shortcuts).
-- **About Solarxy** - version and project info.
-- **Screenshot review** - opens when you press `C`. It shows a downscaled
-  preview; nothing is written to disk until you choose a path with **Save As…**.
-
-> **`Esc` does not quit the app.** It dismisses the topmost open modal. To exit,
-> close the window or use `File → Quit`.
-
-Live frame time and fps are shown in the [status bar](#status-bar), not a
-floating overlay.
+The modals are About, Preferences, Keyboard Shortcuts, Environment, the
+screenshot and still-render dialogs, the turntable export, the per-pane look
+editor, and the two that protect your work: the unsaved-changes guard and the
+recovery prompt after a crash.
 
 ## Preferences
 
-Solarxy persists settings in a per-user `config.toml`. Three edit surfaces each
-own a different slice:
+Two surfaces, each authoritative for a different slice.
 
-### 1. Sidebar + `Edit → Save View Settings as Default`
+### The Preferences modal - `Edit → Preferences…` (`Ctrl/⌘+,`)
 
-Tune display, post-processing, and material settings live in the sidebar (and
-via keyboard shortcuts), then choose **Edit → Save View Settings as Default** to
-persist the current state as the launch default.
+Startup fields (window size, multisampling), the theme, the default
+background, which parts of the interface start visible, the post-processing
+defaults, the traced preview's filter, and how many recent files to keep.
 
-### 2. The Preferences modal - `Edit → Preferences…` (`Ctrl/⌘+,`)
+Live per-pane settings are not edited here: they are the pane's own menus,
+and nothing writes them back as defaults.
 
-A five-tab modal with `OK` / `Cancel` / `Reset to defaults` (the reset affects
-only the active tab); `Esc` cancels.
-
-| Tab | Settings |
-| --- | --- |
-| **Startup** | Window width (640-7680 px), window height (480-4320 px), MSAA (1× / 2× / 4×). Window size and MSAA take effect on next launch. Also shows the config file path with an **Open config file** button. |
-| **Appearance** | Theme - Ayu Mirage Dark or Ayu Mirage Light. Applies immediately on `OK`. |
-| **View** | The default background, plus a manager for your custom backgrounds (add / edit / delete solid or gradient backgrounds). |
-| **Interface** | Status bar visible at launch, recent-files capacity (cap 50), and the **Reviewer name** written onto new review annotations. |
-| **Updater** | Check for updates on launch, and the release channel (Stable or Prerelease). |
-
-### 3. Direct TOML editing
+### Direct TOML editing
 
 Open `config.toml` from the Startup tab's **Open config file** button and edit
-it in any text editor. The full file schema, every section, and its location on
-each OS are documented on the [Configuration](Configuration#user-preferences-configtoml)
-page.
+it in any text editor. The full file schema, every section, and its location
+on each OS are documented on the
+[Configuration](Configuration#user-preferences-configtoml) page.
 
 **See also:** [Inspection](Inspection) · [Keyboard Shortcuts](Keyboard-Shortcuts) · [Configuration](Configuration) · [Review System](Review-System) · [User Guide](User-Guide)

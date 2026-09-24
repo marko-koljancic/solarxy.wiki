@@ -1,111 +1,82 @@
 ← [Home](Home)
 
-Since v0.8.2 the desktop application opens `.slxy` scene files. A scene authored in Solarxy Web
-opens on the desktop and renders identically: the same geometry, the same materials, the same
-lighting.
+# Scenes on the desktop
 
-This is **viewing and inspection, not editing**. The desktop has no node canvas. What it gains is
-the ability to be handed a scene by somebody else and to look at it properly, with the full desktop
-toolkit of inspection modes, split viewports and review.
+Since v0.8.2 the desktop application opens `.slxy` scene files. Since v0.10.0
+it authors them too: it has a node canvas, a parameter panel and the panels
+that go with them, and it saves. A scene crosses between the desktop and
+[Solarxy Web](Solarxy-Web) in either direction and is the same document on
+both, with the same geometry, materials, lighting and validation.
 
 ## Table of contents
 
 - [Opening one](#opening-one)
 - [What you get](#what-you-get)
-- [The Node Tree](#the-node-tree)
+- [Saving](#saving)
 - [What comes back with the scene](#what-comes-back-with-the-scene)
-- [What the desktop cannot do](#what-the-desktop-cannot-do)
-- [Scenes and models are mutually exclusive](#scenes-and-models-are-mutually-exclusive)
+- [Models are scenes too](#models-are-scenes-too)
 
 ## Opening one
 
-**File > Open...** (`Ctrl/⌘+O`), or drag the file onto the window. The Open dialog's first filter
-lists scenes and models together, because when you press Open you know what you have; there is no
-separate command for each.
+**File > Open Scene...** (`Ctrl/⌘+O`), or drag the file onto the window. The
+Open dialog's first filter lists scenes and models together, because when you
+press Open you know what you have; there is no separate command for each.
+`File > Sample Scenes` opens nine worked examples whose note nodes explain
+each workflow in place.
 
-A scene is loaded into a fresh engine rather than into the live one. If the file fails the schema
-gate or the integrity check, whatever you already had open is left untouched and you get an error
-toast naming the file and the reason. A scene that opens with missing assets loads anyway, and one
-toast reports how many warnings it produced.
+A scene is loaded into a fresh engine rather than into the live one. If the
+file fails the schema gate or the integrity check, whatever you already had
+open is left untouched and you get an error toast naming the file and the
+reason. A scene that opens with missing assets loads anyway, and one toast
+reports how many warnings it produced.
+
+Opening anything while you have unsaved changes asks first. That guard covers
+`Open Scene`, `New Scene` and the samples, as well as quitting.
 
 ## What you get
 
-Once a scene is open, the desktop renders it through the same renderer the web shell uses, and
-these panels are sourced from it:
+The whole document, in the same panels the browser uses: the node canvas for
+the graph, the parameter panel for whichever node you select, the scene tree
+for the document as an outline, and the assets, texture, attributes and text
+panels for what the scene carries. The viewport renders it with the full
+desktop toolkit - the inspection modes, split viewports, per-pane look, and a
+path-traced pane.
 
-| Panel | With a scene open |
-|---|---|
-| **Viewport** | The cooked scene, with every node type, material and light |
-| **Node Tree** | A read-only outline of the document's graph |
-| **Outliner** | The scene's objects |
-| **Properties** | Object, mesh, material and instance counts, and bounds |
-| **Material Inspector** | An empty state, since it reads a loaded file model |
+## Saving
 
-The viewport tools all work as they always have: the inspection modes, wireframe and normals,
-UV layout, split viewports, and the camera controls. See [Inspection](Inspection) and
-[Interface](Interface).
+`Ctrl/⌘+S` saves to the file the document came from; **Save Scene As...**
+writes a new one. Both produce one self-contained `.slxy` carrying the scene,
+its embedded assets and its review notes.
 
-Properties shows an **Instances** row when something in the scene is placed more than once, which
-is how you tell an instanced scatter from a baked one at a glance. See
-[Bake Versus Instance](Bake-Versus-Instance).
-
-## The Node Tree
-
-The desktop has no node canvas, so the Node Tree panel is the only place you can see what produced
-the geometry in the viewport. It lists every context from the root down, with node names, type ids,
-the display flag and the bypass state.
-
-Two ways to move through it, both the same gestures the web shell uses:
-
-- A **twisty** expands a container's children in place.
-- **Double-clicking** a container dives into it, so the panel shows that context alone with a
-  breadcrumb back out.
-
-It is a viewer, not an editor: no creation, no rewiring, no renaming, no parameter edits. The one
-thing it writes is the selection, and selecting a node there selects it everywhere.
+A native document knows its own path, so Save and Save As are two commands
+here where the browser has one. Autosave runs in the background and offers to
+restore your work if the application stops unexpectedly.
 
 ## What comes back with the scene
 
-A `.slxy` carries more than its graph, and the desktop restores what it can:
+Everything the file carries: the graph and every parameter, the embedded
+assets, the environment, the per-pane cameras and their look, the canvas
+viewports, the scene's description and identifier, and the review
+conversation. Save it again and all of it is still there.
 
-- **The cameras** the scene was saved with, adopted into the panes.
-- **Per-pane display settings**, with two deliberate exceptions. A material override and an active
-  turntable are session state, so a reopened scene starts Textured and still whatever it was saved
-  mid-inspection as. The web shell applies the same rule.
-- **The environment.** If the scene has an [Environment](Scene-Environment) node, that node is the
-  environment and the sidecar's HDRI is ignored. If it does not, the sidecar's HDRI is loaded, so
-  scenes authored before the Environment node existed still light correctly.
+Scenes written before v0.10.0 renamed the contexts are migrated on the way in,
+with nothing lost and no warning.
 
-## What the desktop cannot do
+## Models are scenes too
 
-Stated plainly, because the boundary matters more than the feature list:
+Opening a model file - OBJ, STL, PLY, glTF or GLB - builds a one-node document
+around it, which is the same thing the command line does. So there is one kind
+of open document rather than two, and a model you dropped can be wired into,
+added to and saved as a scene like anything else.
 
-- **No editing.** No node canvas, no parameter panel for graph nodes, no adding or wiring nodes.
-- **No saving a scene.** The desktop opens `.slxy` files; it does not write them. Author on the
-  web, review on the desktop.
-- **No review annotations on a scene.** In-scene review is a web-shell feature. The desktop's
-  Review panel is for the file-model workflow described in [Review System](Review-System).
-- **No authoring, though the shot is authored.** The still renders the scene you opened, taking
-  its size, engine, samples, bounces, denoise setting and camera from that scene's `render`
-  node, so the materials, lights and camera you authored are all honoured. A loaded model on
-  its own renders too, at the defaults, through the same one-node document the command line
-  builds for it. What is missing is the node canvas to author or change any of it here.
-
-The desktop node canvas is a later release. This one gives the desktop the engine, not an editor.
-
-## Scenes and models are mutually exclusive
-
-The desktop holds either a scene or a loaded file model, never both. Opening a scene closes any
-open model first, which also flushes unsaved review notes on that model, and opening a model closes
-any open scene.
-
-That is why the Material Inspector shows an empty state with a scene open: it is keyed to a file
-model's material list, and a scene does not have one.
+`solarxy --model <path>` still opens a model directly and frames the camera on
+it.
 
 ## Where to go next
 
-- [Solarxy Web](Solarxy-Web) for authoring the scenes this page opens.
-- [Interface](Interface) for the desktop shell's panels, docking and preferences.
-- [Inspection](Inspection) for the view modes that work on an open scene.
-- [Path-traced rendering](Path-Traced-Rendering) for what the desktop's still render is doing, and
-  which surface to reach for when it is not enough.
+- [Interface](Interface) for the panels, menus and arrangements.
+- [Your first scene](Tutorial-Your-First-Scene) for building one from nothing.
+- [Inspection](Inspection) for the view modes.
+- [Review System](Review-System) for annotating a scene.
+- [Path-traced rendering](Path-Traced-Rendering) for what a still is doing and
+  which surface to reach for when the viewport is not enough.
