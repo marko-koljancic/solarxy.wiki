@@ -66,7 +66,7 @@ curl -LO https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/
 ```
 
 The file is about 4 MB. Other good models in the same repo: `FlightHelmet`
-(multi-mesh, external textures - good for the Outliner), `BoomBox` (clean PBR
+(multi-mesh, external textures - good for the scene tree), `BoomBox` (clean PBR
 showcase), `Sponza` (a stress test for scale).
 
 ## 3. Open the model
@@ -75,10 +75,9 @@ showcase), `Sponza` (a stress test for scale).
 solarxy -m DamagedHelmet.glb
 ```
 
-The viewer launches, frames the model automatically, and lights it with the
-default 3-light rig. The bottom **status bar** shows the filename, format,
-validation counts, ms/fps, and the GPU backend Solarxy chose (Vulkan / Metal /
-DirectX 12).
+Solarxy launches, frames the model automatically, and lights it with the
+default 3-light rig. Opening a model builds a one-node scene around it, so what
+you have is a document you can add to and save, not just a picture.
 
 ![Damaged Helmet just loaded](img/quickstart-loaded.png)
 
@@ -127,20 +126,24 @@ The marker stays anchored to that exact triangle as you orbit the camera.
 
 To exit review mode, press `Shift+R` again or hit `Esc`.
 
-## 6. Save the sidecar
+## 6. Save it
 
-Press **`Cmd/⌘+S`** while review mode is still active. Solarxy writes a
-`.solarxy-review.json` file next to the model:
+Press **`Cmd/⌘+S`**. Solarxy writes one `.slxy` scene file carrying the model,
+its textures and your annotation together:
 
 ```
-DamagedHelmet.glb                   <- the model
-DamagedHelmet.solarxy-review.json   <- the sidecar with your marker
+DamagedHelmet.glb     <- what you started from
+DamagedHelmet.slxy    <- the scene, with the model and your marker inside it
 ```
 
-The sidecar is plain JSON and is meant to be checked into Git alongside the
-asset. See
+One file is the whole thing, so there is one thing to send. Open it in
+[Solarxy Web](Solarxy-Web) and the marker is in the same place.
+
+To hand notes to someone who is not opening the scene, or to bring in notes
+made before v0.10.0, use **Review → Export Review Notes...** and **Import
+Review Notes...**, which write and read the older sidecar format. See
 [Review System → Sidecar file format](Review-System#sidecar-file-format) for
-the full schema, and
+the schema, and
 [Review System → Anchor stability](Review-System#anchor-stability-across-re-exports)
 for the contract that lets markers survive a re-export.
 

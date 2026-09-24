@@ -8,7 +8,7 @@ live in different places:
 | File | Scope | Lives in | Edited by |
 | --- | --- | --- | --- |
 | `solarxy.toml` | **Per-project policy** - validation rules, triangle budgets, filename classification, review sidecar location | Your repository (checked into version control) | Hand-written; shared by the whole team |
-| `config.toml` | **Per-user preferences** - window size, theme, default view settings, recent files, dock layout | A per-OS application-data directory | The GUI (sidebar + Preferences modal); hand-editing optional |
+| `config.toml` | **Per-user preferences** - window size, theme, startup defaults, recent files, dock layout and saved arrangements | A per-OS application-data directory | The Preferences modal; hand-editing optional |
 
 - [Project configuration: `solarxy.toml`](#project-configuration-solarxytoml)
   - [Discovery order](#discovery-order)
@@ -169,7 +169,7 @@ sidecar_dir = ".solarxy"
 | `thresholds.flipped_normal_dot` | float | `-0.5` | Dot-product cutoff for the `flipped_normals` check - a triangle is flagged when its averaged vertex normal dots below this value against the geometric (winding-derived) normal. |
 | **`[[filenames.rules]]`** | array of tables | empty | Ordered regex rules. Each rule has `pattern` (a regex matched against the **filename only**, not the full path) and `category` (`hero`, `prop`, `environment`, or `default`). First match wins. |
 | **`[review]`** | table | - | Project-level [Review System](Review-System) settings. |
-| `review.sidecar_dir` | string | (none) | Override directory for `.solarxy-review.json` sidecars. A relative path resolves against the model's parent directory; an absolute path is used as-is. When unset, sidecars sit next to their model. |
+| `review.sidecar_dir` | string | (none) | Override directory for an **exported** `.solarxy-review.json` sidecar. Notes themselves live in the scene file; the sidecar is the import and export path. A relative path resolves against the model's parent directory; an absolute path is used as-is. |
 
 ### Strict parsing
 
@@ -210,16 +210,19 @@ The Preferences modal's **Startup** tab displays the exact path and has an
 
 ### How to edit it
 
-Three surfaces write to `config.toml`, each authoritative for a different slice
+Two surfaces write to `config.toml`, each authoritative for a different slice
 (see the [Interface](Interface#preferences) page for the full breakdown):
 
-1. **The sidebar + `Edit → Save View Settings as Default`.** Tune display,
-   rendering, post-processing and lighting live, then persist the current state
-   as the launch default from the Edit menu.
-2. **The Preferences modal** (`Edit → Preferences…`, `Ctrl/⌘+,`) - startup-only
-   fields (window size, MSAA), the theme, custom backgrounds, the reviewer name,
-   recent-files capacity, and updater behaviour.
-3. **Direct TOML editing** - open the file from the Preferences modal's Startup
+1. **The Preferences modal** (`Edit → Preferences…`, `Ctrl/⌘+,`) - startup-only
+   fields (window size, multisampling), the theme, the default background,
+   which parts of the interface start visible, the post-processing defaults,
+   the traced preview filter, the reviewer name, and recent-files capacity.
+
+   Live per-pane settings are not written back as defaults. The Sidebar and
+   its `Save View Settings as Default` entry were removed in v0.10.0, along
+   with the updater dialog; what they carried lives in the pane menus or in
+   this modal.
+2. **Direct TOML editing** - open the file from the Preferences modal's Startup
    tab and edit it in any text editor.
 
 ### config.toml section reference

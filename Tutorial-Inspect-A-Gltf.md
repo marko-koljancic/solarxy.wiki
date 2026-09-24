@@ -5,7 +5,7 @@
 You're an artist who just received a glTF asset from a vendor and you need to
 QA it before passing it down your real-time pipeline. This tutorial walks you
 through the full inspection toolkit - every shading and inspection mode, the
-wireframe overlay, mesh isolation from the Outliner, and the terminal
+wireframe overlay, hiding what you are not looking at, and the terminal
 workspace for the structural validation report.
 
 By the end you'll know which inspection mode to reach for given a specific
@@ -18,7 +18,7 @@ anything layered that shouldn't be?").
 - [Step 1: Open the asset and frame it](#step-1-open-the-asset-and-frame-it)
 - [Step 2: Cycle the inspection modes](#step-2-cycle-the-inspection-modes)
 - [Step 3: Pull a wireframe pass](#step-3-pull-a-wireframe-pass)
-- [Step 4: Isolate meshes from the Outliner](#step-4-isolate-meshes-from-the-outliner)
+- [Step 4: Hide what you are not looking at](#step-4-hide-what-you-are-not-looking-at)
 - [Step 5: Run Analyze for the structural report](#step-5-run-analyze-for-the-structural-report)
 - [Verify](#verify)
 - [What you learned](#what-you-learned)
@@ -42,13 +42,13 @@ curl -LO https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/
 solarxy -m DamagedHelmet.glb
 ```
 
-For a multi-mesh asset (more interesting for the Outliner step), substitute
+For a multi-mesh asset (more interesting for the hiding step), substitute
 `FlightHelmet` from the same repo.
 
 ## Step 1: Open the asset and frame it
 
 The model auto-frames on load. If you ever lose the camera, press `H` to
-re-frame. The status bar at the bottom shows the format, mesh count, and any
+re-frame. The scene tree lists the format, mesh count, and any
 validation issues Solarxy raised at load time - glance at it before going
 deeper.
 
@@ -119,24 +119,29 @@ that only show up as wireframe.
 
 Press `S` to snap back to plain Shaded view mode.
 
-## Step 4: Isolate meshes from the Outliner
+## Step 4: Hide what you are not looking at
 
-Complex assets carry many meshes. The **Outliner** dock tab
-(`Window → Outliner`) lists every mesh and material. To verify a single mesh
-in isolation:
+Complex assets carry many meshes. To check one part without the rest in the
+way:
 
-- Right-click a row → **Hide Others**. Or use `/` over the mesh in the
-  viewport to isolate the one under the cursor.
-- Right-click → **Frame** to fly the camera to its bounding box.
-- The eye icon toggles per-mesh visibility one at a time.
+- Right-click it in the viewport and choose **Hide**; the same entry reads
+  **Show** for something already hidden.
+- Right-click and choose **Frame selection** to fly the camera to it.
+- The **Tree** panel lists the whole document, with search, so it is the other
+  way to find a part and act on it.
 
-When you're done, `Alt+H` (or `View → Show All Meshes`) restores everything.
+Hiding is a parameter on the node that produced the object rather than a
+property of the view, so it survives a recook and is saved with the scene.
 
-![A single mesh isolated in the Outliner](img/tutorial-outliner-isolate-A.png)
+> The `Shift+H`, `Alt+H` and `/` gestures and the Hide Others and Show All
+> entries were removed in v0.10.0 with the Outliner: they acted on a flat mesh
+> list belonging to a loaded file, and a document is a graph.
 
-![A single mesh isolated in the Outliner](img/tutorial-outliner-isolate-B.png)
+![A single mesh hidden in the viewport](img/tutorial-outliner-isolate-A.png)
 
-Mesh visibility is per-mesh and global across panes and passes - the
+![A single mesh hidden in the viewport](img/tutorial-outliner-isolate-B.png)
+
+Visibility is global across panes and passes - the
 validation overlay, the wireframe, shadows, and the camera framing all
 respect it.
 
@@ -204,8 +209,8 @@ deliberately uses open meshes (e.g. card-based foliage), set
 - **UV Map is a pane mode.** `3` flips the active pane into 2D UV space; it
   isn't an overlay on the 3D view. Use split-view (`F2`) to see both at
   once.
-- **Mesh visibility is global.** Hiding a mesh in the Outliner hides it
-  everywhere - shadows, wireframe, validation overlay, framing.
+- **Visibility is global.** Hiding something hides it everywhere - shadows,
+  wireframe, validation overlay, framing.
 - **The TUI is the canonical structural report.** The GUI overlay shows you
   where issues are; the TUI tells you what they are and lets you export the
   finding list as text or JSON.

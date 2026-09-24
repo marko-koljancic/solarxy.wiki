@@ -45,7 +45,7 @@ auto-detected PLY companion texture), see
 
 **Markers don't appear after reopening a model** - Solarxy compares the model's current SHA-256 to the hash recorded when the sidecar was last saved. A mismatch flips all anchors to the **Needs re-anchor** section of the panel (markers render dimmed in-viewport). Open the panel, expand "Needs re-anchor", click **Re-place here**, then click the corrected position on the model.
 
-**Sidecar not found** - by default Solarxy looks for `<model_stem>.solarxy-review.json` next to the model file. If you've set `[review].sidecar_dir` in `solarxy.toml`, check that the override path is correct and that relative paths resolve against the model's parent directory (e.g. `sidecar_dir = ".solarxy"` puts the file at `<model_dir>/.solarxy/<stem>.solarxy-review.json`).
+**Sidecar not found** - since v0.10.0 review notes live in the scene file, so there is usually nothing beside the model to find. The sidecar is only for importing notes made by an earlier release and for exporting them to someone who is not opening the scene, through **Review > Import Review Notes...** and **Export Review Notes...**. An export honours `[review].sidecar_dir` in `solarxy.toml`; a relative path resolves against the model's parent directory.
 
 **Annotations show as "anonymous"** - attribution is opt-in. Set your display name in **Edit → Preferences… → Interface → Reviewer name**, or add `[review].author = "Your Name"` to your `config.toml`. See [FAQ → Why are my annotations anonymous?](FAQ#annotations-anonymous) for the design rationale.
 
@@ -97,12 +97,12 @@ If frame rate is poor or input feels laggy:
 | Approximate cost | Action | Where |
 | --- | --- | --- |
 | **High** | Drop MSAA from 4× → 2× → 1× | **Edit → Preferences… → Startup**, MSAA selector. Takes effect on next launch. |
-| **High** | Cycle IBL down to **Diffuse** or **Off** | `Shift+I`, or sidebar **Lighting** group |
-| Medium | Disable bloom | `Shift+D`, or sidebar **Post-Processing** |
-| Medium | Disable SSAO | `Shift+O`, or sidebar **Post-Processing** |
+| **High** | Cycle the image-based lighting down to **Diffuse** or **Off** | The viewport's `View > Environment...` |
+| Medium | Disable bloom | The Preferences modal's post-processing defaults |
+| Medium | Disable ambient occlusion | The Preferences modal's post-processing defaults |
 | Low | Drop wireframe weight to Light | `Shift+W` |
 
-Large models (millions of triangles) take longer to load; the viewer shows a loading toast during this time. After load, frame rate is GPU-bound - the bottom **status bar** shows live frame time and fps (toggle it from **Window → Status Bar**).
+Large models (millions of triangles) take longer to load; a loading toast shows while they do. After load, frame rate is GPU-bound.
 
 ## Diagnostic tools
 

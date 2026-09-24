@@ -15,7 +15,7 @@
 
 Solarxy ships as **two independent binaries**:
 
-- `solarxy` - GUI viewer (window, PBR rendering, sidebar, inspection).
+- `solarxy` - the desktop studio (node canvas, parameter panel, panels, PBR rendering, inspection).
 - `solarxy-cli` - terminal companion (analyze workspace and reports, update orchestration, GUI launcher).
 
 Most users want both. The native channels below install both side-by-side. CLI-only paths are listed separately.

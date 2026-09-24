@@ -117,7 +117,7 @@ Panel.
 ## Step 4: Save the sidecar
 
 Press **`Cmd/⌘+S`** while review mode is active. Solarxy writes
-`FlightHelmet.solarxy-review.json` next to the model.
+the scene file itself, so the model, its textures and the notes travel as one `.slxy`.
 
 In-session saving is manual on purpose - you control when you commit a
 checkpoint. As a safety net, Solarxy also flushes unsaved annotations to the
